@@ -1,22 +1,21 @@
 /**
  * ============================================================================
- * D.PEDRO SOLUÇÕES — PLATAFORMA DINÂMICA E-COMMERCE & ERP (ANGOLA)
- * Ficheiro único APP.js com todos os módulos de estado, dados e renderização
+ * D.PEDRO SOLUÇÕES — APP.JS COMPLETO (ANGOLA)
+ * Catálogo CSV Acail | ERP | Serviços | Testemunhas | Parceiros | kanawasoft.shop
  * ============================================================================
  */
 
 const app = {
   // --------------------------------------------------------------------------
-  // 1. ESTADO GLOBAL DA APLICAÇÃO (REACTIVIDADE MANUAL)
+  // 1. ESTADO GLOBAL
   // --------------------------------------------------------------------------
   state: {
     currentRoute: 'home',
     searchQuery: '',
     catalogFilter: {
-      categoria: 'Siderurgia & Metais',
+      categoria: 'Todos',
       emStock: true,
-      precoMin: 10000,
-      precoMax: 5000000,
+      fornecedor: 'Todos',
       sortBy: 'relevancia'
     },
     selectedProductId: 'SOL-PAN550-M',
@@ -24,10 +23,10 @@ const app = {
     cart: [
       { id: 'SOL-PAN550-M', qty: 10 },
       { id: 'MOB-SEC140-O', qty: 1 },
-      { id: 'SID-HEB200-06', qty: 1 }
+      { id: 'ACAIL-11500L1212', qty: 50 }
     ],
     quoteItems: [
-      { id: 'SID-HEB200-06', qty: 12, note: 'Cortar à medida de 12m standard' },
+      { id: 'ACAIL-411000400', qty: 12, note: 'Cortar à medida de 12m standard' },
       { id: 'SOL-PAN550-M', qty: 48, note: 'Fornecer com cablagem e conectores MC4' },
       { id: 'MOB-SEC140-O', qty: 15, note: 'Acabamento carvalho natural com calha elétrica' }
     ],
@@ -43,11 +42,13 @@ const app = {
     },
     lastOrderNumber: 'DPS-2026-0894',
     adminTab: 'dashboard',
-    adminQuoteStatusFilter: 'Pendentes'
+    serviceCategoryFilter: 'Todos',
+    kanawasoftPackage: 'business',
+    kanawasoftDemoRequested: false
   },
 
   // --------------------------------------------------------------------------
-  // 2. BASE DE DADOS COMPLETA (PRODUTOS, ENCOMENDAS, ERP, CRM)
+  // 2. BASE DE DADOS
   // --------------------------------------------------------------------------
   db: {
     empresa: {
@@ -57,10 +58,14 @@ const app = {
       email: 'comercial@dpedrosolucoes.pl',
       telefoneGeral: '+244 923 456 789 / +244 912 345 678',
       telefoneB2B: '+244 222 789 012',
-      programaAGT: '412/AGT/2026'
+      whatsapp: '244923456789',
+      programaAGT: '412/AGT/2026',
+      mapaCoordenadas: 'https://www.google.com/maps?q=Polo+Industrial+de+Viana+Luanda+Angola'
     },
 
+    // Catálogo CSV Acail Angola (preços sem IVA; sale_price_25pct = custo * 1.25)
     produtos: [
+      // ---- ENERGIA SOLAR & MOBILIÁRIO (Curados) ----
       {
         id: 'SOL-PAN550-M',
         nome: 'Painel Solar Fotovoltaico Monocristalino 550W',
@@ -68,10 +73,11 @@ const app = {
         subcategoria: 'Painéis Solares',
         sku: 'SOL-PAN550-M',
         precoBase: 145000,
-        unidade: 'un',
+        unidade: 'UN',
         stock: 142,
         stockMin: 20,
         status: 'Em Stock',
+        fornecedor: 'D.PEDRO Pro',
         garantia: 'Tier 1 • 25 Anos Garantia',
         avaliacao: 4.9,
         numAvaliacoes: 38,
@@ -99,10 +105,11 @@ const app = {
         subcategoria: 'Secretárias',
         sku: 'MOB-SEC140-O',
         precoBase: 280000,
-        unidade: 'un',
+        unidade: 'UN',
         stock: 64,
         stockMin: 10,
         status: 'Em Stock',
+        fornecedor: 'D.PEDRO Pro',
         garantia: 'Garantia 5 Anos Estrutura',
         avaliacao: 4.8,
         numAvaliacoes: 24,
@@ -124,47 +131,17 @@ const app = {
         ]
       },
       {
-        id: 'SID-HEB200-06',
-        nome: 'Viga de Aço Estrutural HEB 200 (12m)',
-        categoria: 'Siderurgia & Metais',
-        subcategoria: 'Vigas e Perfis',
-        sku: 'SID-HEB200-06',
-        precoBase: 420000,
-        unidade: 'un',
-        stock: 38,
-        stockMin: 20,
-        status: 'Em Stock',
-        garantia: 'Norma EN 10025-2 • Aço S275JR',
-        avaliacao: 5.0,
-        numAvaliacoes: 19,
-        badge: 'Stock Viana',
-        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
-        descricaoCurta: 'Viga de aço estrutural HEB 200 laminada a quente. Comprimento 12m, peso 81.2 kg/m, acabamento decapado.',
-        especificacoes: {
-          'Norma': 'EN 10025-2',
-          'Aço': 'S275JR',
-          'Comprimento': '12 metros',
-          'Peso': '81.2 kg/m',
-          'Acabamento': 'Decapado / Jato',
-          'Certificação': 'EN 10219 / ISO 9001'
-        },
-        tiers: [
-          { min: 1, max: 9, preco: 420000 },
-          { min: 10, max: 29, preco: 398000 },
-          { min: 30, max: 9999, preco: 375000 }
-        ]
-      },
-      {
         id: 'SOL-INV50K-T',
         nome: 'Inversor Solar Trifásico Industrial 50kW',
         categoria: 'Energia Solar & Kits',
         subcategoria: 'Inversores',
         sku: 'SOL-INV50K-T',
         precoBase: 605000,
-        unidade: 'un',
+        unidade: 'UN',
         stock: 12,
         stockMin: 15,
         status: 'Em Stock',
+        fornecedor: 'Huawei',
         garantia: 'Huawei SUN2000 • 10 Anos',
         avaliacao: 4.9,
         numAvaliacoes: 15,
@@ -185,96 +162,752 @@ const app = {
           { min: 10, max: 9999, preco: 549000 }
         ]
       },
+
+      // ---- CATÁLOGO CSV ACAIL ANGOLA ----
       {
-        id: 'MOB-CADPRO-M',
-        nome: 'Cadeira Ergonómica Mesh Pro',
-        categoria: 'Mobiliário Corporativo',
-        subcategoria: 'Cadeiras',
-        sku: 'MOB-CADPRO-M',
-        precoBase: 165000,
-        unidade: 'un',
-        stock: 85,
-        stockMin: 15,
+        id: 'ACAIL-115000612',
+        nome: 'VARÃO CONST. A500ER 6 MM C/ 12 MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Varões',
+        sku: 'ACAIL-115000612',
+        precoBase: 2338.44,
+        precoCusto: 1870.75,
+        unidade: 'KG',
+        stock: 500,
+        stockMin: 100,
         status: 'Em Stock',
-        garantia: 'Garantia 5 Anos',
-        avaliacao: 4.7,
+        fornecedor: 'Acail Angola',
+        garantia: 'Norma EN 10025-2 • Aço S275JR',
+        avaliacao: 4.9,
+        numAvaliacoes: 12,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Varão de construção A500ER 6mm com 12 metros. Preço sem IVA (custo Acail +25% margem).',
+        especificacoes: {
+          'Diâmetro': '6 mm',
+          'Comprimento': '12 m',
+          'Aço': 'A500ER',
+          'Fornecedor': 'Acail Angola',
+          'Fonte': 'Tabela de Preços 2026.pdf'
+        },
+        tiers: [
+          { min: 1, max: 99, preco: 2338.44 },
+          { min: 100, max: 499, preco: 2244.90 },
+          { min: 500, max: 9999, preco: 2151.36 }
+        ]
+      },
+      {
+        id: 'ACAIL-11500L0812',
+        nome: 'VARÃO CONST. LD1 A500NR 8 MM C/ 12MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Varões',
+        sku: 'ACAIL-11500L0812',
+        precoBase: 1360.00,
+        precoCusto: 1088.00,
+        unidade: 'KG',
+        stock: 800,
+        stockMin: 100,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'A500NR',
+        avaliacao: 4.9,
+        numAvaliacoes: 20,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Varão de construção LD1 A500NR 8mm x 12m. Preço com margem +25%.',
+        especificacoes: {
+          'Diâmetro': '8 mm',
+          'Comprimento': '12 m',
+          'Aço': 'A500NR',
+          'Fornecedor': 'Acail Angola',
+          'Fonte': 'Tabela de Preços 2026.pdf'
+        },
+        tiers: [
+          { min: 1, max: 99, preco: 1360.00 },
+          { min: 100, max: 499, preco: 1305.60 },
+          { min: 500, max: 9999, preco: 1251.20 }
+        ]
+      },
+      {
+        id: 'ACAIL-11500L1012',
+        nome: 'VARÃO CONST. LD1 A500NR 10 MM C/ 12MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Varões',
+        sku: 'ACAIL-11500L1012',
+        precoBase: 1360.00,
+        precoCusto: 1088.00,
+        unidade: 'KG',
+        stock: 800,
+        stockMin: 100,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'A500NR',
+        avaliacao: 4.9,
+        numAvaliacoes: 18,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Varão de construção LD1 A500NR 10mm x 12m. Preço com margem +25%.',
+        especificacoes: {
+          'Diâmetro': '10 mm',
+          'Comprimento': '12 m',
+          'Aço': 'A500NR',
+          'Fornecedor': 'Acail Angola',
+          'Fonte': 'Tabela de Preços 2026.pdf'
+        },
+        tiers: [
+          { min: 1, max: 99, preco: 1360.00 },
+          { min: 100, max: 499, preco: 1305.60 },
+          { min: 500, max: 9999, preco: 1251.20 }
+        ]
+      },
+      {
+        id: 'ACAIL-11500L1212',
+        nome: 'VARÃO CONST. LD1 A500NR 12 MM C/ 12MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Varões',
+        sku: 'ACAIL-11500L1212',
+        precoBase: 1360.00,
+        precoCusto: 1088.00,
+        unidade: 'KG',
+        stock: 920,
+        stockMin: 100,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'A500NR',
+        avaliacao: 4.9,
         numAvaliacoes: 31,
-        badge: 'Ergonómico',
-        imagem: 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=600&q=80',
-        descricaoCurta: 'Cadeira ergonómica com encosto em rede respirável, apoio lombar ajustável e base em alumínio.',
+        badge: 'Mais Vendido',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Varão de construção LD1 A500NR 12mm x 12m. Preço com margem +25%.',
         especificacoes: {
-          'Encosto': 'Mesh Respirável',
-          'Apoio Lombar': 'Regulável 3 níveis',
-          'Base': 'Alumínio Polido',
-          'Peso Suportado': '135 kg',
-          'Certificação': 'EN 1335'
+          'Diâmetro': '12 mm',
+          'Comprimento': '12 m',
+          'Aço': 'A500NR',
+          'Fornecedor': 'Acail Angola',
+          'Fonte': 'Tabela de Preços 2026.pdf'
         },
         tiers: [
-          { min: 1, max: 9, preco: 165000 },
-          { min: 10, max: 29, preco: 152000 },
-          { min: 30, max: 9999, preco: 140000 }
+          { min: 1, max: 99, preco: 1360.00 },
+          { min: 100, max: 499, preco: 1305.60 },
+          { min: 500, max: 9999, preco: 1251.20 }
         ]
       },
       {
-        id: 'SID-TUB100-03',
-        nome: 'Tubo de Aço Quadrado 100x100mm (6m)',
+        id: 'ACAIL-11500L1612',
+        nome: 'VARÃO CONST. LD1 A500NR 16 MM C/ 12MT',
         categoria: 'Siderurgia & Metais',
-        subcategoria: 'Tubos Estruturais',
-        sku: 'SID-TUB100-03',
-        precoBase: 68000,
-        unidade: 'un',
-        stock: 210,
-        stockMin: 40,
+        subcategoria: 'Varões',
+        sku: 'ACAIL-11500L1612',
+        precoBase: 1360.00,
+        precoCusto: 1088.00,
+        unidade: 'KG',
+        stock: 720,
+        stockMin: 100,
         status: 'Em Stock',
-        garantia: 'EN 10219 • Parede 4mm',
+        fornecedor: 'Acail Angola',
+        garantia: 'A500NR',
         avaliacao: 4.8,
-        numAvaliacoes: 17,
-        badge: 'Obra & Estrutura',
-        imagem: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80',
-        descricaoCurta: 'Tubo quadrado 100x100x4mm em aço Aço 355JR com 6 metros de comprimento e certificação EN 10219.',
+        numAvaliacoes: 14,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Varão de construção LD1 A500NR 16mm x 12m. Preço com margem +25%.',
         especificacoes: {
-          'Secção': '100 x 100 mm',
-          'Parede': '4 mm',
-          'Comprimento': '6 metros',
-          'Aço': 'S355JR',
-          'Certificação': 'EN 10219'
+          'Diâmetro': '16 mm',
+          'Comprimento': '12 m',
+          'Aço': 'A500NR',
+          'Fornecedor': 'Acail Angola',
+          'Fonte': 'Tabela de Preços 2026.pdf'
         },
         tiers: [
-          { min: 1, max: 19, preco: 68000 },
-          { min: 20, max: 49, preco: 63000 },
-          { min: 50, max: 9999, preco: 59000 }
+          { min: 1, max: 99, preco: 1360.00 },
+          { min: 100, max: 499, preco: 1305.60 },
+          { min: 500, max: 9999, preco: 1251.20 }
         ]
       },
       {
-        id: 'SID-CHP012-H',
-        nome: 'Chapa de Aço Laminada a Quente 12mm',
+        id: 'ACAIL-11500L2012',
+        nome: 'VARÃO CONST. LD1 A500NR 20 MM C/ 12MT',
         categoria: 'Siderurgia & Metais',
-        subcategoria: 'Chapas',
-        sku: 'SID-CHP012-H',
-        precoBase: 390000,
-        unidade: 'un',
-        stock: 28,
+        subcategoria: 'Varões',
+        sku: 'ACAIL-11500L2012',
+        precoBase: 1360.00,
+        precoCusto: 1088.00,
+        unidade: 'KG',
+        stock: 600,
+        stockMin: 100,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'A500NR',
+        avaliacao: 4.8,
+        numAvaliacoes: 10,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Varão de construção LD1 A500NR 20mm x 12m.',
+        especificacoes: {
+          'Diâmetro': '20 mm',
+          'Comprimento': '12 m',
+          'Aço': 'A500NR',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 99, preco: 1360.00 },
+          { min: 100, max: 499, preco: 1305.60 },
+          { min: 500, max: 9999, preco: 1251.20 }
+        ]
+      },
+      {
+        id: 'ACAIL-12500061010',
+        nome: 'ESTRIBOS 10 X 10 6mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Estribos',
+        sku: 'ACAIL-12500061010',
+        precoBase: 394.06,
+        precoCusto: 315.25,
+        unidade: 'UN',
+        stock: 1200,
+        stockMin: 200,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço A500ER',
+        avaliacao: 4.8,
+        numAvaliacoes: 9,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Estribos pré-moldados 10x10 em aço 6mm. Preço com margem +25%.',
+        especificacoes: {
+          'Dimensão': '10 x 10 cm',
+          'Diâmetro': '6 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 199, preco: 394.06 },
+          { min: 200, max: 999, preco: 378.30 },
+          { min: 1000, max: 9999, preco: 362.54 }
+        ]
+      },
+      {
+        id: 'ACAIL-12500061515',
+        nome: 'ESTRIBOS 15 X 15 6mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Estribos',
+        sku: 'ACAIL-12500061515',
+        precoBase: 485.00,
+        precoCusto: 388.00,
+        unidade: 'UN',
+        stock: 950,
+        stockMin: 200,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço A500ER',
+        avaliacao: 4.8,
+        numAvaliacoes: 7,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Estribos pré-moldados 15x15 em aço 6mm.',
+        especificacoes: {
+          'Dimensão': '15 x 15 cm',
+          'Diâmetro': '6 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 199, preco: 485.00 },
+          { min: 200, max: 999, preco: 465.60 },
+          { min: 1000, max: 9999, preco: 446.20 }
+        ]
+      },
+      {
+        id: 'ACAIL-12500062020',
+        nome: 'ESTRIBOS 20 X 20 6mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Estribos',
+        sku: 'ACAIL-12500062020',
+        precoBase: 636.56,
+        precoCusto: 509.25,
+        unidade: 'UN',
+        stock: 780,
+        stockMin: 150,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço A500ER',
+        avaliacao: 4.8,
+        numAvaliacoes: 6,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Estribos pré-moldados 20x20 em aço 6mm.',
+        especificacoes: {
+          'Dimensão': '20 x 20 cm',
+          'Diâmetro': '6 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 199, preco: 636.56 },
+          { min: 200, max: 999, preco: 611.10 },
+          { min: 1000, max: 9999, preco: 585.64 }
+        ]
+      },
+      {
+        id: 'ACAIL-12500062525',
+        nome: 'ESTRIBOS 25 X 25 6mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Estribos',
+        sku: 'ACAIL-12500062525',
+        precoBase: 757.81,
+        precoCusto: 606.25,
+        unidade: 'UN',
+        stock: 520,
+        stockMin: 100,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço A500ER',
+        avaliacao: 4.8,
+        numAvaliacoes: 5,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Estribos pré-moldados 25x25 em aço 6mm.',
+        especificacoes: {
+          'Dimensão': '25 x 25 cm',
+          'Diâmetro': '6 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 99, preco: 757.81 },
+          { min: 100, max: 499, preco: 727.50 },
+          { min: 500, max: 9999, preco: 697.19 }
+        ]
+      },
+      {
+        id: 'ACAIL-PRO30AQ50P',
+        nome: 'MALHA SOL AQ50 10 X 10 X 5 (PAINEL 6.00 X 2.40)',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Malhas Sol',
+        sku: 'ACAIL-PRO30AQ50P',
+        precoBase: 118937.50,
+        precoCusto: 95150.00,
+        unidade: 'UN',
+        stock: 42,
         stockMin: 10,
         status: 'Em Stock',
-        garantia: 'DIN/EN 10025-2 • Aço S275JR',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço A500',
         avaliacao: 4.9,
-        numAvaliacoes: 11,
-        badge: 'Corte CNC',
-        imagem: 'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
-        descricaoCurta: 'Chapa grossa laminada a quente 12mm, excelente resistência estrutural para bases de equipamentos e pontes.',
+        numAvaliacoes: 8,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Malha sol AQ50 10x10x5 em painel 6.00 x 2.40m.',
         especificacoes: {
-          'Espessura': '12 mm',
-          'Dimensão': '3000 x 1500 mm',
-          'Aço': 'S275JR',
-          'Certificação': 'EN 10025-2'
+          'Malha': '10x10x5',
+          'Painel': '6.00 x 2.40 m',
+          'Fornecedor': 'Acail Angola'
         },
         tiers: [
-          { min: 1, max: 9, preco: 390000 },
-          { min: 10, max: 9999, preco: 360000 }
+          { min: 1, max: 9, preco: 118937.50 },
+          { min: 10, max: 49, preco: 114180.00 },
+          { min: 50, max: 9999, preco: 109422.50 }
+        ]
+      },
+      {
+        id: 'ACAIL-40004830290',
+        nome: 'TUBO RED. 48.3mm T. SL 1 1/2" esp. 2.9mm C/ 5.80 a 6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Redondos',
+        sku: 'ACAIL-40004830290',
+        precoBase: 42495.00,
+        precoCusto: 33996.00,
+        unidade: 'UN',
+        stock: 110,
+        stockMin: 20,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'EN 10219',
+        avaliacao: 4.9,
+        numAvaliacoes: 11,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo redondo 48.3mm 1 1/2" esp. 2.9mm c/ 5.80 a 6m.',
+        especificacoes: {
+          'Diâmetro': '48.3 mm',
+          'Parede': '2.9 mm',
+          'Comprimento': '5.80 a 6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 19, preco: 42495.00 },
+          { min: 20, max: 99, preco: 40795.20 },
+          { min: 100, max: 9999, preco: 39095.40 }
+        ]
+      },
+      {
+        id: 'ACAIL-411000400',
+        nome: 'TUBO QUAD. 100x100x4.00mm C/ 5.80 a 6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Quadrados',
+        sku: 'ACAIL-411000400',
+        precoBase: 158790.00,
+        precoCusto: 127032.00,
+        unidade: 'UN',
+        stock: 65,
+        stockMin: 15,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'EN 10219 / ISO 9001',
+        avaliacao: 5.0,
+        numAvaliacoes: 19,
+        badge: 'Mais Vendido',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo quadrado 100x100x4mm c/ 5.80 a 6m em aço estrutural.',
+        especificacoes: {
+          'Secção': '100 x 100 mm',
+          'Parede': '4.0 mm',
+          'Comprimento': '5.80 a 6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 158790.00 },
+          { min: 10, max: 49, preco: 152438.40 },
+          { min: 50, max: 9999, preco: 146086.80 }
+        ]
+      },
+      {
+        id: 'ACAIL-411000500',
+        nome: 'TUBO QUAD. 100x100x5.00mm C/ 5.80 a 6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Quadrados',
+        sku: 'ACAIL-411000500',
+        precoBase: 196887.50,
+        precoCusto: 157510.00,
+        unidade: 'UN',
+        stock: 48,
+        stockMin: 12,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'EN 10219',
+        avaliacao: 4.9,
+        numAvaliacoes: 9,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo quadrado 100x100x5mm c/ 5.80 a 6m.',
+        especificacoes: {
+          'Secção': '100 x 100 mm',
+          'Parede': '5.0 mm',
+          'Comprimento': '5.80 a 6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 196887.50 },
+          { min: 10, max: 49, preco: 189012.00 },
+          { min: 50, max: 9999, preco: 181136.50 }
+        ]
+      },
+      {
+        id: 'ACAIL-411200600',
+        nome: 'TUBO QUAD. 120x120x6.00mm C/ 5.80 a 6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Quadrados',
+        sku: 'ACAIL-411200600',
+        precoBase: 283513.75,
+        precoCusto: 226811.00,
+        unidade: 'UN',
+        stock: 35,
+        stockMin: 10,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'EN 10219',
+        avaliacao: 4.9,
+        numAvaliacoes: 8,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo quadrado 120x120x6mm c/ 5.80 a 6m.',
+        especificacoes: {
+          'Secção': '120 x 120 mm',
+          'Parede': '6.0 mm',
+          'Comprimento': '5.80 a 6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 283513.75 },
+          { min: 10, max: 49, preco: 272173.20 },
+          { min: 50, max: 9999, preco: 260832.65 }
+        ]
+      },
+      {
+        id: 'ACAIL-421000500200',
+        nome: 'TUBO RECT. 100x50x2.00mm C/ 5.80 a 6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Rectangulares',
+        sku: 'ACAIL-421000500200',
+        precoBase: 56542.50,
+        precoCusto: 45234.00,
+        unidade: 'UN',
+        stock: 120,
+        stockMin: 20,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'EN 10219',
+        avaliacao: 4.8,
+        numAvaliacoes: 6,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo rectangular 100x50x2mm c/ 5.80 a 6m.',
+        especificacoes: {
+          'Secção': '100 x 50 mm',
+          'Parede': '2.0 mm',
+          'Comprimento': '5.80 a 6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 19, preco: 56542.50 },
+          { min: 20, max: 99, preco: 54280.80 },
+          { min: 100, max: 9999, preco: 52019.10 }
+        ]
+      },
+      {
+        id: 'ACAIL-451SM0400',
+        nome: 'TUBO CANALIZAÇÃO SM 4" (114.3x4.50mm) C/ 5.80 a 6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Canalização',
+        sku: 'ACAIL-451SM0400',
+        precoBase: 291361.25,
+        precoCusto: 233089.00,
+        unidade: 'UN',
+        stock: 28,
+        stockMin: 8,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'EN 10255',
+        avaliacao: 4.9,
+        numAvaliacoes: 5,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo de canalização SM 4" (114.3x4.50mm) c/ 5.80 a 6m.',
+        especificacoes: {
+          'Diâmetro': '114.3 mm (4")',
+          'Parede': '4.50 mm',
+          'Comprimento': '5.80 a 6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 291361.25 },
+          { min: 10, max: 29, preco: 279706.80 },
+          { min: 30, max: 9999, preco: 268052.35 }
+        ]
+      },
+      {
+        id: 'ACAIL-4SS004015',
+        nome: 'TUBO INOX 304 RED. 40x1.5MM C/6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Inox',
+        sku: 'ACAIL-4SS004015',
+        precoBase: 138267.50,
+        precoCusto: 110614.00,
+        unidade: 'UN',
+        stock: 36,
+        stockMin: 10,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço Inox 304',
+        avaliacao: 4.9,
+        numAvaliacoes: 7,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo inox 304 redondo 40x1.5mm c/ 6m.',
+        especificacoes: {
+          'Material': 'Inox 304',
+          'Diâmetro': '40 mm',
+          'Parede': '1.5 mm',
+          'Comprimento': '6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 138267.50 },
+          { min: 10, max: 29, preco: 132736.80 },
+          { min: 30, max: 9999, preco: 127206.10 }
+        ]
+      },
+      {
+        id: 'ACAIL-4SS10802',
+        nome: 'TUBO INOX 304 QUAD. 80x80x2MM C/6MT',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Tubos Inox',
+        sku: 'ACAIL-4SS10802',
+        precoBase: 561591.25,
+        precoCusto: 449273.00,
+        unidade: 'UN',
+        stock: 18,
+        stockMin: 5,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço Inox 304',
+        avaliacao: 4.9,
+        numAvaliacoes: 4,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Tubo inox 304 quadrado 80x80x2mm c/ 6m.',
+        especificacoes: {
+          'Material': 'Inox 304',
+          'Secção': '80 x 80 mm',
+          'Parede': '2.0 mm',
+          'Comprimento': '6 m',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 4, preco: 561591.25 },
+          { min: 5, max: 19, preco: 539127.60 },
+          { min: 20, max: 9999, preco: 516663.95 }
+        ]
+      },
+      {
+        id: 'ACAIL-5120010003',
+        nome: 'CHAPA PRETA 2000 X 1000 X 3.00mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Chapas',
+        sku: 'ACAIL-5120010003',
+        precoBase: 105916.25,
+        precoCusto: 84733.00,
+        unidade: 'UN',
+        stock: 80,
+        stockMin: 20,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço S275JR',
+        avaliacao: 4.8,
+        numAvaliacoes: 15,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Chapa preta 2000x1000x3.00mm. Preço com margem +25%.',
+        especificacoes: {
+          'Dimensão': '2000 x 1000 mm',
+          'Espessura': '3.00 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 19, preco: 105916.25 },
+          { min: 20, max: 79, preco: 101680.00 },
+          { min: 80, max: 9999, preco: 97443.75 }
+        ]
+      },
+      {
+        id: 'ACAIL-5125012506',
+        nome: 'CHAPA PRETA 2500 X 1250 X 6.00mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Chapas',
+        sku: 'ACAIL-5125012506',
+        precoBase: 330992.50,
+        precoCusto: 264794.00,
+        unidade: 'UN',
+        stock: 44,
+        stockMin: 10,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço S275JR',
+        avaliacao: 4.9,
+        numAvaliacoes: 9,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Chapa preta 2500x1250x6.00mm. Preço com margem +25%.',
+        especificacoes: {
+          'Dimensão': '2500 x 1250 mm',
+          'Espessura': '6.00 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 330992.50 },
+          { min: 10, max: 29, preco: 317752.80 },
+          { min: 30, max: 9999, preco: 304513.10 }
+        ]
+      },
+      {
+        id: 'ACAIL-5130015004',
+        nome: 'CHAPA PRETA 3000 X 1500 X 4.00mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Chapas',
+        sku: 'ACAIL-5130015004',
+        precoBase: 317747.50,
+        precoCusto: 254198.00,
+        unidade: 'UN',
+        stock: 30,
+        stockMin: 8,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço S275JR',
+        avaliacao: 4.9,
+        numAvaliacoes: 6,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Chapa preta 3000x1500x4.00mm. Preço com margem +25%.',
+        especificacoes: {
+          'Dimensão': '3000 x 1500 mm',
+          'Espessura': '4.00 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 317747.50 },
+          { min: 10, max: 29, preco: 305037.60 },
+          { min: 30, max: 9999, preco: 292327.70 }
+        ]
+      },
+      {
+        id: 'ACAIL-5120010010',
+        nome: 'CHAPA PRETA 2000 X 1000 X 10.00mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Chapas',
+        sku: 'ACAIL-5120010010',
+        precoBase: 353053.75,
+        precoCusto: 282443.00,
+        unidade: 'UN',
+        stock: 25,
+        stockMin: 8,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço S275JR',
+        avaliacao: 4.9,
+        numAvaliacoes: 5,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Chapa preta 2000x1000x10.00mm.',
+        especificacoes: {
+          'Dimensão': '2000 x 1000 mm',
+          'Espessura': '10.00 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 9, preco: 353053.75 },
+          { min: 10, max: 29, preco: 338931.60 },
+          { min: 30, max: 9999, preco: 324809.45 }
+        ]
+      },
+      {
+        id: 'ACAIL-5020010001',
+        nome: 'CHAPA POLIDA 2000 X 1000 X 1.00mm',
+        categoria: 'Siderurgia & Metais',
+        subcategoria: 'Chapas',
+        sku: 'ACAIL-5020010001',
+        precoBase: 27125.00,
+        precoCusto: 21700.00,
+        unidade: 'UN',
+        stock: 70,
+        stockMin: 15,
+        status: 'Em Stock',
+        fornecedor: 'Acail Angola',
+        garantia: 'Aço Polido',
+        avaliacao: 4.7,
+        numAvaliacoes: 5,
+        badge: 'Acail CSV',
+        imagem: 'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Chapa polida 2000x1000x1.00mm.',
+        especificacoes: {
+          'Dimensão': '2000 x 1000 mm',
+          'Espessura': '1.00 mm',
+          'Fornecedor': 'Acail Angola'
+        },
+        tiers: [
+          { min: 1, max: 19, preco: 27125.00 },
+          { min: 20, max: 99, preco: 26040.00 },
+          { min: 100, max: 9999, preco: 24955.00 }
         ]
       }
     ],
 
+    // Encomendas e ERP (mantido igual ao anterior)
     encomendas: [
       {
         id: 'DPS-2026-0894',
@@ -291,13 +924,13 @@ const app = {
         iva: 255438,
         total: 2080000,
         estado: 'Em Transporte (Viana → Luanda)',
-        etapaActual: 3, // 1 Confirmado, 2 Fatura AGT, 3 Transporte, 4 Entregue
+        etapaActual: 3,
         faturaNumero: 'FR AGT2026/0894',
         hashCertificacao: 'xKSp-Hash-AGT-2026-9941A',
         itens: [
           { sku: 'SOL-PAN550-M', descricao: '10x Painel Solar Monocristalino 550W', qty: 10, precoUnit: 138000, total: 1380000 },
           { sku: 'MOB-SEC140-O', descricao: '1x Secretária Executiva Ergonómica 140cm', qty: 1, precoUnit: 280000, total: 280000 },
-          { sku: 'SID-HEB200-06', descricao: '1x Viga de Aço Estrutural HEB 200 (12m)', qty: 1, precoUnit: 420000, total: 420000 }
+          { sku: 'ACAIL-411000400', descricao: '1x Tubo Quad. 100x100x4.00mm (6m)', qty: 1, precoUnit: 420000, total: 420000 }
         ]
       },
       {
@@ -329,7 +962,7 @@ const app = {
         nif: '5401123456',
         email: 'compras@angolaconstrucoes.ao',
         telefone: 'Eng. Pedro Manuel • +244 923 456 789',
-        itens: 'Viga HEB 200 (12 un), Painel Solar 550W (48 un), Secretária (15 un)',
+        itens: 'Tubo Quad. 100x100x4mm (12 un), Painel Solar 550W (48 un), Secretária (15 un)',
         valorEstimado: 'Sob Consulta',
         estado: 'Pendente',
         data: 'Há 14 min'
@@ -340,7 +973,7 @@ const app = {
         nif: '5402289104',
         email: 'engenharia@metalgas.ao',
         telefone: '+244 912 333 444',
-        itens: 'Chapa de Aço 12mm (20 un), Tubo Quadrado 100x100 (50 un)',
+        itens: 'Chapa de Aço 6mm (20 un), Tubo Quadrado 100x100 (50 un)',
         valorEstimado: 'Sob Consulta',
         estado: 'Pendente',
         data: 'Há 2 horas'
@@ -355,28 +988,6 @@ const app = {
         valorEstimado: 'Kz 14.250.000',
         estado: 'Respondida',
         data: 'Ontem'
-      },
-      {
-        id: 'COT-2026-504',
-        cliente: 'Mobiliário & Projetos Viana',
-        nif: '5410023411',
-        email: 'projetos@mobviana.ao',
-        telefone: '+244 924 555 666',
-        itens: 'Secretária Ergonómica Executiva (35 un)',
-        valorEstimado: 'Kz 6.120.000',
-        estado: 'Respondida',
-        data: '2 dias'
-      },
-      {
-        id: 'COT-2026-505',
-        cliente: 'Consórcio Infraestruturas Luanda',
-        nif: '5404561123',
-        email: 'compras@consorcioil.ao',
-        telefone: '+244 923 111 222',
-        itens: 'Vigas de Aço HEB 200 (40 un), Cantoneiras',
-        valorEstimado: 'Sob Consulta',
-        estado: 'Pendente',
-        data: '3 dias'
       }
     ],
 
@@ -405,17 +1016,154 @@ const app = {
         estado: 'Nova',
         tipo: 'user'
       }
-    ]
+    ],
+
+    // ---- NOVOS MÓDULOS: SERVIÇOS, PORTFÓLIO, PARCEIROS, KANAWASOFT ----
+    servicos: [
+      {
+        id: 'SRV-01',
+        titulo: 'Iluminação Pública Solar — Viana, Luanda',
+        categoria: 'Iluminação & Energia',
+        cliente: 'Administração Municipal de Viana',
+        ano: '2025',
+        resumo: 'Instalação de 45 postes solares autónomos de 80W LED com baterias de lítio em zonas críticas de Viana.',
+        resultados: 'Redução de 72% no custo energético; 4.200 residentes beneficiados.',
+        imagem: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=600&q=80',
+        destaque: true
+      },
+      {
+        id: 'SRV-02',
+        titulo: 'Estruturas Metálicas Industriais — Benguela',
+        categoria: 'Estruturas & Siderurgia',
+        cliente: 'Metalgás Luanda, S.A.',
+        ano: '2024',
+        resumo: 'Fornecimento e montagem de 18 toneladas de tubos quadrados e vigas HEB para pavilhão industrial.',
+        resultados: 'Prazo cumprido em 28 dias; certificação ISO 9001.',
+        imagem: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
+        destaque: true
+      },
+      {
+        id: 'SRV-03',
+        titulo: 'Mobiliário Corporativo — Clínica Luanda',
+        categoria: 'Mobiliário Corporativo',
+        cliente: 'Clínica Sagrada Esperança',
+        ano: '2025',
+        resumo: 'Fornecimento de 120 secretárias executivas e cadeiras ergonómicas para escritórios clínicos.',
+        resultados: 'Entrega em 10 dias; faturação AGT certificada.',
+        imagem: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=600&q=80',
+        destaque: false
+      },
+      {
+        id: 'SRV-04',
+        titulo: 'Sistema Solar Híbrido 50kW — Huambo',
+        categoria: 'Iluminação & Energia',
+        cliente: 'Consórcio Agro-Huambo',
+        ano: '2024',
+        resumo: 'Implementação de 3 inversores trifásicos 50kW e 120 painéis solares 550W com monitorização remota.',
+        resultados: 'Autonomia de 98%; poupança anual de Kz 18M.',
+        imagem: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=600&q=80',
+        destaque: true
+      }
+    ],
+
+    testemunhas: [
+      {
+        id: 'TST-01',
+        empresa: 'Angola Construções & Energia, Lda.',
+        responsavel: 'Eng. Pedro Manuel — Diretor de Obras',
+        cargo: 'Cliente B2B desde 2022',
+        texto: 'A plataforma ERP e o catálogo Acail integrado permitiram-nos fechar cotações em 2 horas. A fatura AGT sai automaticamente.',
+        imagem: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
+      },
+      {
+        id: 'TST-02',
+        empresa: 'Metalgás Luanda, S.A.',
+        responsavel: 'Dra. Maria Antónia — Diretora de Compras',
+        cargo: 'Cliente B2B desde 2021',
+        texto: 'A qualidade dos tubos e chapas Acail é impecável. O stock em Viana permitiu entrega em 24h para a nossa obra.',
+        imagem: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80'
+      },
+      {
+        id: 'TST-03',
+        empresa: 'Soluções Solares do Bengo',
+        responsavel: 'José Carlos — CEO',
+        cargo: 'Parceiro Técnico desde 2023',
+        texto: 'Os inversores 50kW e o suporte técnico 24h fazem toda a diferença nos projetos de energia solar no interior.',
+        imagem: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80'
+      }
+    ],
+
+    parceiros: [
+      { nome: 'Acail Angola', tipo: 'Fornecedor Siderurgia', logo: 'ACAIL', cor: '#DC2626' },
+      { nome: 'Huawei Solar', tipo: 'Fornecedor Inversores', logo: 'HUAWEI', cor: '#EA580C' },
+      { nome: 'JinkoSolar', tipo: 'Fornecedor Painéis', logo: 'JINKO', cor: '#16A34A' },
+      { nome: 'Multicaixa Express', tipo: 'Pagamentos', logo: 'MCX', cor: '#2563EB' },
+      { nome: 'AGT Angola', tipo: 'Certificação Fiscal', logo: 'AGT', cor: '#7C3AED' },
+      { nome: 'kanawasoft.shop', tipo: 'Software ERP / POS', logo: 'KANAWA', cor: '#6D28D9' }
+    ],
+
+    colaboradores: [
+      { nome: 'Eng. Pedro Manuel', cargo: 'Diretor Geral & Engenharia', area: 'Gestão & Projetos' },
+      { nome: 'Eng. Ana Silva', cargo: 'Responsável Energia Solar', area: 'Engenharia Solar' },
+      { nome: 'Dr. João Baptista', cargo: 'Gestor de Compras B2B', area: 'Siderurgia & Logística' },
+      { nome: 'Dra. Rita Costa', cargo: 'Especialista ERP / kanawasoft', area: 'Software & Automação' }
+    ],
+
+    kanawasoft: {
+      dominio: 'kanawasoft.shop',
+      apps: [
+        {
+          id: 'KANA-ERP',
+          nome: 'Kanawa ERP Business',
+          categoria: 'ERP & Gestão',
+          precoBase: 450000,
+          ciclo: 'Licença / mês',
+          descricao: 'Sistema ERP completo com stock, faturação AGT, cotações B2B, CRM e integração e-commerce.',
+          funcionalidades: ['Stock em tempo real', 'Fatura AGT', 'CRM + WhatsApp', 'Relatórios BI']
+        },
+        {
+          id: 'KANA-POS',
+          nome: 'Kanawa POS Loja',
+          categoria: 'POS & Retalho',
+          precoBase: 180000,
+          ciclo: 'Licença / mês',
+          descricao: 'Ponto de venda rápido para lojas em Angola com Multicaixa Express e impressão de talões.',
+          funcionalidades: ['Multicaixa Express', 'Impressão térmica', 'Gestão de caixa', 'Modo offline']
+        },
+        {
+          id: 'KANA-STOCK',
+          nome: 'Kanawa Stock Pro',
+          categoria: 'Armazém & Logística',
+          precoBase: 250000,
+          ciclo: 'Licença / mês',
+          descricao: 'Controlo de armazém, reservas de lote, inventário cíclico e alertas de stock mínimo.',
+          funcionalidades: ['Códigos de barras', 'Lotes e validade', 'Alertas ERP', 'App móvel']
+        },
+        {
+          id: 'KANA-SITE',
+          nome: 'Kanawa Site & Loja Online',
+          categoria: 'Web & E-commerce',
+          precoBase: 320000,
+          ciclo: 'Licença / mês',
+          descricao: 'Website dinâmico com catálogo, mega menu, checkout AGT e integração com WhatsApp.',
+          funcionalidades: ['Catálogo CSV', 'Checkout AGT', 'Mega menu', 'SEO Angola']
+        }
+      ],
+      pacotes: [
+        { id: 'starter', nome: 'Starter', preco: 190000, descricao: 'Ideal para pequenos negócios', itens: ['1 utilizador', 'POS básico', 'Fatura AGT', 'Suporte Email'] },
+        { id: 'business', nome: 'Business', preco: 450000, descricao: 'Para PMEs em crescimento', itens: ['10 utilizadores', 'ERP completo', 'Stock + CRM', 'Suporte WhatsApp 24h'] },
+        { id: 'enterprise', nome: 'Enterprise', preco: 950000, descricao: 'Grandes indústrias e multi-filial', itens: ['Utilizadores ilimitados', 'Multi-armazém', 'Integração API ERP', 'Gestor dedicado'] }
+      ]
+    }
   },
 
   // --------------------------------------------------------------------------
-  // 3. MOTOR DE PREÇOS, TIERS B2B, IVA E STOCK
+  // 3. MÉTODOS AUXILIARES
   // --------------------------------------------------------------------------
   getProduct(id) {
     return this.db.produtos.find(p => p.id === id);
   },
 
-  // Calcula o preço unitário com base nos escalões de quantidade (Tiers B2B)
   getTierPrice(product, qty) {
     if (!product) return 0;
     if (product.tiers) {
@@ -428,7 +1176,6 @@ const app = {
     return product.precoBase;
   },
 
-  // Cálculo completo do carrinho com base tributável e IVA 14% Angola
   calculateCartTotals(cartItems) {
     let subtotalSemIva = 0;
     let itensDetalhados = [];
@@ -447,7 +1194,6 @@ const app = {
       });
     }
 
-    // IVA incluído de 14% sobre o valor total
     const fatorIva = 1.14;
     const totalComIva = subtotalSemIva;
     const baseTributavel = Math.round(totalComIva / fatorIva);
@@ -465,19 +1211,37 @@ const app = {
     };
   },
 
+  updateHeaderCartBadge() {
+    const totals = this.calculateCartTotals(this.state.cart);
+    const count = this.state.cart.reduce((acc, i) => acc + i.qty, 0);
+    const label = document.getElementById('header-cart-label');
+    if (label) {
+      label.textContent = `Carrinho (${count} itens) • Kz ${totals.totalGeral.toLocaleString('pt-AO')}`;
+    }
+  },
+
   // --------------------------------------------------------------------------
-  // 4. NAVEGAÇÃO E ROUTER SPA
+  // 4. NAVEGAÇÃO E AÇÕES
   // --------------------------------------------------------------------------
   navigate(route) {
     this.state.currentRoute = route;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Mostrar/ocultar cabeçalho e rodapé padrão no Admin
     const isAdmin = route === 'admin';
-    document.getElementById('main-header').classList.toggle('hidden', isAdmin);
-    document.getElementById('main-footer').classList.toggle('hidden', isAdmin);
+    const header = document.getElementById('main-header');
+    const footer = document.getElementById('main-footer');
+    if (header) header.classList.toggle('hidden', isAdmin);
+    if (footer) footer.classList.toggle('hidden', isAdmin);
 
     this.render();
+  },
+
+  toggleMobileMenu(forceState) {
+    const menu = document.getElementById('mobile-menu');
+    if (!menu) return;
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', !shouldOpen);
+    if (window.lucide) lucide.createIcons();
   },
 
   handleSearch(val) {
@@ -489,14 +1253,26 @@ const app = {
     }
   },
 
-  // --------------------------------------------------------------------------
-  // 5. AÇÕES DE CARRINHO, PRODUTO E COTAÇÃO
-  // --------------------------------------------------------------------------
+  filterCatalog(termo) {
+    this.state.searchQuery = termo;
+    this.state.catalogFilter.categoria = 'Todos';
+    this.navigate('catalog');
+  },
+
+  selectProduct(productId) {
+    this.state.selectedProductId = productId;
+    this.state.selectedProductQty = 10;
+    this.navigate('product');
+  },
+
+  setSelectedProductQty(q) {
+    this.state.selectedProductQty = Math.max(1, q);
+    this.render();
+  },
+
   updateCartItemQty(productId, delta) {
     const item = this.state.cart.find(i => i.id === productId);
-    if (item) {
-      item.qty = Math.max(1, item.qty + delta);
-    }
+    if (item) item.qty = Math.max(1, item.qty + delta);
     this.updateHeaderCartBadge();
     this.render();
   },
@@ -510,33 +1286,10 @@ const app = {
 
   addToCart(productId, qty = 1) {
     const existing = this.state.cart.find(i => i.id === productId);
-    if (existing) {
-      existing.qty += qty;
-    } else {
-      this.state.cart.push({ id: productId, qty });
-    }
+    if (existing) existing.qty += qty;
+    else this.state.cart.push({ id: productId, qty });
     this.updateHeaderCartBadge();
     this.showToast(`Produto adicionado (${qty} un) ao carrinho.`, 'success');
-    this.render();
-  },
-
-  updateHeaderCartBadge() {
-    const totals = this.calculateCartTotals(this.state.cart);
-    const count = this.state.cart.reduce((acc, i) => acc + i.qty, 0);
-    const label = document.getElementById('header-cart-label');
-    if (label) {
-      label.textContent = `Carrinho (${count} itens) • Kz ${totals.totalGeral.toLocaleString('pt-AO')}`;
-    }
-  },
-
-  selectProduct(productId) {
-    this.state.selectedProductId = productId;
-    this.state.selectedProductQty = 10;
-    this.navigate('product');
-  },
-
-  setSelectedProductQty(q) {
-    this.state.selectedProductQty = Math.max(1, q);
     this.render();
   },
 
@@ -554,20 +1307,15 @@ const app = {
     this.render();
   },
 
-  // --------------------------------------------------------------------------
-  // 6. SIMULAÇÃO DE CHECKOUT, PAGAMENTO E EMISSÃO AGT
-  // --------------------------------------------------------------------------
   confirmCheckoutOrder() {
     const totals = this.calculateCartTotals(this.state.cart);
     if (totals.totalGeral <= 0) {
       this.showToast('O carrinho está vazio.', 'error');
       return;
     }
-
     const newOrderId = 'DPS-2026-0894';
     this.state.lastOrderNumber = newOrderId;
 
-    // Criar/atualizar encomenda no histórico e baixar stock em tempo real (ERP)
     const existingOrderIndex = this.db.encomendas.findIndex(o => o.id === newOrderId);
     const newOrder = {
       id: newOrderId,
@@ -596,21 +1344,16 @@ const app = {
       }))
     };
 
-    if (existingOrderIndex >= 0) {
-      this.db.encomendas[existingOrderIndex] = newOrder;
-    } else {
-      this.db.encomendas.unshift(newOrder);
-    }
+    if (existingOrderIndex >= 0) this.db.encomendas[existingOrderIndex] = newOrder;
+    else this.db.encomendas.unshift(newOrder);
 
     this.showToast('Pagamento via Multicaixa Express validado! Fatura AGT emitida.', 'success');
     this.navigate('confirmation');
   },
 
-  // --------------------------------------------------------------------------
-  // 7. NOTIFICAÇÕES TOAST E MODAL DE FATURA
-  // --------------------------------------------------------------------------
   showToast(message, type = 'success') {
     const container = document.getElementById('toast-container');
+    if (!container) return;
     const colors = {
       success: 'bg-emerald-600 text-white',
       info: 'bg-slate-900 text-white',
@@ -627,6 +1370,7 @@ const app = {
     const order = this.db.encomendas.find(o => o.id === orderId) || this.db.encomendas[0];
     const modal = document.getElementById('invoice-modal');
     const body = document.getElementById('invoice-modal-body');
+    if (!modal || !body) return;
 
     body.innerHTML = `
       <div class="grid grid-cols-2 gap-4 text-xs mb-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -675,149 +1419,123 @@ const app = {
     `;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
   },
 
   closeInvoiceModal() {
     const modal = document.getElementById('invoice-modal');
+    if (!modal) return;
     modal.classList.add('hidden');
     modal.classList.remove('flex');
   },
 
   // --------------------------------------------------------------------------
-  // 8. RENDERIZAÇÃO PRINCIPAL POR ROTA
+  // 5. ROUTER DE RENDERIZAÇÃO
   // --------------------------------------------------------------------------
   render() {
     const root = document.getElementById('app-root');
+    if (!root) return;
     const route = this.state.currentRoute;
 
     switch (route) {
-      case 'home':
-        root.innerHTML = this.renderHome();
-        break;
-      case 'catalog':
-        root.innerHTML = this.renderCatalog();
-        break;
-      case 'product':
-        root.innerHTML = this.renderProductDetail();
-        break;
-      case 'checkout':
-        root.innerHTML = this.renderCheckout();
-        break;
-      case 'confirmation':
-        root.innerHTML = this.renderConfirmation();
-        break;
-      case 'client':
-        root.innerHTML = this.renderClientArea();
-        break;
-      case 'quote':
-        root.innerHTML = this.renderQuoteB2B();
-        break;
-      case 'about':
-        root.innerHTML = this.renderAbout();
-        break;
-      case 'contact':
-        root.innerHTML = this.renderContact();
-        break;
-      case 'admin':
-        root.innerHTML = this.renderAdminERP();
-        break;
-      default:
-        root.innerHTML = this.renderHome();
+      case 'home': root.innerHTML = this.renderHome(); break;
+      case 'catalog': root.innerHTML = this.renderCatalog(); break;
+      case 'product': root.innerHTML = this.renderProductDetail(); break;
+      case 'checkout': root.innerHTML = this.renderCheckout(); break;
+      case 'confirmation': root.innerHTML = this.renderConfirmation(); break;
+      case 'client': root.innerHTML = this.renderClientArea(); break;
+      case 'quote': root.innerHTML = this.renderQuoteB2B(); break;
+      case 'about': root.innerHTML = this.renderAbout(); break;
+      case 'contact': root.innerHTML = this.renderContact(); break;
+      case 'admin': root.innerHTML = this.renderAdminERP(); break;
+      case 'services': root.innerHTML = this.renderServices(); break;
+      case 'partners': root.innerHTML = this.renderPartners(); break;
+      case 'location': root.innerHTML = this.renderLocation(); break;
+      case 'kanawasoft': root.innerHTML = this.renderKanawasoft(); break;
+      default: root.innerHTML = this.renderHome();
     }
 
-    lucide.createIcons();
+    if (window.lucide) lucide.createIcons();
   },
 
   // ==========================================================================
-  // MÓDULO 1: HOME INSTITUCIONAL (Imagem 5 e 7)
+  // MÓDULO HOME
   // ==========================================================================
   renderHome() {
     const destaques = this.db.produtos.slice(0, 4);
     return `
-      <!-- HERO BANNER -->
-      <section class="hero-navy py-14 px-4 sm:px-6">
-        <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10">
-          <div class="lg:col-span-7 space-y-5">
+      <section class="hero-navy">
+        <div class="max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
             <span class="badge-orange">E-COMMERCE INDUSTRIAL & CORPORATIVO • ANGOLA</span>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
-              Soluções Integradas em Siderurgia, Mobiliário e Energia Solar
+              Soluções Integradas em Siderurgia, Mobiliário, Energia Solar e Software ERP
             </h1>
-            <p class="text-slate-300 text-sm sm:text-base max-w-xl">
-              Compre online com preços transparentes, emissão de fatura certificada AGT e entrega rápida em Luanda e províncias.
+            <p class="text-slate-300 text-xs sm:text-sm max-w-xl">
+              Catálogo real Acail Angola, fatura certificada AGT, entrega em Viana e províncias, e licenças <strong>kanawasoft.shop</strong> para digitalizar o seu negócio.
             </p>
-            <div class="flex flex-wrap gap-3 pt-2">
-              <button onclick="app.navigate('catalog')" class="btn-orange">
-                Explorar Loja Online <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
-              <button onclick="app.navigate('quote')" class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-5 py-2.5 rounded-lg border border-white/20 transition">
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button onclick="app.navigate('catalog')" class="btn-orange">Explorar Catálogo Acail →</button>
+              <button onclick="app.navigate('kanawasoft')" class="btn-purple">kanawasoft.shop</button>
+              <button onclick="app.navigate('quote')" class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-lg border border-white/20">
                 Solicitar Cotação B2B
               </button>
             </div>
           </div>
           <div class="lg:col-span-5 grid grid-cols-2 gap-3">
-            <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=400&q=80" alt="Solar" class="rounded-xl h-44 w-full object-cover border border-white/10 shadow-lg" />
-            <img src="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=400&q=80" alt="Mobiliário" class="rounded-xl h-44 w-full object-cover border border-white/10 shadow-lg mt-4" />
+            <img src="https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=400&q=80" class="rounded-xl h-44 w-full object-cover border border-white/10" />
+            <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=400&q=80" class="rounded-xl h-44 w-full object-cover border border-white/10 mt-4" />
           </div>
         </div>
       </section>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
-        <!-- CATEGORIAS -->
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 space-y-10">
         <section>
-          <h2 class="text-xl font-extrabold text-slate-900">Compre por Categoria</h2>
-          <p class="text-xs text-slate-500 mb-4">Explore os nossos segmentos principais com stock imediato</p>
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            ${[
-              { nome: 'Siderurgia & Metais', desc: 'Vigas, chapas e tubos', cat: 'Siderurgia & Metais', img: 'https://images.unsplash.com/photo-1535813547-99c456a41d4a?auto=format&fit=crop&w=400&q=80' },
-              { nome: 'Mobiliário Corporativo', desc: 'Secretárias, cadeiras e arquivos', cat: 'Mobiliário Corporativo', img: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=400&q=80' },
-              { nome: 'Energia Solar & Kits', desc: 'Painéis, inversores e baterias', cat: 'Energia Solar & Kits', img: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=400&q=80' },
-              { nome: 'Ferramentas & Estruturas', desc: 'Equipamentos industriais', cat: 'Siderurgia & Metais', img: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=400&q=80' }
-            ].map(c => `
-              <div onclick="app.navigate('catalog')" class="card-erp p-4 flex items-center gap-3 cursor-pointer hover:border-orange-500 transition group">
-                <img src="${c.img}" class="w-16 h-16 rounded-lg object-cover shrink-0" />
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-extrabold text-slate-900">Destaques do Catálogo Acail CSV</h2>
+            <button onclick="app.navigate('catalog')" class="text-xs font-bold text-orange-600 hover:underline">Ver Todos →</button>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${destaques.map(p => `
+              <div class="card-erp flex flex-col justify-between hover:shadow-md transition">
                 <div>
-                  <h3 class="font-bold text-sm text-slate-900 group-hover:text-orange-600">${c.nome}</h3>
-                  <p class="text-[11px] text-slate-500 mb-1">${c.desc}</p>
-                  <span class="text-[11px] font-bold text-orange-500">Ver Produtos →</span>
+                  <div class="relative mb-3">
+                    <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
+                    <span class="badge-green absolute top-2 left-2">● ${p.status}</span>
+                  </div>
+                  <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
+                  <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.fornecedor || ''}</p>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">Preço s/ IVA</span>
+                    <span class="font-extrabold text-sm text-slate-900">Kz ${p.precoBase.toLocaleString('pt-AO')}</span>
+                  </div>
+                  <button onclick="app.addToCart('${p.id}', 1)" class="btn-orange text-xs py-2 px-3">Adicionar</button>
                 </div>
               </div>
             `).join('')}
           </div>
         </section>
 
-        <!-- MAIS VENDIDOS DA SEMANA -->
-        <section>
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-xl font-extrabold text-slate-900">Mais Vendidos da Semana</h2>
-              <p class="text-xs text-slate-500">Stock em tempo real sincronizado via ERP</p>
-            </div>
-            <button onclick="app.navigate('catalog')" class="text-xs font-bold text-orange-600 hover:underline">Ver Todos os Produtos →</button>
+        <section class="grid md:grid-cols-3 gap-5">
+          <div class="card-erp space-y-2">
+            <span class="badge-orange">Serviços & Obras</span>
+            <h3 class="font-extrabold text-base text-slate-900">Iluminação Pública Solar</h3>
+            <p class="text-xs text-slate-500">Projetos já executados em Viana, Benguela e Huambo com poupança comprovada.</p>
+            <button onclick="app.navigate('services')" class="text-xs font-bold text-orange-600">Ver Portfólio →</button>
           </div>
-
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            ${destaques.map(p => `
-              <div class="card-erp p-4 flex flex-col justify-between hover:shadow-md transition">
-                <div>
-                  <div class="relative mb-3">
-                    <img src="${p.imagem}" class="w-full h-40 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
-                    <span class="badge-green absolute top-2 left-2">● ${p.status}</span>
-                  </div>
-                  <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer leading-snug">${p.nome}</h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">SKU: ${p.sku}</p>
-                </div>
-                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    <span class="text-[10px] text-slate-400 block">Preço c/ IVA</span>
-                    <span class="font-extrabold text-sm text-slate-900">Kz ${p.precoBase.toLocaleString('pt-AO')}</span>
-                  </div>
-                  <button onclick="app.addToCart('${p.id}', 1)" class="btn-orange text-xs py-2 px-3">
-                    <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Adicionar
-                  </button>
-                </div>
-              </div>
-            `).join('')}
+          <div class="card-erp space-y-2">
+            <span class="badge-green">Testemunhas</span>
+            <h3 class="font-extrabold text-base text-slate-900">Parceiros & Colaboradores</h3>
+            <p class="text-xs text-slate-500">Mais de 500 clientes corporativos e rede técnica em toda Angola.</p>
+            <button onclick="app.navigate('partners')" class="text-xs font-bold text-orange-600">Conhecer →</button>
+          </div>
+          <div class="card-erp space-y-2 border-purple-200">
+            <span class="badge-purple">kanawasoft.shop</span>
+            <h3 class="font-extrabold text-base text-slate-900">Aplicativos ERP & POS</h3>
+            <p class="text-xs text-slate-500">Pacotes SaaS prontos para o seu negócio com orçamento e demonstrativo online.</p>
+            <button onclick="app.navigate('kanawasoft')" class="text-xs font-bold text-purple-700">Ver Pacotes →</button>
           </div>
         </section>
       </div>
@@ -825,43 +1543,38 @@ const app = {
   },
 
   // ==========================================================================
-  // MÓDULO 2: CATÁLOGO DINÂMICO (Imagem 6, 8 e 9)
+  // MÓDULO CATÁLOGO (Com CSV Acail)
   // ==========================================================================
   renderCatalog() {
     const q = (this.state.searchQuery || '').toLowerCase();
     const filtered = this.db.produtos.filter(p => {
       const matchSearch = !q || p.nome.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q);
-      const matchCat = !this.state.catalogFilter.categoria || p.categoria === this.state.catalogFilter.categoria || q !== '';
+      const matchCat = this.state.catalogFilter.categoria === 'Todos' || p.categoria === this.state.catalogFilter.categoria || q !== '';
       return matchSearch && matchCat;
     });
 
     return `
-      <!-- BANNER TOPO CATÁLOGO -->
-      <section class="hero-navy py-8 px-4 sm:px-6">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+      <section class="hero-navy py-7">
+        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold">Compre Online com Entrega Rápida em Toda Angola</h1>
-            <p class="text-slate-300 text-xs mt-1">Siderurgia, Mobiliário Corporativo e Energia Solar com stock atualizado em tempo real via ERP.</p>
+            <h1 class="text-2xl font-extrabold">Catálogo Dinâmico — Acail Angola + Energia Solar + Mobiliário</h1>
+            <p class="text-slate-300 text-xs mt-1">Preços com margem +25% sobre tabela Acail 2026 • Stock em tempo real via ERP</p>
           </div>
-          <button onclick="app.navigate('quote')" class="btn-orange text-xs">
-            Ver Cotação B2B <i data-lucide="file-text" class="w-4 h-4"></i>
-          </button>
+          <button onclick="app.navigate('quote')" class="btn-orange text-xs">Pedir Cotação B2B</button>
         </div>
       </section>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
-        <!-- BARRA LATERAL FILTROS DINÂMICOS -->
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
         <aside class="lg:col-span-3 space-y-4">
-          <div class="card-erp p-4 space-y-4">
+          <div class="card-erp space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-sm text-slate-900">Filtros de Compra</h3>
-              <span class="text-[11px] text-orange-600 cursor-pointer" onclick="app.state.searchQuery=''; app.render();">Limpar</span>
+              <h3 class="font-bold text-sm">Filtros de Compra</h3>
+              <button onclick="app.state.searchQuery=''; app.render();" class="text-[11px] text-orange-600 font-bold">Limpar</button>
             </div>
-
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1.5">Categorias</label>
               <div class="space-y-2 text-xs">
-                ${['Siderurgia & Metais', 'Mobiliário Corporativo', 'Energia Solar & Kits'].map(cat => `
+                ${['Todos', 'Siderurgia & Metais', 'Energia Solar & Kits', 'Mobiliário Corporativo'].map(cat => `
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input type="radio" name="cat-filter" ${this.state.catalogFilter.categoria === cat ? 'checked' : ''} onchange="app.state.catalogFilter.categoria='${cat}'; app.render();" class="accent-orange-500" />
                     <span>${cat}</span>
@@ -869,72 +1582,43 @@ const app = {
                 `).join('')}
               </div>
             </div>
-
             <div>
-              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Disponibilidade</label>
-              <label class="flex items-center gap-2 text-xs cursor-pointer">
-                <input type="checkbox" checked class="accent-orange-500" />
-                <span>Em Stock (Entrega 24h–48h)</span>
-              </label>
-            </div>
-
-            <div>
-              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Condição</label>
+              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Fornecedor</label>
               <div class="space-y-1.5 text-xs">
-                <label class="flex items-center gap-2"><input type="checkbox" class="accent-orange-500" /> Preço Direto Online</label>
-                <label class="flex items-center gap-2"><input type="checkbox" checked class="accent-orange-500" /> Compra em Lote (Desconto B2B)</label>
+                <label class="flex items-center gap-2"><input type="checkbox" checked class="accent-orange-500" /> Acail Angola (CSV)</label>
+                <label class="flex items-center gap-2"><input type="checkbox" checked class="accent-orange-500" /> D.PEDRO Pro</label>
               </div>
             </div>
-
-            <button onclick="app.navigate('quote')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 rounded-lg transition">
-              Pedir Cotação Personalizada
-            </button>
+            <button onclick="app.navigate('quote')" class="w-full bg-slate-900 text-white text-xs font-bold py-2.5 rounded-lg">Pedir Cotação Personalizada</button>
           </div>
         </aside>
 
-        <!-- GRELHA DE PRODUTOS -->
         <div class="lg:col-span-9">
-          <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
-            <div class="text-xs text-slate-500">
-              A mostrar <strong>${filtered.length}</strong> de <strong>1.248</strong> produtos disponíveis • Atualizado via ERP
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <span class="text-slate-500">Ordenar por:</span>
-              <select class="border rounded-lg px-2.5 py-1.5 bg-white text-xs">
-                <option>Mais Vendidos</option>
-                <option>Preço: Menor a Maior</option>
-                <option>Stock Imediato</option>
-              </select>
-            </div>
+          <div class="flex justify-between items-center mb-4 text-xs text-slate-500">
+            <span>A mostrar <strong>${filtered.length}</strong> produtos de <strong>${this.db.produtos.length}</strong> carregados do CSV Acail + ERP</span>
           </div>
-
           <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
             ${filtered.map(p => `
-              <div class="card-erp p-4 flex flex-col justify-between hover:shadow-md transition">
+              <div class="card-erp flex flex-col justify-between hover:shadow-md transition">
                 <div>
                   <div class="relative mb-3">
-                    <img src="${p.imagem}" class="w-full h-40 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
+                    <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
                     <span class="badge-green absolute top-2 left-2">● ${p.status}</span>
                   </div>
                   <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
-                  <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.categoria}</p>
+                  <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.fornecedor || ''}</p>
                 </div>
-
                 <div class="mt-3 pt-3 border-t border-slate-100">
-                  <div class="flex items-center justify-between mb-2">
+                  <div class="flex justify-between items-center mb-2">
                     <div>
-                      <span class="text-[10px] text-slate-400 block">A partir de</span>
+                      <span class="text-[10px] text-slate-400 block">Unitário (${p.unidade})</span>
                       <span class="font-extrabold text-sm text-slate-900">Kz ${p.precoBase.toLocaleString('pt-AO')}</span>
                     </div>
                     <span class="badge-orange">Lote B2B</span>
                   </div>
                   <div class="flex gap-2">
-                    <button onclick="app.selectProduct('${p.id}')" class="flex-1 border border-slate-300 hover:border-orange-500 text-slate-700 text-xs font-bold py-2 rounded-lg transition">
-                      Detalhes
-                    </button>
-                    <button onclick="app.addToCart('${p.id}', 10)" class="flex-1 btn-orange text-xs py-2 px-2">
-                      <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Adicionar
-                    </button>
+                    <button onclick="app.selectProduct('${p.id}')" class="flex-1 border border-slate-300 text-xs font-bold py-2 rounded-lg">Detalhes</button>
+                    <button onclick="app.addToCart('${p.id}', 10)" class="flex-1 btn-orange text-xs py-2">Adicionar</button>
                   </div>
                 </div>
               </div>
@@ -946,7 +1630,7 @@ const app = {
   },
 
   // ==========================================================================
-  // MÓDULO 3: DETALHE DO PRODUTO & TIERS B2B (Imagem 4)
+  // MÓDULO DETALHE PRODUTO
   // ==========================================================================
   renderProductDetail() {
     const prod = this.getProduct(this.state.selectedProductId) || this.db.produtos[0];
@@ -955,106 +1639,58 @@ const app = {
     const total = unitPrice * qty;
 
     return `
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <!-- BREADCRUMB -->
-        <div class="text-xs text-slate-500 mb-5">
-          Início › Loja & Catálogo › ${prod.categoria} › <span class="text-slate-900 font-semibold">${prod.nome}</span>
-        </div>
-
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-6">
+        <div class="text-xs text-slate-500 mb-5">Início › Catálogo › ${prod.categoria} › <span class="text-slate-900 font-semibold">${prod.nome}</span></div>
         <div class="grid lg:grid-cols-12 gap-8">
-          <!-- IMAGEM & MINIATURAS -->
           <div class="lg:col-span-5">
-            <div class="card-erp p-3 relative">
-              <span class="absolute top-5 right-5 bg-slate-900/90 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">
-                ${prod.garantia}
-              </span>
-              <img src="${prod.imagem}" alt="${prod.nome}" class="w-full h-80 object-cover rounded-xl" />
-            </div>
-            <div class="grid grid-cols-4 gap-2 mt-3">
-              ${[1, 2, 3, 4].map(i => `
-                <img src="${prod.imagem}" class="h-16 w-full object-cover rounded-lg border-2 ${i === 1 ? 'border-orange-500' : 'border-slate-200'} cursor-pointer" />
-              `).join('')}
+            <div class="card-erp relative">
+              <span class="absolute top-4 right-4 bg-slate-900/90 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">${prod.garantia}</span>
+              <img src="${prod.imagem}" class="w-full h-80 object-cover rounded-xl" />
             </div>
           </div>
-
-          <!-- INFORMAÇÕES & COMPRA -->
           <div class="lg:col-span-7 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="badge-green">● Em Stock (${prod.stock} unidades disponíveis em Viana)</span>
-              <span class="text-xs text-slate-400 font-semibold">SKU: ${prod.sku}</span>
+            <div class="flex justify-between items-center">
+              <span class="badge-green">● Em Stock (${prod.stock} ${prod.unidade} em Viana)</span>
+              <span class="text-xs text-slate-400 font-semibold">SKU: ${prod.sku} • ${prod.fornecedor || ''}</span>
             </div>
-
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${prod.nome}</h1>
-
-            <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold text-amber-500">${prod.avaliacao} ★★★★★</span>
-              <span class="text-slate-400">(${prod.numAvaliacoes} avaliações verificadas)</span>
-            </div>
-
-            <div class="py-2 border-y border-slate-200">
+            <p class="text-xs text-slate-500">${prod.descricaoCurta}</p>
+            <div class="py-2 border-y">
               <div class="text-3xl font-extrabold text-slate-900">Kz ${prod.precoBase.toLocaleString('pt-AO')}</div>
-              <p class="text-xs text-slate-500">IVA incluído • Fatura Certificada AGT</p>
+              <p class="text-xs text-slate-500">Por ${prod.unidade} • IVA 14% incluído na faturação AGT</p>
             </div>
-
-            <!-- CAIXA DE DESCONTO POR QUANTIDADE (B2B) -->
             <div class="bg-orange-50/60 border border-orange-200 rounded-xl p-4 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-slate-900">Desconto por Quantidade (Compra em Lote):</span>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-xs">Desconto por Quantidade (B2B):</span>
                 <span class="badge-orange">B2B</span>
               </div>
-              <div class="space-y-1.5 text-xs">
-                ${prod.tiers.map((t, idx) => {
-                  const active = qty >= t.min && qty <= t.max;
-                  const rangeLabel = t.max >= 9999 ? `+${t.min} un` : `${t.min}–${t.max} un`;
-                  return `
-                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg ${active ? 'bg-orange-500 text-white font-bold shadow-sm' : 'text-slate-700'}">
-                      <span>${rangeLabel}:</span>
-                      <span>Kz ${t.preco.toLocaleString('pt-AO')}/un</span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
+              ${prod.tiers.map(t => {
+                const active = qty >= t.min && qty <= t.max;
+                const rangeLabel = t.max >= 9999 ? `+${t.min} ${prod.unidade}` : `${t.min}–${t.max} ${prod.unidade}`;
+                return `
+                  <div class="flex justify-between text-xs py-1.5 px-2.5 rounded-lg ${active ? 'bg-orange-500 text-white font-bold' : 'text-slate-700'}">
+                    <span>${rangeLabel}</span>
+                    <span>Kz ${t.preco.toLocaleString('pt-AO')}/${prod.unidade}</span>
+                  </div>
+                `;
+              }).join('')}
             </div>
-
-            <!-- SELETOR DE QUANTIDADE E AÇÕES -->
-            <div class="flex flex-wrap items-center gap-3 pt-2">
-              <div class="flex items-center border border-slate-300 rounded-lg bg-white overflow-hidden">
-                <button onclick="app.setSelectedProductQty(${qty - 1})" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold">−</button>
-                <span class="px-4 py-2.5 font-bold text-sm min-w-[48px] text-center">${qty}</span>
-                <button onclick="app.setSelectedProductQty(${qty + 1})" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold">+</button>
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center border rounded-lg overflow-hidden">
+                <button onclick="app.setSelectedProductQty(${qty - 1})" class="px-3.5 py-2.5 font-bold">−</button>
+                <span class="px-4 py-2.5 font-bold text-sm">${qty}</span>
+                <button onclick="app.setSelectedProductQty(${qty + 1})" class="px-3.5 py-2.5 font-bold">+</button>
               </div>
-
-              <button onclick="app.addToCart('${prod.id}', ${qty})" class="btn-orange flex-1 py-3">
-                <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                Adicionar ao Carrinho • Kz ${total.toLocaleString('pt-AO')}
-              </button>
-
-              <button onclick="app.navigate('quote')" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-3 rounded-lg transition">
-                Pedir Cotação B2B Personalizada
-              </button>
-            </div>
-
-            <!-- CALCULADORA DE ENTREGA -->
-            <div class="card-erp p-4">
-              <p class="font-bold text-xs text-slate-900 mb-2">Calcular Entrega em Angola:</p>
-              <div class="flex flex-wrap items-center gap-3 text-xs">
-                <select class="input-erp w-auto">
-                  <option>Luanda / Viana (Entrega 24h)</option>
-                  <option>Benguela / Lobito (48h)</option>
-                  <option>Huíla / Lubango (72h)</option>
-                </select>
-                <span class="text-emerald-600 font-semibold">→ Grátis para pedidos acima de Kz 500.000</span>
-              </div>
+              <button onclick="app.addToCart('${prod.id}', ${qty})" class="btn-orange flex-1 py-3">Adicionar • Kz ${total.toLocaleString('pt-AO')}</button>
+              <button onclick="app.navigate('quote')" class="bg-slate-900 text-white font-bold text-xs px-4 py-3 rounded-lg">Pedir Cotação B2B</button>
             </div>
           </div>
         </div>
-
-        <!-- TABELA DE ESPECIFICAÇÕES TÉCNICAS -->
-        <div class="mt-10 card-erp p-6">
-          <h3 class="font-extrabold text-base text-slate-900 mb-4">Especificações Técnicas</h3>
-          <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
+        <div class="mt-8 card-erp">
+          <h3 class="font-extrabold text-base mb-3">Especificações Técnicas & Fonte</h3>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
             ${Object.entries(prod.especificacoes).map(([k, v]) => `
-              <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+              <div class="bg-slate-50 p-3 rounded-lg">
                 <span class="text-slate-400 block">${k}</span>
                 <span class="font-bold text-slate-900">${v}</span>
               </div>
@@ -1066,906 +1702,461 @@ const app = {
   },
 
   // ==========================================================================
-  // MÓDULO 4: CHECKOUT AGT & MULTICAIXA EXPRESS (Imagem 3)
+  // MÓDULO SERVIÇOS & ILUMINAÇÃO (PORTFÓLIO)
+  // ==========================================================================
+  renderServices() {
+    const cat = this.state.serviceCategoryFilter;
+    const filtered = cat === 'Todos' ? this.db.servicos : this.db.servicos.filter(s => s.categoria === cat);
+    return `
+      <section class="hero-navy py-8">
+        <div class="max-w-[1280px] mx-auto">
+          <span class="badge-orange">ENGENHARIA, ILUMINAÇÃO PÚBLICA & OBRAS</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Serviços Técnicos & Projetos Já Prestados</h1>
+          <p class="text-slate-300 text-xs mt-1">Conheça os projetos executados em Viana, Benguela, Huambo e Luanda com certificação AGT e ERP.</p>
+        </div>
+      </section>
+
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div class="flex flex-wrap gap-2 text-xs">
+          ${['Todos', 'Iluminação & Energia', 'Estruturas & Siderurgia', 'Mobiliário Corporativo'].map(c => `
+            <button onclick="app.state.serviceCategoryFilter='${c}'; app.render();" class="px-3 py-1.5 rounded-full font-bold border ${cat === c ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-slate-600 border-slate-200'}">${c}</button>
+          `).join('')}
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          ${filtered.map(s => `
+            <div class="card-erp space-y-3">
+              <img src="${s.imagem}" class="w-full h-48 object-cover rounded-lg" />
+              <div class="flex items-center justify-between">
+                <span class="badge-orange">${s.categoria}</span>
+                <span class="text-xs text-slate-400">${s.ano}</span>
+              </div>
+              <h3 class="font-extrabold text-base text-slate-900">${s.titulo}</h3>
+              <p class="text-xs text-slate-500"><strong>Cliente:</strong> ${s.cliente}</p>
+              <p class="text-xs text-slate-600">${s.resumo}</p>
+              <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg text-xs text-emerald-700 font-semibold">
+                ✓ Resultado: ${s.resultados}
+              </div>
+              <button onclick="app.navigate('quote')" class="btn-orange text-xs w-full py-2.5">Solicitar Proposta Semelhante</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  // ==========================================================================
+  // MÓDULO TESTEMUNHAS, PARCEIROS & COLABORADORES
+  // ==========================================================================
+  renderPartners() {
+    return `
+      <section class="hero-navy py-8">
+        <div class="max-w-[1280px] mx-auto">
+          <span class="badge-green">CONFIANÇA CORPORATIVA</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Projetos Testemunhas, Parceiros & Colaboradores</h1>
+          <p class="text-slate-300 text-xs mt-1">Mais de 500 clientes B2B em Angola e alianças técnicas com os principais fabricantes mundiais.</p>
+        </div>
+      </section>
+
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-10">
+        <section>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-4">Testemunhas de Clientes</h2>
+          <div class="grid md:grid-cols-3 gap-5">
+            ${this.db.testemunhas.map(t => `
+              <div class="card-erp space-y-3">
+                <div class="flex items-center gap-3">
+                  <img src="${t.imagem}" class="w-12 h-12 rounded-full object-cover" />
+                  <div>
+                    <div class="font-bold text-xs text-slate-900">${t.responsavel}</div>
+                    <div class="text-[11px] text-slate-400">${t.cargo}</div>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-600 italic">"${t.texto}"</p>
+                <div class="text-[11px] font-bold text-orange-600">${t.empresa}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-4">Parceiros Estratégicos & Fornecedores</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            ${this.db.parceiros.map(p => `
+              <div class="card-erp text-center space-y-1">
+                <div class="text-lg font-extrabold" style="color:${p.cor}">${p.logo}</div>
+                <div class="font-bold text-xs text-slate-900">${p.nome}</div>
+                <div class="text-[10px] text-slate-400">${p.tipo}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-4">Equipa & Colaboradores</h2>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${this.db.colaboradores.map(c => `
+              <div class="card-erp space-y-1">
+                <div class="font-bold text-sm text-slate-900">${c.nome}</div>
+                <div class="text-xs text-orange-600 font-semibold">${c.cargo}</div>
+                <div class="text-[11px] text-slate-400">${c.area}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  // ==========================================================================
+  // MÓDULO MAPA DE LOCALIZAÇÃO (VIANA)
+  // ==========================================================================
+  renderLocation() {
+    return `
+      <section class="hero-navy py-8">
+        <div class="max-w-[1280px] mx-auto">
+          <span class="badge-orange">LOCALIZAÇÃO & LOGÍSTICA</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Sede & Centro de Distribuição — Viana, Luanda</h1>
+          <p class="text-slate-300 text-xs mt-1">Polo Industrial de Viana, Estrada Nacional 230, Km 18, Luanda, Angola.</p>
+        </div>
+      </section>
+
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card-erp space-y-4">
+          <iframe
+            title="Mapa D.PEDRO SOLUÇÕES Viana"
+            src="https://www.google.com/maps?q=Polo+Industrial+de+Viana,+Luanda,+Angola&output=embed"
+            class="w-full h-80 rounded-xl border border-slate-200"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div class="text-xs text-slate-500">
+              <strong>Coordenadas:</strong> Estrada Nacional 230, Km 18 • Fácil acesso EN 230 / Via Expressa
+            </div>
+            <a href="https://www.google.com/maps?q=Polo+Industrial+de+Viana+Luanda+Angola" target="_blank" rel="noopener" class="btn-orange text-xs">
+              <i data-lucide="map-pin" class="w-4 h-4"></i> Abrir no Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div class="card-erp space-y-2 text-xs">
+            <h3 class="font-extrabold text-sm text-slate-900">Armazém Central & Polo Industrial</h3>
+            <p class="text-slate-600"><strong>Morada:</strong> ${this.db.empresa.endereco}</p>
+            <p class="text-slate-600"><strong>Horário:</strong> Seg–Sex 08:00–17:00 | Sáb 08:00–12:00</p>
+            <p class="text-slate-600"><strong>Contacto:</strong> ${this.db.empresa.telefoneGeral}</p>
+          </div>
+          <div class="card-erp space-y-2 text-xs">
+            <h3 class="font-extrabold text-sm text-slate-900">Cobertura Logística em Angola</h3>
+            <ul class="space-y-1.5 text-slate-600">
+              <li>✓ <strong>Luanda / Viana:</strong> Entrega expressa 24h–48h (Grátis acima de Kz 500.000)</li>
+              <li>✓ <strong>Benguela / Lobito:</strong> 48h–72h</li>
+              <li>✓ <strong>Huambo / Huíla:</strong> 72h</li>
+              <li>✓ <strong>Cabinda / Zaire:</strong> Via transportadora parceira</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  // ==========================================================================
+  // MÓDULO KANAWASOFT.SHOP (APLICATIVOS & PACOTES)
+  // ==========================================================================
+  renderKanawasoft() {
+    const k = this.db.kanawasoft;
+    return `
+      <section class="card-purple my-6 mx-auto max-w-[1280px]">
+        <div class="max-w-[1280px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-2">
+            <span class="badge-purple">ECOSSISTEMA DIGITAL • ANGOLA</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold">${k.dominio} — Aplicativos ERP, POS & Gestão</h1>
+            <p class="text-purple-100 text-xs sm:text-sm max-w-2xl">
+              Adquira licenças SaaS para gerir stock, faturação AGT, loja online e vendas em Angola. Escolha um pacote ou peça um demonstrativo.
+            </p>
+          </div>
+          <button onclick="app.showToast('Demonstrativo agendado! A equipa kanawasoft entrará em contacto.', 'success')" class="btn-orange text-xs">
+            Agendar Demonstrativo
+          </button>
+        </div>
+      </section>
+
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-10">
+        <section>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-4">Aplicativos Disponíveis</h2>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            ${k.apps.map(a => `
+              <div class="card-erp flex flex-col justify-between space-y-3">
+                <div class="space-y-1.5">
+                  <span class="badge-purple">${a.categoria}</span>
+                  <h3 class="font-extrabold text-base text-slate-900">${a.nome}</h3>
+                  <p class="text-xs text-slate-500">${a.descricao}</p>
+                  <div class="text-sm font-extrabold text-purple-700">Kz ${a.precoBase.toLocaleString('pt-AO')} <span class="text-[10px] font-normal text-slate-400">${a.ciclo}</span></div>
+                  <ul class="text-[11px] text-slate-600 space-y-1 pt-1">
+                    ${a.funcionalidades.map(f => `<li>✓ ${f}</li>`).join('')}
+                  </ul>
+                </div>
+                <button onclick="app.showToast('Aplicativo ${a.nome} adicionado ao pedido de orçamento!', 'success')" class="btn-purple text-xs w-full py-2.5">Pedir Orçamento</button>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-extrabold text-slate-900 mb-4">Pacotes de Licenciamento</h2>
+          <div class="grid md:grid-cols-3 gap-5">
+            ${k.pacotes.map(p => {
+              const active = this.state.kanawasoftPackage === p.id;
+              return `
+                <div class="${active ? 'card-highlight' : 'card-erp'} flex flex-col justify-between space-y-4">
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                      <h3 class="font-extrabold text-lg text-slate-900">${p.nome}</h3>
+                      ${active ? '<span class="badge-orange">Selecionado</span>' : ''}
+                    </div>
+                    <p class="text-xs text-slate-500">${p.descricao}</p>
+                    <div class="text-2xl font-extrabold text-purple-700">Kz ${p.preco.toLocaleString('pt-AO')}<span class="text-xs font-normal text-slate-400">/mês</span></div>
+                    <ul class="text-xs text-slate-600 space-y-1.5 pt-2">
+                      ${p.itens.map(i => `<li>✓ ${i}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <div class="space-y-2">
+                    <button onclick="app.state.kanawasoftPackage='${p.id}'; app.render();" class="w-full border border-purple-300 text-purple-700 font-bold text-xs py-2 rounded-lg hover:bg-purple-50">
+                      Escolher Pacote ${p.nome}
+                    </button>
+                    <button onclick="app.showToast('Demonstrativo agendado para o pacote ${p.nome}!', 'success')" class="btn-purple text-xs w-full py-2">
+                      Pedir Demonstrativo
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="card-erp space-y-3">
+          <h2 class="font-extrabold text-base text-slate-900">Pedido de Orçamento / Demonstrativo kanawasoft.shop</h2>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <input class="input-erp" placeholder="Nome da Empresa" />
+            <input class="input-erp" placeholder="NIF / Contribuinte" />
+            <input class="input-erp" placeholder="Email Corporativo" />
+            <input class="input-erp" placeholder="Telefone / WhatsApp" />
+            <input class="input-erp" placeholder="Nº de Utilizadores" />
+            <select class="input-erp">
+              <option>Urgente (Até 7 dias)</option>
+              <option>30 dias</option>
+              <option>90 dias</option>
+            </select>
+          </div>
+          <button onclick="app.showToast('Pedido de orçamento kanawasoft.shop enviado! Resposta em 24h.', 'success')" class="btn-purple text-xs">
+            <i data-lucide="send" class="w-4 h-4"></i> Enviar Pedido de Orçamento + Demonstrativo
+          </button>
+        </section>
+      </div>
+    `;
+  },
+
+  // ==========================================================================
+  // CHECKOUT, CONFIRMAÇÃO, CLIENTE, COTAÇÃO, SOBRE, CONTACTO, ADMIN
   // ==========================================================================
   renderCheckout() {
     const totals = this.calculateCartTotals(this.state.cart);
     const cd = this.state.checkoutData;
-
     return `
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        <!-- BARRA DE PROGRESSO DO CHECKOUT -->
-        <div class="card-erp p-4 mb-6 flex flex-wrap items-center justify-between gap-4 text-xs font-bold">
-          <span class="text-emerald-600 flex items-center gap-1">1. Carrinho ✓</span>
-          <span class="text-slate-300">→</span>
-          <span class="text-orange-500">2. Dados & Pagamento</span>
-          <span class="text-slate-300">→</span>
-          <span class="text-slate-400">3. Fatura AGT</span>
-        </div>
-
-        <div class="grid lg:grid-cols-12 gap-6">
-          <!-- COLUNA ESQUERDA: FORMULÁRIOS -->
-          <div class="lg:col-span-8 space-y-6">
-            <!-- 1. DADOS DE FATURAÇÃO (CERTIFICAÇÃO AGT) -->
-            <div class="card-erp p-5 space-y-4">
-              <h2 class="font-extrabold text-base text-slate-900">1. Dados de Faturação (Certificação AGT)</h2>
-              <div class="flex gap-2">
-                <span class="bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-full">Empresa (B2B)</span>
-                <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1 rounded-full">Particular (B2C)</span>
-              </div>
-
-              <div class="grid sm:grid-cols-2 gap-4 text-xs">
-                <div>
-                  <label class="font-semibold text-slate-700 block mb-1">NIF / Contribuinte</label>
-                  <input class="input-erp" value="${cd.nif}" oninput="app.state.checkoutData.nif=this.value" />
-                </div>
-                <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Razão Social / Nome</label>
-                  <input class="input-erp" value="${cd.razaoSocial}" oninput="app.state.checkoutData.razaoSocial=this.value" />
-                </div>
-                <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Email para Fatura PDF</label>
-                  <input class="input-erp" value="${cd.email}" oninput="app.state.checkoutData.email=this.value" />
-                </div>
-                <div>
-                  <label class="font-semibold text-slate-700 block mb-1">Telefone / WhatsApp</label>
-                  <input class="input-erp" value="${cd.telefone}" oninput="app.state.checkoutData.telefone=this.value" />
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. MÉTODO DE ENTREGA -->
-            <div class="card-erp p-5 space-y-3">
-              <h2 class="font-extrabold text-base text-slate-900">2. Método de Entrega em Angola</h2>
-              <label class="flex items-start gap-3 p-3 rounded-xl border-2 border-orange-500 bg-orange-50/40 cursor-pointer text-xs">
-                <input type="radio" checked class="mt-1 accent-orange-500" />
-                <div>
-                  <div class="font-bold text-slate-900">Entrega Expressa em Luanda / Viana (24h–48h) — Grátis</div>
-                  <div class="text-slate-500">Polo Industrial de Viana, Rua Principal, Lote 12</div>
-                </div>
-              </label>
-              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer text-xs">
-                <input type="radio" class="mt-1 accent-orange-500" />
-                <div class="font-bold text-slate-800">Levantamento no Armazém Central (Viana, Km 18)</div>
-              </label>
-              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer text-xs">
-                <input type="radio" class="mt-1 accent-orange-500" />
-                <div class="font-bold text-slate-800">Envio Interprovincial (Benguela, Huíla, Cabinda, Huambo)</div>
-              </label>
-            </div>
-
-            <!-- 3. MÉTODO DE PAGAMENTO -->
-            <div class="card-erp p-5 space-y-3">
-              <h2 class="font-extrabold text-base text-slate-900">3. Método de Pagamento</h2>
-
-              <div class="p-4 rounded-xl border-2 border-orange-500 bg-orange-50/30 space-y-3">
-                <div class="flex items-center justify-between">
-                  <label class="flex items-center gap-2 text-xs font-bold text-slate-900">
-                    <input type="radio" checked class="accent-orange-500" />
-                    Multicaixa Express (Pagamento Imediato via Telemóvel)
-                  </label>
-                  <span class="text-[11px] font-extrabold text-orange-600 bg-white px-2 py-1 rounded border border-orange-200">MULTICAIXA EXPRESS</span>
-                </div>
-                <input class="input-erp" value="${cd.pagamentoTelefone}" oninput="app.state.checkoutData.pagamentoTelefone=this.value" placeholder="+244 9XX XXX XXX" />
-                <p class="text-[11px] text-slate-500">Receberá a notificação de pagamento no seu telemóvel</p>
-              </div>
-
-              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 text-xs cursor-pointer">
-                <input type="radio" class="accent-orange-500" />
-                <span class="font-semibold text-slate-800">Referência Multicaixa (ATM / Internet Banking)</span>
-              </label>
-              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 text-xs cursor-pointer">
-                <input type="radio" class="accent-orange-500" />
-                <span class="font-semibold text-slate-800">Transferência Bancária (BAI / BFA / BIC)</span>
-              </label>
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-6">
+          <div class="card-erp space-y-4">
+            <h2 class="font-extrabold text-base">1. Dados de Faturação (Certificação AGT)</h2>
+            <div class="grid sm:grid-cols-2 gap-4 text-xs">
+              <div><label class="block mb-1 font-semibold">NIF</label><input class="input-erp" value="${cd.nif}" /></div>
+              <div><label class="block mb-1 font-semibold">Razão Social</label><input class="input-erp" value="${cd.razaoSocial}" /></div>
+              <div><label class="block mb-1 font-semibold">Email</label><input class="input-erp" value="${cd.email}" /></div>
+              <div><label class="block mb-1 font-semibold">Telefone</label><input class="input-erp" value="${cd.telefone}" /></div>
             </div>
           </div>
-
-          <!-- COLUNA DIREITA: RESUMO DA ENCOMENDA -->
-          <div class="lg:col-span-4">
-            <div class="card-erp p-5 sticky top-28 space-y-4">
-              <h2 class="font-extrabold text-base text-slate-900 border-b pb-3">Resumo da Encomenda (${totals.itens.length} itens)</h2>
-
-              <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
-                ${totals.itens.map(it => `
-                  <div class="flex items-center gap-3 text-xs">
-                    <img src="${it.imagem}" class="w-12 h-12 rounded-lg object-cover border" />
-                    <div class="flex-1">
-                      <p class="font-bold text-slate-900 leading-tight">${it.qty}x ${it.nome}</p>
-                      <p class="text-[11px] text-emerald-600">Desc. Lote aplicado</p>
-                    </div>
-                    <span class="font-extrabold text-slate-900">Kz ${it.lineTotal.toLocaleString('pt-AO')}</span>
-                  </div>
-                `).join('')}
+          <div class="card-erp space-y-3 text-xs">
+            <h2 class="font-extrabold text-base">2. Entrega & Pagamento</h2>
+            <div class="p-3 rounded-xl border-2 border-orange-500 bg-orange-50/40 font-bold">Entrega Expressa em Luanda/Viana (24h) — Grátis</div>
+            <div class="p-3 rounded-xl border-2 border-orange-500 bg-orange-50/30 font-bold">Multicaixa Express (+244 923 456 789)</div>
+          </div>
+        </div>
+        <div class="lg:col-span-4">
+          <div class="card-erp space-y-3 sticky top-28">
+            <h2 class="font-extrabold text-base border-b pb-2">Resumo (${totals.itens.length} itens)</h2>
+            ${totals.itens.map(it => `
+              <div class="flex justify-between text-xs gap-2">
+                <span>${it.qty}x ${it.nome}</span>
+                <span class="font-bold">Kz ${it.lineTotal.toLocaleString('pt-AO')}</span>
               </div>
-
-              <div class="border-t pt-3 space-y-2 text-xs">
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Subtotal:</span>
-                  <span class="font-bold">Kz ${totals.totalGeral.toLocaleString('pt-AO')}</span>
-                </div>
-                <div class="flex justify-between text-emerald-600 font-semibold">
-                  <span>Desconto B2B Lote:</span>
-                  <span>- Kz ${totals.descontoB2B.toLocaleString('pt-AO')}</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Entrega (Luanda/Viana):</span>
-                  <span class="text-emerald-600 font-bold">Grátis</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">IVA (14% incluído):</span>
-                  <span class="font-bold">Kz ${totals.iva.toLocaleString('pt-AO')}</span>
-                </div>
-                <div class="flex justify-between text-lg font-extrabold text-slate-900 pt-2 border-t">
-                  <span>Total a Pagar:</span>
-                  <span>Kz ${totals.totalGeral.toLocaleString('pt-AO')}</span>
-                </div>
-              </div>
-
-              <button onclick="app.confirmCheckoutOrder()" class="w-full btn-orange py-3.5 text-sm">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-                Confirmar Pedido e Pagar • Kz ${totals.totalGeral.toLocaleString('pt-AO')}
-              </button>
-
-              <p class="text-[11px] text-center text-slate-400">
-                Emissão automática de Fatura-Recibo certificada AGT e baixa imediata no ERP.
-              </p>
+            `).join('')}
+            <div class="border-t pt-2 text-xs space-y-1">
+              <div class="flex justify-between"><span>Base Tributável:</span><span>Kz ${totals.baseTributavel.toLocaleString('pt-AO')}</span></div>
+              <div class="flex justify-between"><span>IVA (14%):</span><span>Kz ${totals.iva.toLocaleString('pt-AO')}</span></div>
+              <div class="flex justify-between text-base font-extrabold"><span>Total:</span><span>Kz ${totals.totalGeral.toLocaleString('pt-AO')}</span></div>
             </div>
+            <button onclick="app.confirmCheckoutOrder()" class="w-full btn-orange py-3 text-sm">Confirmar Pedido e Pagar</button>
           </div>
         </div>
       </div>
     `;
   },
 
-  // ==========================================================================
-  // MÓDULO 5: CONFIRMAÇÃO DE ENCOMENDA & FATURA AGT (Imagem 1)
-  // ==========================================================================
   renderConfirmation() {
     const order = this.db.encomendas.find(o => o.id === this.state.lastOrderNumber) || this.db.encomendas[0];
     return `
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <!-- BARRA DE ESTADO -->
-        <div class="card-erp p-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-          <span class="text-emerald-600">1. Carrinho ✓</span>
-          <span class="text-slate-300">→</span>
-          <span class="text-emerald-600">2. Dados & Pagamento ✓</span>
-          <span class="text-slate-300">→</span>
-          <span class="text-orange-500">3. Fatura AGT ✓</span>
-          <span class="ml-auto flex items-center gap-3 text-slate-600">
-            <span><i data-lucide="lock" class="w-3.5 h-3.5 inline"></i> Compra 100% Segura</span>
-            <span>Suporte: +244 923 456 789</span>
-          </span>
-        </div>
-
-        <!-- BANNER DE SUCESSO -->
-        <div class="card-erp p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-4 border-emerald-500">
-          <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-              <i data-lucide="check-circle" class="w-7 h-7"></i>
-            </div>
-            <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Encomenda #${order.id} Confirmada e Paga!</h1>
-              <p class="text-xs text-slate-600 mt-1">
-                O pagamento via Multicaixa Express foi validado e a Fatura-Recibo certificada pela AGT já foi emitida e enviada para <strong>${order.email}</strong>.
-              </p>
-            </div>
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div class="card-erp border-l-4 border-emerald-500 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Encomenda #${order.id} Confirmada e Paga!</h1>
+            <p class="text-xs text-slate-600">Pagamento via Multicaixa Express validado • Fatura AGT emitida para ${order.email}</p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="app.openInvoiceModal('${order.id}')" class="btn-orange text-xs">
-              <i data-lucide="download" class="w-4 h-4"></i> Descarregar Fatura-Recibo AGT (PDF)
-            </button>
-            <button onclick="app.navigate('client')" class="border border-slate-300 hover:border-slate-500 text-slate-700 font-bold text-xs px-4 py-2.5 rounded-lg transition">
-              Acompanhar na Área do Cliente →
-            </button>
+          <div class="flex gap-2">
+            <button onclick="app.openInvoiceModal('${order.id}')" class="btn-orange text-xs">Descarregar Fatura AGT (PDF)</button>
+            <button onclick="app.navigate('client')" class="border border-slate-300 text-xs font-bold px-4 py-2.5 rounded-lg">Área do Cliente →</button>
           </div>
         </div>
-
-        <!-- GRELHA INFERIOR: FATURA + LOGÍSTICA/ERP -->
-        <div class="grid lg:grid-cols-12 gap-6">
-          <!-- FATURA DETALHADA -->
-          <div class="lg:col-span-7 card-erp p-6 space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
-              <div>
-                <h2 class="font-extrabold text-base text-slate-900">FATURA-RECIBO FR AGT2026/0894</h2>
-                <p class="text-[11px] text-slate-400">Original • Processado por programa certificado n.º 412/AGT/2026</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3 rounded-lg">
-              <div>
-                <p class="font-bold text-slate-900">${this.db.empresa.nome}</p>
-                <p class="text-slate-500">NIF: ${this.db.empresa.nif}</p>
-                <p class="text-slate-500">Polo Industrial de Viana, Luanda, Angola</p>
-              </div>
-              <div class="text-right">
-                <p class="font-bold text-slate-900">${order.cliente}</p>
-                <p class="text-slate-500">NIF: ${order.nif}</p>
-                <p class="text-slate-500">Luanda, Angola</p>
-              </div>
-            </div>
-
-            <table class="w-full text-xs">
-              <thead>
-                <tr class="border-b text-slate-400 text-left">
-                  <th class="py-2">Descrição</th>
-                  <th class="py-2 text-right">Valor Unitário</th>
-                  <th class="py-2 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(order.itens || []).map(it => `
-                  <tr class="border-b border-slate-100">
-                    <td class="py-2.5 font-medium text-slate-900">${it.descricao}</td>
-                    <td class="py-2.5 text-right">Kz ${it.precoUnit.toLocaleString('pt-AO')}</td>
-                    <td class="py-2.5 text-right font-semibold">Kz ${it.total.toLocaleString('pt-AO')}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-
-            <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between pt-2 gap-4">
-              <div class="text-xs space-y-1">
-                <p>Base Tributável: <strong>Kz ${order.subtotal.toLocaleString('pt-AO')}</strong></p>
-                <p>IVA (14%): <strong>Kz ${order.iva.toLocaleString('pt-AO')}</strong></p>
-                <p class="text-base font-extrabold text-slate-900 pt-1">Total Pago: Kz ${order.total.toLocaleString('pt-AO')}</p>
-              </div>
-              <div class="text-right">
-                <div class="w-20 h-20 bg-slate-900 text-white flex items-center justify-center rounded-lg ml-auto font-mono text-[10px]">
-                  QR AGT
-                </div>
-                <p class="text-[10px] text-slate-400 mt-1">Processado por programa certificado AGT • ${order.hashCertificacao}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- PAINÉIS LATERAIS: LOGÍSTICA & SINCRONIZAÇÃO ERP -->
-          <div class="lg:col-span-5 space-y-5">
-            <div class="card-erp p-5 space-y-3">
-              <h3 class="font-extrabold text-sm text-slate-900">Previsão de Entrega & Logística</h3>
-              <span class="badge-orange">● Ordem de Separação Enviada ao Armazém (Viana)</span>
-              <div class="text-xs space-y-2 pt-1">
-                <div>
-                  <span class="text-slate-400 block">Endereço de Entrega</span>
-                  <p class="font-bold text-slate-900">${order.endereco}</p>
-                </div>
-                <div>
-                  <span class="text-slate-400 block">Entrega Estimada</span>
-                  <p class="font-bold text-slate-900 flex items-center gap-1">
-                    <i data-lucide="truck" class="w-4 h-4 text-orange-500"></i> ${order.dataEntrega}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-erp p-5 space-y-2.5">
-              <h3 class="font-extrabold text-sm text-slate-900">Sincronização ERP Concluída</h3>
-              <p class="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Sistema ERP Integrado em Tempo Real
-              </p>
-              <ul class="text-xs text-slate-600 space-y-1.5 pt-1">
-                <li>✓ Stock atualizado em tempo real (unidades reservadas)</li>
-                <li>✓ Lançamento contabilístico registado no ERP</li>
-                <li>✓ Notificação enviada por WhatsApp e Email</li>
-              </ul>
-              <div class="pt-2">
-                <span class="bg-slate-100 text-slate-700 text-[11px] font-bold px-3 py-1.5 rounded-lg inline-block">
-                  Sincronizado via ERP • D.PEDRO SOLUÇÕES
-                </span>
-              </div>
-            </div>
+        <div class="card-erp">
+          <h2 class="font-extrabold text-base mb-3">FATURA-RECIBO FR AGT2026/0894</h2>
+          <table class="w-full text-xs">
+            <thead><tr class="border-b text-left text-slate-400"><th class="py-2">Descrição</th><th class="py-2 text-right">Unit.</th><th class="py-2 text-right">Total</th></tr></thead>
+            <tbody>
+              ${(order.itens || []).map(it => `
+                <tr class="border-b"><td class="py-2">${it.descricao}</td><td class="py-2 text-right">Kz ${it.precoUnit.toLocaleString('pt-AO')}</td><td class="py-2 text-right font-bold">Kz ${it.total.toLocaleString('pt-AO')}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="text-right text-xs mt-3 space-y-1">
+            <p>Base Tributável: <strong>Kz ${order.subtotal.toLocaleString('pt-AO')}</strong></p>
+            <p>IVA (14%): <strong>Kz ${order.iva.toLocaleString('pt-AO')}</strong></p>
+            <p class="text-base font-extrabold">Total Pago: Kz ${order.total.toLocaleString('pt-AO')}</p>
           </div>
         </div>
       </div>
     `;
   },
 
-  // ==========================================================================
-  // MÓDULO 6: ÁREA DO CLIENTE — MINHAS ENCOMENDAS E FATURAS (Imagem 2)
-  // ==========================================================================
   renderClientArea() {
     return `
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
-        <!-- BARRA LATERAL DO CLIENTE -->
-        <aside class="lg:col-span-3 space-y-4">
-          <div class="card-erp p-4 space-y-3">
-            <div>
-              <h3 class="font-extrabold text-sm text-slate-900">Angola Construções & Energia, Lda.</h3>
-              <span class="badge-green mt-1">Conta Corporativa B2B Verificada</span>
-            </div>
-            <nav class="space-y-1 text-xs font-semibold">
-              <div class="bg-orange-50 text-orange-600 px-3 py-2.5 rounded-lg flex items-center gap-2">
-                <i data-lucide="package" class="w-4 h-4"></i> Minhas Encomendas
-              </div>
-              <div class="text-slate-600 hover:bg-slate-50 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer" onclick="app.openInvoiceModal('DPS-2026-0894')">
-                <i data-lucide="file-text" class="w-4 h-4"></i> Faturas & Recibos AGT
-              </div>
-              <div class="text-slate-600 hover:bg-slate-50 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer" onclick="app.navigate('quote')">
-                <i data-lucide="quote" class="w-4 h-4"></i> Cotações B2B (2 ativas)
-              </div>
-              <div class="text-slate-600 hover:bg-slate-50 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer">
-                <i data-lucide="map-pin" class="w-4 h-4"></i> Endereços de Entrega
-              </div>
-              <div class="text-slate-600 hover:bg-slate-50 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer">
-                <i data-lucide="building" class="w-4 h-4"></i> Dados da Empresa & NIF
-              </div>
-            </nav>
-          </div>
-        </aside>
-
-        <!-- CONTEÚDO PRINCIPAL -->
-        <div class="lg:col-span-9 space-y-6">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Minhas Encomendas e Faturas</h1>
-            <p class="text-xs text-slate-500">Acompanhe o estado das suas entregas e descarregue faturas certificadas AGT sincronizadas com o ERP.</p>
-          </div>
-
-          <!-- CARTOES DE KPI -->
-          <div class="grid sm:grid-cols-3 gap-4">
-            <div class="card-erp p-4 flex items-center justify-between">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <h1 class="text-2xl font-extrabold text-slate-900">Minhas Encomendas e Faturas</h1>
+        <div class="card-erp space-y-3">
+          ${this.db.encomendas.map(ord => `
+            <div class="border-b pb-3 flex flex-wrap justify-between items-center gap-2 text-xs">
               <div>
-                <span class="text-xs text-slate-500">Encomendas em Curso</span>
-                <div class="text-2xl font-extrabold text-slate-900">1</div>
-                <span class="text-[11px] text-slate-400">Em Rota — Viana</span>
+                <strong class="text-sm text-slate-900">#${ord.id}</strong> • ${ord.data} • ${ord.cliente}
+                <div class="text-slate-500">${ord.itensResumo || 'Encomenda B2B com fatura AGT certificada'}</div>
               </div>
-              <i data-lucide="truck" class="w-8 h-8 text-slate-300"></i>
-            </div>
-            <div class="card-erp p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs text-slate-500">Total Comprado (2026)</span>
-                <div class="text-2xl font-extrabold text-slate-900">Kz 8.450.000</div>
-                <span class="text-[11px] text-slate-400">6 pedidos faturados</span>
-              </div>
-              <i data-lucide="wallet" class="w-8 h-8 text-slate-300"></i>
-            </div>
-            <div class="card-erp p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs text-slate-500">Faturas Disponíveis</span>
-                <div class="text-2xl font-extrabold text-slate-900">6</div>
-                <span class="text-[11px] text-slate-400">Documentos AGT</span>
-              </div>
-              <i data-lucide="file-check" class="w-8 h-8 text-slate-300"></i>
-            </div>
-          </div>
-
-          <!-- ENCOMENDA EM DESTAQUE COM TIMELINE -->
-          <div class="card-highlight p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-extrabold text-base text-slate-900">Encomenda #DPS-2026-0894</h3>
-                <p class="text-xs text-slate-500">17 Dez 2026 • Pago via Multicaixa Express</p>
-              </div>
-              <span class="text-lg font-extrabold text-slate-900">Kz 2.080.000</span>
-            </div>
-
-            <!-- BARRA DE PROGRESSO DA ENTREGA -->
-            <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-semibold pt-2">
-              <div class="space-y-1">
-                <div class="w-6 h-6 rounded-full bg-emerald-500 text-white mx-auto flex items-center justify-center">✓</div>
-                <div class="text-emerald-600">Pedido Confirmado</div>
-              </div>
-              <div class="space-y-1">
-                <div class="w-6 h-6 rounded-full bg-emerald-500 text-white mx-auto flex items-center justify-center">✓</div>
-                <div class="text-emerald-600">Fatura AGT Emitida</div>
-              </div>
-              <div class="space-y-1">
-                <div class="w-6 h-6 rounded-full bg-orange-500 text-white mx-auto flex items-center justify-center">●</div>
-                <div class="text-orange-600">Em Transporte (Viana → Luanda)</div>
-              </div>
-              <div class="space-y-1">
-                <div class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 mx-auto flex items-center justify-center">4</div>
-                <div class="text-slate-400">Entregue</div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold">Kz ${ord.total.toLocaleString('pt-AO')}</span>
+                <span class="${ord.etapaActual === 4 ? 'badge-green' : 'badge-orange'}">${ord.estado}</span>
+                <button onclick="app.openInvoiceModal('${ord.id}')" class="border px-2.5 py-1 rounded font-bold">PDF Fatura AGT</button>
               </div>
             </div>
-
-            <div class="border-t pt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <span class="text-slate-600 font-medium">
-                Artigos: 10x Painel Solar 550W, 1x Secretária Executiva 140cm, 1x Viga HEB 200 (12m)
-              </span>
-              <div class="flex gap-2">
-                <button onclick="app.openInvoiceModal('DPS-2026-0894')" class="btn-orange text-xs py-2 px-3">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Descarregar Fatura AGT (PDF)
-                </button>
-                <button onclick="app.navigate('confirmation')" class="border border-slate-300 px-3 py-2 rounded-lg font-bold text-slate-700 hover:bg-slate-50">
-                  Ver Detalhes
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- HISTÓRICO DE ENCOMENDAS -->
-          <div class="card-erp p-5">
-            <h3 class="font-extrabold text-base text-slate-900 mb-3">Histórico de Encomendas</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs">
-                <thead>
-                  <tr class="border-b text-left text-slate-400">
-                    <th class="py-2">Nº Pedido</th>
-                    <th class="py-2">Data</th>
-                    <th class="py-2">Artigos</th>
-                    <th class="py-2 text-right">Total</th>
-                    <th class="py-2">Estado</th>
-                    <th class="py-2 text-right">Documentos / Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${this.db.encomendas.map(ord => `
-                    <tr class="border-b border-slate-100">
-                      <td class="py-3 font-bold text-slate-900">#${ord.id}</td>
-                      <td class="py-3 text-slate-500">${ord.data}</td>
-                      <td class="py-3 text-slate-600">${ord.itensResumo || '10x Painel Solar 550W, 1x Secretária, 1x Viga HEB 200'}</td>
-                      <td class="py-3 text-right font-bold">Kz ${ord.total.toLocaleString('pt-AO')}</td>
-                      <td class="py-3">
-                        <span class="${ord.etapaActual === 4 ? 'badge-green' : 'badge-orange'}">● ${ord.estado}</span>
-                      </td>
-                      <td class="py-3 text-right space-x-1.5">
-                        <button onclick="app.openInvoiceModal('${ord.id}')" class="border border-slate-300 px-2.5 py-1 rounded text-[11px] font-bold hover:bg-slate-50">
-                          PDF Fatura AGT
-                        </button>
-                        <button onclick="app.navigate('catalog')" class="border border-slate-300 px-2.5 py-1 rounded text-[11px] font-bold hover:bg-slate-50">
-                          Repetir Pedido
-                        </button>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          `).join('')}
         </div>
       </div>
     `;
   },
 
-  // ==========================================================================
-  // MÓDULO 7: PEDIR COTAÇÃO B2B (Imagem 10)
-  // ==========================================================================
   renderQuoteB2B() {
     return `
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Pedir Cotação B2B</h1>
-            <p class="text-xs text-slate-500">Revise os produtos e preencha os dados da sua empresa para envio direto ao ERP</p>
-          </div>
-          <span class="badge-green">● Sincronização Direta ERP em Tempo Real</span>
-        </div>
-
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <h1 class="text-2xl font-extrabold text-slate-900">Pedir Cotação B2B</h1>
         <div class="grid lg:grid-cols-12 gap-6">
-          <!-- LISTA DE ITENS SELECIONADOS -->
-          <div class="lg:col-span-7 card-erp p-5 space-y-4">
-            <h2 class="font-extrabold text-base text-slate-900">Itens Selecionados para Cotação (${this.state.quoteItems.length} produtos)</h2>
-
-            <div class="space-y-4">
-              ${this.state.quoteItems.map(qi => {
-                const p = this.getProduct(qi.id);
-                return `
-                  <div class="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                    <div class="flex items-center gap-3">
-                      <img src="${p.imagem}" class="w-16 h-16 rounded-lg object-cover border shrink-0" />
-                      <div>
-                        <h3 class="font-bold text-sm text-slate-900">${p.nome}</h3>
-                        <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.garantia}</p>
-                        <span class="badge-green mt-1">● Disponível para Entrega</span>
-                        <p class="text-xs text-slate-600 mt-2">Notas: ${qi.note}</p>
-                      </div>
-                    </div>
-                    <div class="flex sm:flex-col items-end gap-2 shrink-0">
-                      <div class="flex items-center border rounded-lg overflow-hidden">
-                        <button onclick="app.updateQuoteQty('${p.id}', -1)" class="px-2.5 py-1 bg-slate-50 hover:bg-slate-200 font-bold">−</button>
-                        <span class="px-3 py-1 font-bold text-xs">${qi.qty} un</span>
-                        <button onclick="app.updateQuoteQty('${p.id}', 1)" class="px-2.5 py-1 bg-slate-50 hover:bg-slate-200 font-bold">+</button>
-                      </div>
-                      <span class="text-xs font-bold text-slate-900">Preço: Sob Consulta</span>
-                    </div>
+          <div class="lg:col-span-7 card-erp space-y-3">
+            ${this.state.quoteItems.map(qi => {
+              const p = this.getProduct(qi.id);
+              if (!p) return '';
+              return `
+                <div class="p-3 border rounded-xl flex justify-between items-center text-xs gap-3">
+                  <div>
+                    <div class="font-bold text-slate-900">${p.nome}</div>
+                    <div class="text-slate-400">SKU: ${p.sku} • Notas: ${qi.note}</div>
                   </div>
-                `;
-              }).join('')}
-            </div>
-
-            <button onclick="app.navigate('catalog')" class="border border-slate-300 hover:border-orange-500 text-xs font-bold px-4 py-2.5 rounded-lg">
-              + Adicionar mais produtos do Catálogo
-            </button>
+                  <div class="flex items-center gap-2">
+                    <button onclick="app.updateQuoteQty('${p.id}', -1)" class="px-2 py-1 border rounded font-bold">−</button>
+                    <span class="font-bold">${qi.qty}</span>
+                    <button onclick="app.updateQuoteQty('${p.id}', 1)" class="px-2 py-1 border rounded font-bold">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
-
-          <!-- DADOS DA EMPRESA E RESUMO -->
-          <div class="lg:col-span-5 space-y-5">
-            <div class="card-erp p-5 space-y-3">
-              <h3 class="font-extrabold text-sm text-slate-900">Dados da Empresa & Entrega</h3>
-              <div class="grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label class="text-slate-500 block mb-1">NIF / Contribuinte</label>
-                  <input class="input-erp" value="5401123456" />
-                </div>
-                <div>
-                  <label class="text-slate-500 block mb-1">Nome da Empresa</label>
-                  <input class="input-erp" value="Angola Construções & Energia" />
-                </div>
-                <div>
-                  <label class="text-slate-500 block mb-1">Contacto Responsável</label>
-                  <input class="input-erp" value="Eng. Pedro Manuel • +244 923 456" />
-                </div>
-                <div>
-                  <label class="text-slate-500 block mb-1">Email Corporativo</label>
-                  <input class="input-erp" value="compras@angolaconstrucoes.ao" />
-                </div>
-              </div>
-              <div class="text-xs">
-                <label class="text-slate-500 block mb-1">Local de Entrega (Angola)</label>
-                <select class="input-erp">
-                  <option>Luanda, Viana - Parque Industrial Polo Industrial de Viana</option>
-                  <option>Benguela / Lobito</option>
-                  <option>Huíla / Lubango</option>
-                </select>
-              </div>
-              <div class="text-xs">
-                <label class="text-slate-500 block mb-1">Prazo Desejado</label>
-                <select class="input-erp">
-                  <option>Urgente (Até 7 dias)</option>
-                  <option>15 dias</option>
-                  <option>30 dias</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="card-erp p-5 border-2 border-orange-500 space-y-3">
-              <h3 class="font-extrabold text-sm text-slate-900">Resumo do Pedido</h3>
-              <div class="text-xs space-y-1.5">
-                <div class="flex justify-between"><span class="text-slate-500">Total de Itens:</span><span class="font-bold">${this.state.quoteItems.length} tipos de produtos</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">Volume Estimado:</span><span class="font-bold">~24.5 Toneladas / Carga Fracionada</span></div>
-                <div class="flex justify-between"><span class="text-slate-500">Destino:</span><span class="font-bold">Luanda, Angola (Entrega B2B)</span></div>
-              </div>
-              <button onclick="app.showToast('Pedido de Cotação B2B enviado ao ERP com sucesso! Resposta em 24–48h.', 'success'); app.navigate('admin');" class="w-full btn-orange py-3 text-xs">
-                <i data-lucide="send" class="w-4 h-4"></i> Enviar Pedido de Cotação para o ERP
-              </button>
-              <p class="text-[11px] text-slate-400 text-center">Envio instantâneo ao ERP. Resposta técnica e proposta comercial em 24–48h.</p>
-            </div>
+          <div class="lg:col-span-5 card-erp space-y-3 text-xs">
+            <h3 class="font-extrabold text-base">Dados da Empresa & Entrega</h3>
+            <input class="input-erp" value="5401123456" placeholder="NIF" />
+            <input class="input-erp" value="Angola Construções & Energia, Lda." placeholder="Empresa" />
+            <input class="input-erp" value="compras@angolaconstrucoes.ao" placeholder="Email" />
+            <button onclick="app.showToast('Cotação enviada ao ERP!', 'success'); app.navigate('admin');" class="btn-orange w-full py-3">Enviar Pedido de Cotação para o ERP</button>
           </div>
         </div>
       </div>
     `;
   },
 
-  // ==========================================================================
-  // MÓDULO 8: SOBRE NÓS (Imagem 11)
-  // ==========================================================================
   renderAbout() {
     return `
-      <div class="space-y-10 pb-10">
-        <section class="hero-navy py-12 px-4 sm:px-6">
-          <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center relative z-10">
-            <div class="lg:col-span-7 space-y-4">
-              <span class="badge-orange">SOBRE NÓS • D.PEDRO SOLUÇÕES</span>
-              <h1 class="text-3xl sm:text-4xl font-extrabold">Excelência em Siderurgia, Mobiliário e Energia Solar</h1>
-              <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                A D.PEDRO SOLUÇÕES — Comércio e Prestação de Serviços, Lda. é uma referência no mercado angolano, oferecendo soluções integradas de engenharia, fornecimento de aço estrutural, mobiliário corporativo de alta performance e projetos de energia solar fotovoltaica. Linhas tecnológicas, logística robusta e compromisso com o desenvolvimento industrial de Angola.
-              </p>
-              <p class="text-[11px] text-slate-400">Sede em Luanda • Atendimento Nacional • Certificação B2B</p>
-              <button onclick="app.navigate('catalog')" class="btn-orange text-xs">Conhecer as Nossas Soluções →</button>
-            </div>
-            <div class="lg:col-span-5">
-              <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80" class="rounded-2xl h-60 w-full object-cover border border-white/10 shadow-xl" />
-            </div>
-          </div>
-        </section>
-
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
-          <!-- ESTATÍSTICAS -->
-          <div class="grid sm:grid-cols-4 gap-4 text-center">
-            <div class="card-erp p-5">
-              <div class="text-2xl font-extrabold text-orange-500">+500</div>
-              <div class="font-bold text-xs text-slate-900 mt-1">Clientes Corporativos</div>
-              <div class="text-[11px] text-slate-400">Grandes obras e empresas em Angola</div>
-            </div>
-            <div class="card-erp p-5">
-              <div class="text-2xl font-extrabold text-orange-500">100%</div>
-              <div class="font-bold text-xs text-slate-900 mt-1">Entrega em Toda Angola</div>
-              <div class="text-[11px] text-slate-400">Logística própria a partir de Luanda</div>
-            </div>
-            <div class="card-erp p-5">
-              <div class="text-2xl font-extrabold text-orange-500">Real-Time</div>
-              <div class="font-bold text-xs text-slate-900 mt-1">Integração ERP Dinâmica</div>
-              <div class="text-[11px] text-slate-400">Stock e cotações sincronizados</div>
-            </div>
-            <div class="card-erp p-5">
-              <div class="text-2xl font-extrabold text-orange-500">ISO 9001</div>
-              <div class="font-bold text-xs text-slate-900 mt-1">Certificação de Qualidade</div>
-              <div class="text-[11px] text-slate-400">Normas internacionais de engenharia</div>
-            </div>
-          </div>
-
-          <!-- FUNDAMENTOS -->
-          <div>
-            <h2 class="text-center text-xl font-extrabold text-slate-900 mb-5">Os Nossos Fundamentos</h2>
-            <div class="grid md:grid-cols-3 gap-5">
-              <div class="card-erp p-5 space-y-2">
-                <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="target" class="w-5 h-5"></i></div>
-                <h3 class="font-extrabold text-sm text-slate-900">Missão</h3>
-                <p class="text-xs text-slate-500">Fornecer soluções industriais e corporativas de excelência em aço, mobiliário e energia renovável, impulsionando a produtividade e sustentabilidade.</p>
-              </div>
-              <div class="card-erp p-5 space-y-2">
-                <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="eye" class="w-5 h-5"></i></div>
-                <h3 class="font-extrabold text-sm text-slate-900">Visão</h3>
-                <p class="text-xs text-slate-500">Ser a plataforma líder e mais confiável em fornecimento B2B e engenharia integrada no mercado nacional.</p>
-              </div>
-              <div class="card-erp p-5 space-y-2">
-                <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
-                <h3 class="font-extrabold text-sm text-slate-900">Valores</h3>
-                <p class="text-xs text-slate-500">Segurança e Rigor Técnico • Inovação e Sustentabilidade • Foco no Cliente • Compromisso com o Progresso Local.</p>
-              </div>
-            </div>
-          </div>
+      <section class="hero-navy py-10">
+        <div class="max-w-[1280px] mx-auto">
+          <span class="badge-orange">SOBRE NÓS • D.PEDRO SOLUÇÕES</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Excelência em Siderurgia, Mobiliário, Energia Solar e Software</h1>
+          <p class="text-slate-300 text-xs mt-2 max-w-2xl">Empresa angolana com sede em Luanda, Polo Industrial de Viana, dedicada ao fornecimento B2B, projetos de iluminação solar e transformação digital com kanawasoft.shop.</p>
         </div>
-      </div>
+      </section>
     `;
   },
 
-  // ==========================================================================
-  // MÓDULO 9: CONTACTO (Imagem 12)
-  // ==========================================================================
   renderContact() {
     return `
-      <div class="hero-navy py-10 px-4 text-center">
-        <span class="badge-orange mb-2">CONTACTOS • D.PEDRO SOLUÇÕES</span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Entre em Contacto Connosco</h1>
-        <p class="text-slate-300 text-xs mt-1">Suporte técnico, cotações B2B e atendimento especializado para projetos e indústrias em Angola.</p>
-      </div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
-        <!-- FORMULÁRIO -->
-        <div class="lg:col-span-6 card-erp p-6 space-y-4">
-          <div>
-            <h2 class="font-extrabold text-lg text-slate-900">Envie-nos uma Mensagem</h2>
-            <p class="text-xs text-slate-500">Preencha o formulário e a nossa equipa técnica entrará em contacto.</p>
-          </div>
-
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 card-erp space-y-3">
+          <h1 class="text-xl font-extrabold text-slate-900">Entre em Contacto Connosco</h1>
           <div class="grid sm:grid-cols-2 gap-3 text-xs">
-            <div class="sm:col-span-2">
-              <label class="font-semibold text-slate-700 block mb-1">Nome Completo</label>
-              <input class="input-erp" placeholder="Ex: Eng. Pedro Manuel" />
-            </div>
-            <div>
-              <label class="font-semibold text-slate-700 block mb-1">Empresa / NIF</label>
-              <input class="input-erp" placeholder="Ex: Angola Construções, Lda. / 5401123456" />
-            </div>
-            <div>
-              <label class="font-semibold text-slate-700 block mb-1">Email Corporativo</label>
-              <input class="input-erp" placeholder="Ex: compras@empresa.ao" />
-            </div>
-            <div>
-              <label class="font-semibold text-slate-700 block mb-1">Telefone / WhatsApp (+244)</label>
-              <input class="input-erp" value="+244 923 456 789" />
-            </div>
-            <div>
-              <label class="font-semibold text-slate-700 block mb-1">Assunto</label>
-              <select class="input-erp">
-                <option>Pedido de Cotação / Proposta Comercial</option>
-                <option>Suporte Técnico</option>
-                <option>Siderurgia</option>
-                <option>Mobiliário</option>
-                <option>Energia Solar</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="font-semibold text-slate-700 block mb-1">Mensagem / Detalhes do Projeto</label>
-              <textarea rows="3" class="input-erp" placeholder="Descreva as necessidades do seu projeto, quantidades ou especificações técnicas..."></textarea>
-            </div>
+            <input class="input-erp" placeholder="Nome Completo" />
+            <input class="input-erp" placeholder="Empresa / NIF" />
+            <input class="input-erp" placeholder="Email Corporativo" />
+            <input class="input-erp" placeholder="Telefone / WhatsApp" />
           </div>
-
-          <button onclick="app.showToast('Mensagem enviada diretamente ao ERP/CRM com sucesso!', 'success');" class="w-full btn-orange py-3">
-            <i data-lucide="send" class="w-4 h-4"></i> Enviar Mensagem
-          </button>
+          <textarea rows="3" class="input-erp" placeholder="Mensagem / Detalhes do Projeto..."></textarea>
+          <button onclick="app.showToast('Mensagem enviada ao CRM/ERP!', 'success')" class="btn-orange w-full py-3">Enviar Mensagem</button>
         </div>
-
-        <!-- DADOS DA SEDE E MAPA -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="card-erp p-5 space-y-1 text-xs">
-            <span class="badge-orange mb-1">Armazém Central & Logística • Luanda</span>
+        <div class="lg:col-span-5 space-y-4 text-xs">
+          <div class="card-erp space-y-1">
             <h3 class="font-extrabold text-sm text-slate-900">Sede & Centro de Distribuição</h3>
-            <p class="font-bold text-slate-700">Polo Industrial de Viana</p>
-            <p class="text-slate-500">Estrada Nacional 230, Km 18, Luanda, Angola</p>
+            <p class="text-slate-600">${this.db.empresa.endereco}</p>
+            <p class="text-slate-600"><strong>Email:</strong> ${this.db.empresa.email}</p>
+            <p class="text-slate-600"><strong>Telefone:</strong> ${this.db.empresa.telefoneGeral}</p>
           </div>
-
-          <div class="card-erp p-5 text-xs space-y-2">
-            <h3 class="font-extrabold text-sm text-slate-900">Contactos Diretos</h3>
-            <p><strong>Geral & Comercial:</strong> +244 923 456 789 / +244 912 345 678</p>
-            <p><strong>Apoio Técnico B2B:</strong> +244 222 789 012</p>
-            <p><strong>Email:</strong> comercial@dpedrosolucoes.pl</p>
-          </div>
-
-          <div class="card-erp p-5 text-xs space-y-1">
-            <div class="flex items-center justify-between">
-              <h3 class="font-extrabold text-sm text-slate-900">Horário de Atendimento</h3>
-              <span class="badge-green">● Aberto agora</span>
-            </div>
-            <p class="text-slate-600">Segunda a Sexta: 08:00 – 17:00 | Sábado: 08:00 – 12:00</p>
-          </div>
+          <a href="https://wa.me/${this.db.empresa.whatsapp}" target="_blank" rel="noopener" class="btn-orange w-full py-3">Falar no WhatsApp (+244 923 456 789)</a>
         </div>
       </div>
     `;
   },
 
-  // ==========================================================================
-  // MÓDULO 10: PAINEL ADMINISTRATIVO ERP (Imagem 13)
-  // ==========================================================================
   renderAdminERP() {
     return `
       <div class="min-h-screen grid lg:grid-cols-12 bg-slate-100">
-        <!-- SIDEBAR ESCURA DO ERP -->
-        <aside class="lg:col-span-2 bg-[#0F172A] text-white p-4 flex flex-col justify-between">
-          <div class="space-y-6">
-            <div class="flex items-center gap-2">
-              <div class="w-9 h-9 rounded-lg bg-orange-500 flex items-center justify-center font-extrabold text-slate-900">DP</div>
-              <div>
-                <div class="font-extrabold text-sm leading-none">D.PEDRO</div>
-                <div class="text-[10px] text-orange-400 font-bold">SISTEMA ERP • GESTÃO</div>
-              </div>
-            </div>
-
-            <div class="bg-slate-800/70 p-3 rounded-xl text-xs">
-              <div class="font-bold">Olá, Eng. Pedro Manuel</div>
-              <div class="text-[11px] text-slate-400">Administrador Geral</div>
-            </div>
-
-            <nav class="space-y-1 text-xs font-semibold">
-              <div class="bg-orange-500 text-white px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-              </div>
-              <div class="text-slate-300 hover:bg-slate-800 px-3 py-2.5 rounded-lg flex items-center justify-between cursor-pointer" onclick="app.navigate('catalog')">
-                <span class="flex items-center gap-2"><i data-lucide="box" class="w-4 h-4"></i> Catálogo & Stock</span>
-                <span class="text-[10px] text-slate-400">1.248</span>
-              </div>
-              <div class="text-slate-300 hover:bg-slate-800 px-3 py-2.5 rounded-lg flex items-center justify-between cursor-pointer">
-                <span class="flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Pedidos de Cotação</span>
-                <span class="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">5</span>
-              </div>
-              <div class="text-slate-300 hover:bg-slate-800 px-3 py-2.5 rounded-lg flex items-center justify-between cursor-pointer">
-                <span class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> Mensagens / CRM</span>
-                <span class="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">3</span>
-              </div>
-              <div class="text-slate-300 hover:bg-slate-800 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer" onclick="app.navigate('client')">
-                <i data-lucide="users" class="w-4 h-4"></i> Clientes B2B
-              </div>
-              <div class="text-slate-300 hover:bg-slate-800 px-3 py-2.5 rounded-lg flex items-center gap-2 cursor-pointer">
-                <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Relatórios & Vendas
-              </div>
-            </nav>
-          </div>
-
-          <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-3 space-y-1">
-            <div class="text-emerald-400 font-bold">● Sincronização ERP: Ativa</div>
-            <div>Versão v2.4.1</div>
-          </div>
+        <aside class="lg:col-span-2 bg-[#0F172A] text-white p-4 space-y-4">
+          <div class="font-extrabold text-sm">D.PEDRO ERP • ADMIN</div>
+          <div class="text-xs text-slate-400">Eng. Pedro Manuel</div>
+          <button onclick="app.navigate('home')" class="w-full bg-orange-500 text-white text-xs font-bold py-2 rounded-lg">Voltar ao Website</button>
         </aside>
-
-        <!-- CONTEÚDO DO DASHBOARD ERP -->
         <main class="lg:col-span-10 p-6 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200">
-            <div>
-              <h1 class="font-extrabold text-lg text-slate-900">Painel Administrativo ERP — Gestão Integrada</h1>
-              <div class="flex items-center gap-2 mt-1 text-xs">
-                <span class="text-slate-400">Admin › Dashboard Geral</span>
-                <span class="badge-green">● Sincronizado com o Website em Tempo Real</span>
-              </div>
-            </div>
-            <button onclick="app.showToast('Novo produto adicionado ao catálogo ERP.', 'success')" class="btn-orange text-xs">
-              + Novo Produto
-            </button>
+          <h1 class="text-lg font-extrabold text-slate-900">Painel Administrativo ERP — Gestão Integrada</h1>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="card-erp"><div class="text-xs text-slate-500">Produtos (CSV Acail + ERP)</div><div class="text-2xl font-extrabold">${this.db.produtos.length}</div></div>
+            <div class="card-erp"><div class="text-xs text-slate-500">Cotações Pendentes</div><div class="text-2xl font-extrabold">${this.db.cotacoesERP.length}</div></div>
+            <div class="card-erp"><div class="text-xs text-slate-500">Mensagens CRM</div><div class="text-2xl font-extrabold">${this.db.mensagensCRM.length}</div></div>
           </div>
-
-          <!-- 4 CARDS DE TOPO -->
-          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="card-erp p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs text-slate-500">Total de Produtos</span>
-                <div class="text-2xl font-extrabold text-slate-900">1.248</div>
-                <span class="text-[11px] text-slate-400">+12 adicionados este mês</span>
-              </div>
-              <i data-lucide="package" class="w-7 h-7 text-slate-300"></i>
-            </div>
-            <div class="card-erp p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs text-slate-500">Cotações Pendentes</span>
-                <div class="text-2xl font-extrabold text-slate-900">5</div>
-                <span class="text-[11px] text-orange-500 font-semibold">Aguardam resposta técnica</span>
-              </div>
-              <i data-lucide="file-clock" class="w-7 h-7 text-orange-300"></i>
-            </div>
-            <div class="card-erp p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs text-slate-500">Mensagens Não Lidas</span>
-                <div class="text-2xl font-extrabold text-slate-900">3</div>
-                <span class="text-[11px] text-slate-400">Leads do formulário</span>
-              </div>
-              <i data-lucide="message-square" class="w-7 h-7 text-slate-300"></i>
-            </div>
-            <div class="card-erp p-4 flex items-center justify-between">
-              <div>
-                <span class="text-xs text-slate-500">Sincronização Website</span>
-                <div class="text-lg font-extrabold text-emerald-600">Ativa</div>
-                <span class="text-[11px] text-slate-400">Último sync: Há 2 min via API</span>
-              </div>
-              <i data-lucide="refresh-cw" class="w-7 h-7 text-emerald-300"></i>
-            </div>
-          </div>
-
-          <!-- GRELHA CENTRAL: TABELA DE COTAÇÕES + MENSAGENS/ALERTAS -->
-          <div class="grid lg:grid-cols-12 gap-6">
-            <!-- TABELA DE COTAÇÕES RECENTES B2B -->
-            <div class="lg:col-span-8 card-erp p-5 space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="font-extrabold text-base text-slate-900">Cotações Recentes B2B</h2>
-                <div class="flex gap-2 text-xs">
-                  <span class="text-orange-600 font-bold border-b-2 border-orange-500 pb-1">Pendentes (5)</span>
-                  <span class="text-slate-400 pb-1">Em Análise (3)</span>
-                  <span class="text-slate-400 pb-1">Respondidas</span>
-                </div>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs">
-                  <thead>
-                    <tr class="border-b text-left text-slate-400">
-                      <th class="py-2">Cliente / Empresa</th>
-                      <th class="py-2">NIF</th>
-                      <th class="py-2">Itens Solicitados</th>
-                      <th class="py-2">Valor Est.</th>
-                      <th class="py-2">Estado</th>
-                      <th class="py-2 text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${this.db.cotacoesERP.map(cot => `
-                      <tr class="border-b border-slate-100">
-                        <td class="py-3 font-bold text-slate-900">${cot.cliente}</td>
-                        <td class="py-3 text-slate-500">${cot.nif}</td>
-                        <td class="py-3 text-slate-600">${cot.itens}</td>
-                        <td class="py-3 font-semibold">${cot.valorEstimado}</td>
-                        <td class="py-3">
-                          <span class="${cot.estado === 'Pendente' ? 'badge-orange' : 'badge-green'}">${cot.estado}</span>
-                        </td>
-                        <td class="py-3 text-right">
-                          ${cot.estado === 'Pendente'
-                            ? `<button onclick="app.showToast('Proposta comercial gerada para ${cot.cliente}!', 'success')" class="border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white px-2.5 py-1 rounded font-bold text-[11px] transition">Gerar Proposta</button>`
-                            : `<button onclick="app.openInvoiceModal('DPS-2026-0894')" class="text-slate-600 font-bold hover:underline text-[11px]">Ver Proposta #2401</button>`
-                          }
-                        </td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- COLUNA LATERAL: MENSAGENS CRM & ALERTAS DE STOCK -->
-            <div class="lg:col-span-4 space-y-5">
-              <div class="card-erp p-5 space-y-3">
-                <h3 class="font-extrabold text-sm text-slate-900">Mensagens & Leads do Site</h3>
-                <div class="space-y-3">
-                  ${this.db.mensagensCRM.map(m => `
-                    <div class="border-b border-slate-100 pb-2.5 text-xs">
-                      <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-900">${m.remetente}</span>
-                        <span class="badge-orange">Nova</span>
-                      </div>
-                      <p class="text-slate-600 mt-0.5">${m.assunto}</p>
-                      <span class="text-[10px] text-slate-400">${m.hora}</span>
-                    </div>
-                  `).join('')}
-                </div>
-                <button onclick="app.navigate('contact')" class="text-xs font-bold text-orange-600 hover:underline">Ir para CRM / Mensagens (3) →</button>
-              </div>
-
-              <div class="card-erp p-5 space-y-2.5 border-l-4 border-red-500">
-                <h3 class="font-extrabold text-sm text-slate-900">Alertas de Stock & ERP</h3>
-                <p class="text-xs text-amber-700 bg-amber-50 p-2 rounded-lg">
-                  ⚠️ Viga HEB 200 • Stock mínimo atingido (18 un)
-                </p>
-                <p class="text-xs text-slate-600 bg-slate-50 p-2 rounded-lg">
-                  ℹ️ Inversor Solar 50kW • 4 unidades reservadas
-                </p>
-                <button onclick="app.navigate('catalog')" class="text-xs font-bold text-orange-600 hover:underline">Gerir Inventário no ERP →</button>
-              </div>
-            </div>
+          <div class="card-erp">
+            <h2 class="font-extrabold text-sm mb-3">Cotações Recentes B2B</h2>
+            <table class="w-full text-xs">
+              <thead><tr class="border-b text-left text-slate-400"><th class="py-2">Cliente</th><th class="py-2">Itens</th><th class="py-2">Estado</th></tr></thead>
+              <tbody>
+                ${this.db.cotacoesERP.map(c => `
+                  <tr class="border-b"><td class="py-2 font-bold">${c.cliente}</td><td class="py-2">${c.itens}</td><td class="py-2"><span class="badge-orange">${c.estado}</span></td></tr>
+                `).join('')}
+              </tbody>
+            </table>
           </div>
         </main>
       </div>
@@ -1973,7 +2164,7 @@ const app = {
   }
 };
 
-// Inicialização da aplicação
+// Inicialização
 document.addEventListener('DOMContentLoaded', () => {
   app.updateHeaderCartBadge();
   app.navigate('home');
