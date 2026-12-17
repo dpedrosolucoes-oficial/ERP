@@ -1694,7 +1694,7 @@ const app = {
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1.5">Categorias</label>
               <div class="space-y-2 text-xs">
-                ${['Todos', 'Siderurgia & Metais', 'Energia Solar & Kits', 'Mobiliário Corporativo'].map(cat => `
+                ${['Todos', 'Siderurgia & Metais', 'Energia Solar & Kits', 'Mobiliário Corporativo', 'Construção & Acabamentos', 'Segurança & Incêndio', 'Segurança Eletrónica', 'Climatização & Refrigeração'].map(cat => `
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input type="radio" name="cat-filter" ${this.state.catalogFilter.categoria === cat ? 'checked' : ''} onchange="app.state.catalogFilter.categoria='${cat}'; app.render();" class="accent-orange-500" />
                     <span>${cat}</span>
@@ -1723,7 +1723,7 @@ const app = {
                 <div>
                   <div class="relative mb-3">
                     <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
-                    <span class="badge-green absolute top-2 left-2">● ${p.status}</span>
+                    <span class="${p.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${p.status}</span>
                   </div>
                   <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
                   <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.fornecedor || ''}</p>
@@ -1732,7 +1732,7 @@ const app = {
                   <div class="flex justify-between items-center mb-2">
                     <div>
                       <span class="text-[10px] text-slate-400 block">Unitário (${p.unidade})</span>
-                      <span class="font-extrabold text-sm text-slate-900">Kz ${p.precoBase.toLocaleString('pt-AO')}</span>
+                      <span class="font-extrabold text-sm text-slate-900">${this.formatProductPrice(p)}</span>
                     </div>
                     <span class="badge-orange">Lote B2B</span>
                   </div>
