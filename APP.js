@@ -904,7 +904,93 @@ const app = {
           { min: 20, max: 99, preco: 26040.00 },
           { min: 100, max: 9999, preco: 24955.00 }
         ]
-      }
+      },
+
+      // ---- CATÁLOGO DE FORNECEDORES INTERNACIONAIS (preços sujeitos a confirmação) ----
+      {
+        id: 'PAT-BAT-LFP-01', nome: 'Bateria de Lítio — linha Pattern Battery', categoria: 'Energia Solar & Kits',
+        subcategoria: 'Baterias de Lítio', sku: 'PAT-BAT-LFP-01', precoBase: 0, precoMinVenda: 475, precoMaxVenda: 862.5,
+        moedaPreco: 'USD', precoSobConsulta: false, unidade: 'UN', stock: 0, stockMin: 0, status: 'Cotação ao fornecedor',
+        fornecedor: 'Pattern Battery', garantia: 'Garantia indicada pelo fornecedor: 5 anos',
+        imagem: 'https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Faixa de aquisição indicada: USD 380–690/un. Preço de venda indicativo calculado com margem de 25%; confirmar modelo, capacidade, disponibilidade e transporte.',
+        especificacoes: { 'Preço de aquisição': 'USD 380–690/un', 'Preço de venda indicativo': 'USD 475–862,50/un (+25%)', 'MOQ': '50 unidades por modelo', 'Garantia': '5 anos', 'Estado': 'Preço e modelo sujeitos a confirmação' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Proposta comercial Pattern Battery'
+      },
+      {
+        id: 'PAT-INV-01', nome: 'Inversor — linha Pattern Battery', categoria: 'Energia Solar & Kits',
+        subcategoria: 'Inversores', sku: 'PAT-INV-01', precoBase: 0, precoMinVenda: 146.25, precoMaxVenda: 288.75,
+        moedaPreco: 'USD', precoSobConsulta: false, unidade: 'UN', stock: 0, stockMin: 0, status: 'Cotação ao fornecedor',
+        fornecedor: 'Pattern Battery', garantia: 'Garantia indicada pelo fornecedor: 2 anos',
+        imagem: 'https://images.unsplash.com/photo-1624397640148-949b1732bb0a?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Faixa de aquisição indicada: USD 117–231/un. Venda indicativa com margem de 25%; potência e especificação do modelo por confirmar.',
+        especificacoes: { 'Preço de aquisição': 'USD 117–231/un', 'Preço de venda indicativo': 'USD 146,25–288,75/un (+25%)', 'MOQ': '50 unidades por modelo', 'Garantia': '2 anos', 'Estado': 'Modelo sujeito a confirmação' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Proposta comercial Pattern Battery'
+      },
+      {
+        id: 'SIL-PORC-01', nome: 'Porcelanato / revestimento cerâmico — Silverado Ceramics', categoria: 'Construção & Acabamentos',
+        subcategoria: 'Porcelanato', sku: 'SIL-PORC-01', precoBase: 0, precoMinVenda: 4.4375, precoMaxVenda: 6.25,
+        moedaPreco: 'USD', precoSobConsulta: false, unidade: 'm²', stock: 0, stockMin: 0, status: 'Cotação ao fornecedor',
+        fornecedor: 'Silverado Ceramics', garantia: 'Condições e conformidade a confirmar por referência',
+        imagem: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Preço FOB Índia indicado: USD 3,55–5,00/m². Venda indicativa com margem de 25%, sem frete, seguro, direitos aduaneiros ou impostos de importação.',
+        especificacoes: { 'Preço FOB aquisição': 'USD 3,55–5,00/m²', 'Preço de venda indicativo': 'USD 4,4375–6,25/m² (+25%)', 'MOQ': 'Contentor de 28 toneladas', 'Pagamento': '30% adiantamento + 70% antes do carregamento', 'Incoterm': 'FOB Índia', 'Estado': 'Frete e custo posto em Luanda por calcular' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Cotação comercial Silverado Ceramics'
+      },
+      {
+        id: 'MUST-ESS-01', nome: 'Sistema de armazenamento de energia solar — MUST Energy', categoria: 'Energia Solar & Kits',
+        subcategoria: 'Armazenamento de Energia', sku: 'MUST-ESS-01', precoBase: 0, precoSobConsulta: true,
+        unidade: 'Sistema', stock: 0, stockMin: 0, status: 'Solicitar preço e modelo', fornecedor: 'MUST Energy',
+        garantia: 'A confirmar por modelo', imagem: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Linha de inversores solares, baterias e sistemas de armazenamento. O fabricante solicitou indicação dos modelos e quantidades para preparar recomendação e cotação.',
+        especificacoes: { 'Linha': 'Inversores, baterias e armazenamento', 'Preço': 'Sob consulta', 'Modelo': 'A selecionar com o fabricante', 'Estado': 'Pedir catálogo técnico e cotação' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Contacto comercial MUST Energy'
+      },
+      {
+        id: 'SUM-INC-01', nome: 'Central e dispositivos de deteção de incêndio — SUMRING', categoria: 'Segurança & Incêndio',
+        subcategoria: 'Deteção de Incêndio', sku: 'SUM-INC-01', precoBase: 0, precoSobConsulta: true,
+        unidade: 'Conjunto', stock: 0, stockMin: 0, status: 'Catálogo recebido • preço pendente', fornecedor: 'SUMRING',
+        garantia: 'A confirmar', imagem: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Linha de sistemas e dispositivos de deteção de incêndio. Catálogo recebido; selecionar referências e quantidades antes de pedir preço.',
+        especificacoes: { 'Linha': 'Centrais, detetores e acessórios de alarme', 'Normas/certificações indicadas': 'EN54, EN14604, CE, RoHS', 'Preço': 'Sob consulta', 'Estado': 'Referências e disponibilidade por confirmar' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Catálogo SUMRING 2026'
+      },
+      {
+        id: 'XCH-CCTV-01', nome: 'Sistema de videovigilância CCTV — XCH', categoria: 'Segurança Eletrónica',
+        subcategoria: 'CCTV & Videovigilância', sku: 'XCH-CCTV-01', precoBase: 0, precoSobConsulta: true,
+        unidade: 'Sistema', stock: 0, stockMin: 0, status: 'Amostras disponíveis sob consulta', fornecedor: 'Xinchuangheng (XCH CCTV)',
+        garantia: '1 ano indicado pelo fornecedor', imagem: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Linha de câmaras e equipamentos CCTV. O fornecedor aceita pedidos de amostras a partir de 1 unidade; não oferece exclusividade territorial.',
+        especificacoes: { 'Linha': 'Câmaras e equipamentos CCTV', 'Amostra mínima': '1 unidade', 'Garantia': '1 ano', 'Exclusividade territorial': 'Não disponível', 'Preço': 'Solicitar por modelo' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Catálogo XCH CCTV'
+      },
+      {
+        id: 'CAP-MOB-INF-01', nome: 'Mobiliário infantil e juvenil — CAPLOONBA', categoria: 'Mobiliário Corporativo',
+        subcategoria: 'Mobiliário Infantil e Juvenil', sku: 'CAP-MOB-INF-01', precoBase: 0, precoSobConsulta: true,
+        unidade: 'Conjunto', stock: 0, stockMin: 0, status: 'Catálogo 2027 • preço pendente', fornecedor: 'CAPLOONBA',
+        garantia: 'A confirmar por produto', imagem: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Mobiliário infantil e juvenil. Condições comerciais recebidas: EXW Turquia; 30% de adiantamento e 70% antes do carregamento. Frete para Angola calculado separadamente.',
+        especificacoes: { 'Catálogo': '2027', 'Incoterm': 'EXW Turquia', 'Pagamento': '30% adiantamento + 70% antes do carregamento', 'Transporte': 'A cotar separadamente', 'Preço': 'Por referência e quantidade' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Catálogo comercial CAPLOONBA 2027'
+      },
+      {
+        id: 'INT-REF-01', nome: 'Equipamentos de refrigeração industrial — INTARCON', categoria: 'Climatização & Refrigeração',
+        subcategoria: 'Refrigeração Industrial', sku: 'INT-REF-01', precoBase: 0, precoSobConsulta: true,
+        unidade: 'Sistema', stock: 0, stockMin: 0, status: 'Projeto e cotação sob consulta', fornecedor: 'INTARCON',
+        garantia: 'A confirmar por equipamento', imagem: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Soluções de refrigeração industrial. O fornecedor solicitou informação sobre o plano de comercialização; dimensionamento e preço dependem do projeto.',
+        especificacoes: { 'Linha': 'Refrigeração industrial', 'Preço': 'Sob consulta', 'Dados necessários': 'Aplicação, capacidade, temperatura e localização', 'Estado': 'Preparar especificação técnica e plano comercial' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Contacto comercial INTARCON'
+      },
+      {
+        id: 'CAME-AUTO-01', nome: 'Automatização de acessos e portões — CAME', categoria: 'Segurança Eletrónica',
+        subcategoria: 'Automatização de Acessos', sku: 'CAME-AUTO-01', precoBase: 0, precoSobConsulta: true,
+        unidade: 'Sistema', stock: 0, stockMin: 0, status: 'Distribuição em avaliação', fornecedor: 'CAME / CAME Gulf',
+        garantia: 'A confirmar por referência', imagem: 'https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=600&q=80',
+        descricaoCurta: 'Soluções de automatização de acessos e portões. O contacto foi encaminhado para a equipa CAME Gulf para avaliação de distribuição em Angola.',
+        especificacoes: { 'Linha': 'Automatização de acessos', 'Canal comercial': 'CAME Gulf', 'Preço': 'Sob consulta', 'Estado': 'Referências e condições de distribuição por confirmar' },
+        tiers: [], cotacaoObrigatoria: true, origemPreco: 'Encaminhamento comercial CAME Gulf'
+      },
     ],
 
     // Encomendas e ERP (mantido igual ao anterior)
@@ -1095,6 +1181,17 @@ const app = {
 
     parceiros: [
       { nome: 'Acail Angola', tipo: 'Fornecedor Siderurgia', logo: 'ACAIL', cor: '#DC2626' },
+      { nome: 'MUST Energy', tipo: 'Inversores, baterias e armazenamento • cotação pendente', logo: 'MUST', cor: '#EA580C' },
+      { nome: 'SUMRING', tipo: 'Deteção de incêndio • catálogo recebido', logo: 'SUMRING', cor: '#DC2626' },
+      { nome: 'Xinchuangheng (XCH CCTV)', tipo: 'Videovigilância CCTV • amostras sob consulta', logo: 'XCH', cor: '#2563EB' },
+      { nome: 'Pattern Battery', tipo: 'Baterias e inversores • faixas de preço recebidas', logo: 'PATTERN', cor: '#16A34A' },
+      { nome: 'Silverado Ceramics', tipo: 'Porcelanato • cotação FOB Índia', logo: 'SILVERADO', cor: '#7C3AED' },
+      { nome: 'CAPLOONBA', tipo: 'Mobiliário infantil e juvenil • catálogo 2027', logo: 'CAPLOONBA', cor: '#9333EA' },
+      { nome: 'INTARCON', tipo: 'Refrigeração industrial • projeto sob consulta', logo: 'INTARCON', cor: '#0F766E' },
+      { nome: 'CAME / CAME Gulf', tipo: 'Automatização de acessos • distribuição em avaliação', logo: 'CAME', cor: '#0F172A' },
+      { nome: 'Sogeplast Angola', tipo: 'Fornecedor local • mínimo de compra informado', logo: 'SOGEPLAST', cor: '#0891B2' },
+      { nome: 'Walax', tipo: 'Potencial parceiro • avaliação de distribuição', logo: 'WALAX', cor: '#475569' },
+      { nome: 'HERMI', tipo: 'Potencial parceiro • oportunidades e projetos', logo: 'HERMI', cor: '#64748B' },
       { nome: 'Huawei Solar', tipo: 'Fornecedor Inversores', logo: 'HUAWEI', cor: '#EA580C' },
       { nome: 'JinkoSolar', tipo: 'Fornecedor Painéis', logo: 'JINKO', cor: '#16A34A' },
       { nome: 'Multicaixa Express', tipo: 'Pagamentos', logo: 'MCX', cor: '#2563EB' },
@@ -1162,6 +1259,23 @@ const app = {
   // --------------------------------------------------------------------------
   getProduct(id) {
     return this.db.produtos.find(p => p.id === id);
+  },
+
+  formatProductPrice(product) {
+    if (!product) return 'Sob consulta';
+    if (product.precoMinVenda != null && product.precoMaxVenda != null) {
+      return `${product.moedaPreco || 'USD'} ${product.precoMinVenda.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} – ${product.precoMaxVenda.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} / ${product.unidade}`;
+    }
+    if (product.precoSobConsulta || !product.precoBase) return 'Sob consulta';
+    return `Kz ${product.precoBase.toLocaleString('pt-AO')}`;
+  },
+
+  requestQuoteForProduct(productId) {
+    const product = this.getProduct(productId);
+    if (!product) return;
+    const existing = this.state.quoteItems.find(item => item.id === productId);
+    if (!existing) this.state.quoteItems.push({ id: productId, qty: 1, note: 'Solicitar preço, disponibilidade, prazo e custo de entrega.' });
+    this.navigate('quote');
   },
 
   getTierPrice(product, qty) {
@@ -1285,6 +1399,12 @@ const app = {
   },
 
   addToCart(productId, qty = 1) {
+    const product = this.getProduct(productId);
+    if (!product || product.cotacaoObrigatoria || product.precoSobConsulta || !product.precoBase) {
+      this.showToast('Este produto requer cotação ao fornecedor antes da encomenda.', 'info');
+      this.requestQuoteForProduct(productId);
+      return;
+    }
     const existing = this.state.cart.find(i => i.id === productId);
     if (existing) existing.qty += qty;
     else this.state.cart.push({ id: productId, qty });
@@ -1472,7 +1592,7 @@ const app = {
               Soluções Integradas em Siderurgia, Mobiliário, Energia Solar e Software ERP
             </h1>
             <p class="text-slate-300 text-xs sm:text-sm max-w-xl">
-              Catálogo real Acail Angola, fatura certificada AGT, entrega em Viana e províncias, e licenças <strong>kanawasoft.shop</strong> para digitalizar o seu negócio.
+              Catálogo de fornecedores nacionais e internacionais, propostas B2B e serviços técnicos; preços e disponibilidade confirmados antes da venda. Licenças <strong>kanawasoft.shop</strong> para digitalizar o seu negócio.
             </p>
             <div class="flex flex-wrap gap-2.5 pt-2">
               <button onclick="app.navigate('catalog')" class="btn-orange">Explorar Catálogo Acail →</button>
@@ -1501,7 +1621,7 @@ const app = {
                 <div>
                   <div class="relative mb-3">
                     <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
-                    <span class="badge-green absolute top-2 left-2">● ${p.status}</span>
+                    <span class="${p.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${p.status}</span>
                   </div>
                   <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
                   <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.fornecedor || ''}</p>
@@ -1509,7 +1629,7 @@ const app = {
                 <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div>
                     <span class="text-[10px] text-slate-400 block">Preço s/ IVA</span>
-                    <span class="font-extrabold text-sm text-slate-900">Kz ${p.precoBase.toLocaleString('pt-AO')}</span>
+                    <span class="font-extrabold text-sm text-slate-900">${this.formatProductPrice(p)}</span>
                   </div>
                   <button onclick="app.addToCart('${p.id}', 1)" class="btn-orange text-xs py-2 px-3">Adicionar</button>
                 </div>
@@ -1548,7 +1668,7 @@ const app = {
   renderCatalog() {
     const q = (this.state.searchQuery || '').toLowerCase();
     const filtered = this.db.produtos.filter(p => {
-      const matchSearch = !q || p.nome.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q);
+      const matchSearch = !q || p.nome.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || (p.fornecedor || '').toLowerCase().includes(q);
       const matchCat = this.state.catalogFilter.categoria === 'Todos' || p.categoria === this.state.catalogFilter.categoria || q !== '';
       return matchSearch && matchCat;
     });
@@ -1557,8 +1677,8 @@ const app = {
       <section class="hero-navy py-7">
         <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 class="text-2xl font-extrabold">Catálogo Dinâmico — Acail Angola + Energia Solar + Mobiliário</h1>
-            <p class="text-slate-300 text-xs mt-1">Preços com margem +25% sobre tabela Acail 2026 • Stock em tempo real via ERP</p>
+            <h1 class="text-2xl font-extrabold">Catálogo de Produtos — Acail Angola, Energia, Segurança, Construção e Fornecedores</h1>
+            <p class="text-slate-300 text-xs mt-1">Preços de fornecedores identificados; produtos sem preço confirmado são vendidos apenas após cotação. Margem indicativa de 25% aplicada às faixas de aquisição recebidas.</p>
           </div>
           <button onclick="app.navigate('quote')" class="btn-orange text-xs">Pedir Cotação B2B</button>
         </div>
@@ -1574,7 +1694,7 @@ const app = {
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1.5">Categorias</label>
               <div class="space-y-2 text-xs">
-                ${['Todos', 'Siderurgia & Metais', 'Energia Solar & Kits', 'Mobiliário Corporativo'].map(cat => `
+                ${['Todos', 'Siderurgia & Metais', 'Energia Solar & Kits', 'Mobiliário Corporativo', 'Construção & Acabamentos', 'Segurança & Incêndio', 'Segurança Eletrónica', 'Climatização & Refrigeração'].map(cat => `
                   <label class="flex items-center gap-2 cursor-pointer">
                     <input type="radio" name="cat-filter" ${this.state.catalogFilter.categoria === cat ? 'checked' : ''} onchange="app.state.catalogFilter.categoria='${cat}'; app.render();" class="accent-orange-500" />
                     <span>${cat}</span>
@@ -1595,7 +1715,7 @@ const app = {
 
         <div class="lg:col-span-9">
           <div class="flex justify-between items-center mb-4 text-xs text-slate-500">
-            <span>A mostrar <strong>${filtered.length}</strong> produtos de <strong>${this.db.produtos.length}</strong> carregados do CSV Acail + ERP</span>
+            <span>A mostrar <strong>${filtered.length}</strong> produtos de <strong>${this.db.produtos.length}</strong> no catálogo • artigos de fornecedor sujeitos a confirmação</span>
           </div>
           <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
             ${filtered.map(p => `
@@ -1603,7 +1723,7 @@ const app = {
                 <div>
                   <div class="relative mb-3">
                     <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
-                    <span class="badge-green absolute top-2 left-2">● ${p.status}</span>
+                    <span class="${p.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${p.status}</span>
                   </div>
                   <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
                   <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.fornecedor || ''}</p>
@@ -1611,14 +1731,14 @@ const app = {
                 <div class="mt-3 pt-3 border-t border-slate-100">
                   <div class="flex justify-between items-center mb-2">
                     <div>
-                      <span class="text-[10px] text-slate-400 block">Unitário (${p.unidade})</span>
-                      <span class="font-extrabold text-sm text-slate-900">Kz ${p.precoBase.toLocaleString('pt-AO')}</span>
+                      <span class="text-[10px] text-slate-400 block">${p.precoMinVenda != null ? 'Venda indicativa (' + p.moedaPreco + ')' : p.cotacaoObrigatoria ? 'Preço comercial' : 'Unitário (Kz)'} • ${p.unidade}</span>
+                      <span class="font-extrabold text-sm text-slate-900">${this.formatProductPrice(p)}</span>
                     </div>
                     <span class="badge-orange">Lote B2B</span>
                   </div>
                   <div class="flex gap-2">
                     <button onclick="app.selectProduct('${p.id}')" class="flex-1 border border-slate-300 text-xs font-bold py-2 rounded-lg">Detalhes</button>
-                    <button onclick="app.addToCart('${p.id}', 10)" class="flex-1 btn-orange text-xs py-2">Adicionar</button>
+                    <button onclick="${p.cotacaoObrigatoria ? `app.requestQuoteForProduct('${p.id}')` : `app.addToCart('${p.id}', 10)`}" class="flex-1 btn-orange text-xs py-2">${p.cotacaoObrigatoria ? 'Pedir preço' : 'Adicionar'}</button>
                   </div>
                 </div>
               </div>
@@ -1650,21 +1770,22 @@ const app = {
           </div>
           <div class="lg:col-span-7 space-y-4">
             <div class="flex justify-between items-center">
-              <span class="badge-green">● Em Stock (${prod.stock} ${prod.unidade} em Viana)</span>
+              <span class="${prod.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'}">${prod.cotacaoObrigatoria ? 'Disponível mediante cotação' : `● Em Stock (${prod.stock} ${prod.unidade} em Viana)`}</span>
               <span class="text-xs text-slate-400 font-semibold">SKU: ${prod.sku} • ${prod.fornecedor || ''}</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${prod.nome}</h1>
             <p class="text-xs text-slate-500">${prod.descricaoCurta}</p>
             <div class="py-2 border-y">
-              <div class="text-3xl font-extrabold text-slate-900">Kz ${prod.precoBase.toLocaleString('pt-AO')}</div>
-              <p class="text-xs text-slate-500">Por ${prod.unidade} • IVA 14% incluído na faturação AGT</p>
+              <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${this.formatProductPrice(prod)}</div>
+              <p class="text-xs text-slate-500">${prod.cotacaoObrigatoria ? 'Valor indicativo ou sob consulta; confirmar disponibilidade, transporte e impostos antes da encomenda.' : `Por ${prod.unidade} • IVA calculado na faturação`}</p>
             </div>
             <div class="bg-orange-50/60 border border-orange-200 rounded-xl p-4 space-y-2">
               <div class="flex justify-between items-center">
-                <span class="font-bold text-xs">Desconto por Quantidade (B2B):</span>
+                <span class="font-bold text-xs">${prod.cotacaoObrigatoria ? 'Condições comerciais' : 'Desconto por Quantidade (B2B)'}:</span>
                 <span class="badge-orange">B2B</span>
               </div>
-              ${prod.tiers.map(t => {
+              ${prod.cotacaoObrigatoria ? `<p class="text-xs text-slate-700">${prod.especificacoes.Estado || 'Preço, quantidade mínima e prazo a confirmar com o fornecedor.'}</p>` : ''}
+              ${(prod.tiers || []).map(t => {
                 const active = qty >= t.min && qty <= t.max;
                 const rangeLabel = t.max >= 9999 ? `+${t.min} ${prod.unidade}` : `${t.min}–${t.max} ${prod.unidade}`;
                 return `
@@ -1676,12 +1797,12 @@ const app = {
               }).join('')}
             </div>
             <div class="flex flex-wrap gap-3">
-              <div class="flex items-center border rounded-lg overflow-hidden">
+              ${prod.cotacaoObrigatoria ? '' : `<div class="flex items-center border rounded-lg overflow-hidden">
                 <button onclick="app.setSelectedProductQty(${qty - 1})" class="px-3.5 py-2.5 font-bold">−</button>
                 <span class="px-4 py-2.5 font-bold text-sm">${qty}</span>
                 <button onclick="app.setSelectedProductQty(${qty + 1})" class="px-3.5 py-2.5 font-bold">+</button>
-              </div>
-              <button onclick="app.addToCart('${prod.id}', ${qty})" class="btn-orange flex-1 py-3">Adicionar • Kz ${total.toLocaleString('pt-AO')}</button>
+              </div>`}
+              ${prod.cotacaoObrigatoria ? `<button onclick="app.requestQuoteForProduct('${prod.id}')" class="btn-orange flex-1 py-3">Adicionar à cotação B2B</button>` : `<button onclick="app.addToCart('${prod.id}', ${qty})" class="btn-orange flex-1 py-3">Adicionar • Kz ${total.toLocaleString('pt-AO')}</button>`}
               <button onclick="app.navigate('quote')" class="bg-slate-900 text-white font-bold text-xs px-4 py-3 rounded-lg">Pedir Cotação B2B</button>
             </div>
           </div>
@@ -2142,8 +2263,10 @@ const app = {
         </aside>
         <main class="lg:col-span-10 p-6 space-y-6">
           <h1 class="text-lg font-extrabold text-slate-900">Painel Administrativo ERP — Gestão Integrada</h1>
-          <div class="grid sm:grid-cols-3 gap-4">
-            <div class="card-erp"><div class="text-xs text-slate-500">Produtos (CSV Acail + ERP)</div><div class="text-2xl font-extrabold">${this.db.produtos.length}</div></div>
+          <div class="grid sm:grid-cols-5 gap-4">
+            <div class="card-erp"><div class="text-xs text-slate-500">Produtos no catálogo</div><div class="text-2xl font-extrabold">${this.db.produtos.length}</div></div>
+            <div class="card-erp"><div class="text-xs text-slate-500">Fornecedores/parceiros</div><div class="text-2xl font-extrabold">${this.db.parceiros.length}</div></div>
+            <div class="card-erp"><div class="text-xs text-slate-500">Itens sob cotação</div><div class="text-2xl font-extrabold">${this.db.produtos.filter(p => p.cotacaoObrigatoria).length}</div></div>
             <div class="card-erp"><div class="text-xs text-slate-500">Cotações Pendentes</div><div class="text-2xl font-extrabold">${this.db.cotacoesERP.length}</div></div>
             <div class="card-erp"><div class="text-xs text-slate-500">Mensagens CRM</div><div class="text-2xl font-extrabold">${this.db.mensagensCRM.length}</div></div>
           </div>
