@@ -1789,7 +1789,7 @@ const app = {
                 <div class="card-erp flex flex-col justify-between hover:shadow-md transition">
                   <div>
                     <div class="relative mb-3">
-                      <img src="${product.imagem || ''}" alt="${product.nome}" loading="lazy" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${product.id}')" />
+                      ${product.imagem ? `<img src="${product.imagem}" alt="${product.nome}" loading="lazy" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${product.id}')" />` : `<div class="w-full h-36 rounded-lg bg-slate-100 flex items-center justify-center text-center px-4 text-xs text-slate-500">Imagem do fornecedor pendente</div>`}
                       <span class="${product.cotacaoObrigatoria || product.precoSobConsulta ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${product.status || 'Disponibilidade a confirmar'}</span>
                     </div>
                     <h3 onclick="app.selectProduct('${product.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${product.nome}</h3>
@@ -1840,7 +1840,7 @@ const app = {
           <div class="lg:col-span-5">
             <div class="card-erp relative">
               <span class="absolute top-4 right-4 bg-slate-900/90 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">${prod.garantia}</span>
-              <img src="${prod.imagem}" class="w-full h-80 object-cover rounded-xl" />
+              ${prod.imagem ? `<img src="${prod.imagem}" alt="${prod.nome}" class="w-full h-80 object-cover rounded-xl" />` : `<div class="w-full h-80 rounded-xl bg-slate-100 flex items-center justify-center text-sm text-slate-500">Imagem do fornecedor pendente</div>`}
             </div>
           </div>
           <div class="lg:col-span-7 space-y-4">
