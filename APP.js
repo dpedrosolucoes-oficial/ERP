@@ -1264,7 +1264,7 @@ const app = {
   formatProductPrice(product) {
     if (!product) return 'Sob consulta';
     if (product.precoMinVenda != null && product.precoMaxVenda != null) {
-      return `${product.moedaPreco || 'USD'} ${product.precoMinVenda.toLocaleString('pt-AO')} – ${product.precoMaxVenda.toLocaleString('pt-AO')} / ${product.unidade}`;
+      return `${product.moedaPreco || 'USD'} ${product.precoMinVenda.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} – ${product.precoMaxVenda.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} / ${product.unidade}`;
     }
     if (product.precoSobConsulta || !product.precoBase) return 'Sob consulta';
     return `Kz ${product.precoBase.toLocaleString('pt-AO')}`;
@@ -1731,7 +1731,7 @@ const app = {
                 <div class="mt-3 pt-3 border-t border-slate-100">
                   <div class="flex justify-between items-center mb-2">
                     <div>
-                      <span class="text-[10px] text-slate-400 block">Unitário (${p.unidade})</span>
+                      <span class="text-[10px] text-slate-400 block">${p.precoMinVenda != null ? 'Venda indicativa (' + p.moedaPreco + ')' : p.cotacaoObrigatoria ? 'Preço comercial' : 'Unitário (Kz)'} • ${p.unidade}</span>
                       <span class="font-extrabold text-sm text-slate-900">${this.formatProductPrice(p)}</span>
                     </div>
                     <span class="badge-orange">Lote B2B</span>
@@ -2263,7 +2263,7 @@ const app = {
         </aside>
         <main class="lg:col-span-10 p-6 space-y-6">
           <h1 class="text-lg font-extrabold text-slate-900">Painel Administrativo ERP — Gestão Integrada</h1>
-          <div class="grid sm:grid-cols-4 gap-4">
+          <div class="grid sm:grid-cols-5 gap-4">
             <div class="card-erp"><div class="text-xs text-slate-500">Produtos no catálogo</div><div class="text-2xl font-extrabold">${this.db.produtos.length}</div></div>
             <div class="card-erp"><div class="text-xs text-slate-500">Fornecedores/parceiros</div><div class="text-2xl font-extrabold">${this.db.parceiros.length}</div></div>
             <div class="card-erp"><div class="text-xs text-slate-500">Itens sob cotação</div><div class="text-2xl font-extrabold">${this.db.produtos.filter(p => p.cotacaoObrigatoria).length}</div></div>
