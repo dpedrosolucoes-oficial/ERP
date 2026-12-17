@@ -1,150 +1,467 @@
+/* ==========================================================================
+   D.PEDRO SOLUÇÕES — DESIGN SYSTEM RESPONSIVO MULTI-ECRÃ
+   Computador | Portátil | Tablet | Telemóvel
+   ========================================================================== */
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
+  /* Paleta */
   --brand-orange: #F97316;
   --brand-orange-dark: #EA580C;
   --brand-navy: #0F172A;
   --brand-bg: #F4F6F9;
+  --border-soft: #E2E8F0;
+  --text-main: #1E293B;
+  --text-muted: #64748B;
+
+  /* Layout fluido */
+  --container-max: 1280px;
+  --gutter: clamp(12px, 2.5vw, 28px);
+  --radius: clamp(10px, 1.2vw, 16px);
+
+  /* Tipografia fluida */
+  --fs-xs: clamp(0.70rem, 0.68rem + 0.15vw, 0.78rem);
+  --fs-sm: clamp(0.80rem, 0.78rem + 0.2vw, 0.90rem);
+  --fs-base: clamp(0.90rem, 0.86rem + 0.3vw, 1.02rem);
+  --fs-lg: clamp(1.05rem, 1.0rem + 0.5vw, 1.25rem);
+  --fs-xl: clamp(1.25rem, 1.15rem + 0.9vw, 1.75rem);
+  --fs-2xl: clamp(1.50rem, 1.30rem + 1.4vw, 2.35rem);
+
+  /* Alturas fixas */
+  --header-h: clamp(54px, 7vw, 68px);
+  --demo-h: 38px;
+}
+
+/* Reset Universal */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--brand-bg);
+  color: var(--text-main);
+  line-height: 1.5;
+  overflow-x: hidden;
+  font-size: var(--fs-base);
 }
 
-/* Botões da barra de demonstração */
-.demo-btn {
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e2e8f0;
-  font-weight: 500;
-  transition: all 0.15s ease;
+img, svg, video, canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
-.demo-btn:hover {
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   1. BARRA DE DEMONSTRAÇÃO / NAVEGAÇÃO RÁPIDA
+   ========================================================================== */
+#demo-switcher {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  min-height: var(--demo-h);
+  background: #0B1324;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 6px var(--gutter);
+}
+
+#quick-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
+}
+#quick-nav::-webkit-scrollbar { display: none; }
+
+.demo-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 7px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #E2E8F0;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  min-height: 32px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.demo-btn:hover, .demo-btn:focus-visible {
   background: var(--brand-orange);
   border-color: var(--brand-orange);
-  color: white;
+  color: #fff;
+  outline: none;
+}
+.demo-btn:active { transform: scale(0.97); }
+
+/* ==========================================================================
+   2. CABEÇALHO PRINCIPAL (Sticky e Adaptativo)
+   ========================================================================== */
+#main-header {
+  position: sticky;
+  top: var(--demo-h);
+  z-index: 50;
+  background: #fff;
+  border-bottom: 1px solid var(--border-soft);
+  box-shadow: 0 1px 4px rgba(15,23,42,0.05);
 }
 
-/* Cartões e superfícies */
+#main-header > div {
+  min-height: var(--header-h);
+  padding-inline: var(--gutter);
+  max-width: var(--container-max);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 2vw, 20px);
+}
+
+/* Pesquisa no cabeçalho adaptativa */
+#global-search {
+  font-size: var(--fs-xs);
+  min-width: 0;
+}
+
+/* ==========================================================================
+   3. CONTENTORES, CARTÕES E GRELHAS FLUIDAS
+   ========================================================================== */
+main {
+  min-height: calc(100vh - var(--header-h) - var(--demo-h) - 120px);
+}
+
 .card-erp {
-  background: #ffffff;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: #fff;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  padding: clamp(14px, 2vw, 22px);
 }
 
 .card-highlight {
-  background: #ffffff;
-  border: 2px solid #F97316;
-  border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.08);
-}
-
-/* Badges de estado */
-.badge-green {
-  background: #DCFCE7;
-  color: #15803D;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.badge-orange {
-  background: #FFEDD5;
-  color: #C2410C;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.badge-blue {
-  background: #DBEAFE;
-  color: #1D4ED8;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-}
-
-/* Inputs de formulário */
-.input-erp {
-  width: 100%;
-  border: 1px solid #CBD5E1;
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 13px;
   background: #fff;
-  transition: border-color 0.15s;
-}
-.input-erp:focus {
-  outline: none;
-  border-color: #F97316;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+  border: 2px solid var(--brand-orange);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 22px rgba(249,115,22,0.09);
+  padding: clamp(14px, 2vw, 22px);
 }
 
-/* Botão primário laranja */
+/* Grelha inteligente genérica */
+.grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: clamp(12px, 1.8vw, 22px);
+}
+
+/* ==========================================================================
+   4. TIPOGRAFIA FLUIDA (Substitui classes fixas em mobile)
+   ========================================================================== */
+h1 { font-size: var(--fs-2xl); line-height: 1.18; }
+h2 { font-size: var(--fs-xl); line-height: 1.25; }
+h3 { font-size: var(--fs-lg); line-height: 1.3; }
+
+/* Ajustes para tamanhos Tailwind usados no HTML */
+@media (max-width: 640px) {
+  .text-3xl, .text-4xl, .text-5xl { font-size: var(--fs-2xl) !important; line-height: 1.2 !important; }
+  .text-2xl { font-size: var(--fs-xl) !important; }
+  .text-xl  { font-size: var(--fs-lg) !important; }
+}
+
+/* ==========================================================================
+   5. BADGES, BOTÕES E INPUTS
+   ========================================================================== */
+.badge-green, .badge-orange, .badge-blue {
+  font-size: var(--fs-xs);
+  padding: 3px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-green  { background: #DCFCE7; color: #15803D; }
+.badge-orange { background: #FFEDD5; color: #C2410C; }
+.badge-blue   { background: #DBEAFE; color: #1D4ED8; }
+
 .btn-orange {
-  background: #F97316;
+  background: var(--brand-orange);
   color: #fff;
   font-weight: 700;
+  font-size: var(--fs-sm);
   border-radius: 9px;
-  padding: 10px 18px;
-  font-size: 13px;
+  padding: clamp(9px, 1.2vw, 12px) clamp(14px, 2vw, 20px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background 0.15s, transform 0.1s;
+  min-height: 44px; /* toque confortável em mobile */
+  cursor: pointer;
+  transition: background .15s, transform .1s;
 }
-.btn-orange:hover {
-  background: #EA580C;
+.btn-orange:hover { background: var(--brand-orange-dark); }
+.btn-orange:active { transform: scale(0.98); }
+
+.input-erp {
+  width: 100%;
+  min-height: 42px;
+  font-size: var(--fs-sm);
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
 }
-.btn-orange:active {
-  transform: scale(0.99);
+.input-erp:focus {
+  outline: none;
+  border-color: var(--brand-orange);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
 }
 
-/* Hero escuro industrial */
+/* ==========================================================================
+   6. HERO INDUSTRIAL (Navy Gradient)
+   ========================================================================== */
 .hero-navy {
   background: linear-gradient(135deg, #0B1324 0%, #13203B 60%, #1E293B 100%);
-  color: white;
+  color: #fff;
   position: relative;
   overflow: hidden;
+  padding: clamp(24px, 4vw, 56px) var(--gutter);
 }
 .hero-navy::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(249, 115, 22, 0.15) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(249,115,22,0.16) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
 }
+.hero-navy > * { position: relative; z-index: 1; }
 
-/* Scrollbar subtil */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-@media print {
-  #demo-switcher, #main-header, #main-footer, .no-print {
-    display: none !important;
+/* ==========================================================================
+   7. CATÁLOGO & FILTROS LATERAIS (Colapsam em mobile)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  /* Em tablet e mobile, filtros viram faixa horizontal rolável */
+  aside.lg\:col-span-3 .card-erp {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
 }
+
+@media (max-width: 640px) {
+  /* Esconder filtros complexos no telemóvel muito pequeno e mostrar botão */
+  aside.lg\:col-span-3 {
+    order: -1;
+  }
+  aside.lg\:col-span-3 .card-erp {
+    padding: 12px;
+  }
+}
+
+/* ==========================================================================
+   8. TABELAS RESPONSIVAS (Scroll horizontal suave + Cartões em Mobile)
+   ========================================================================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  /* Tabelas do histórico e ERP tornam-se cartões empilhados */
+  table.responsive-cards thead { display: none; }
+  table.responsive-cards tr {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+  }
+  table.responsive-cards td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed #E2E8F0;
+    text-align: right;
+  }
+  table.responsive-cards td:last-child { border-bottom: none; }
+  table.responsive-cards td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    text-align: left;
+    margin-right: 12px;
+  }
+}
+
+/* ==========================================================================
+   9. PAINEL ADMINISTRATIVO ERP (Sidebar → Topbar em Tablet/Mobile)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  /* Sidebar escura vira barra superior horizontal */
+  .min-h-screen.grid.lg\:grid-cols-12 {
+    display: block !important;
+  }
+  aside.lg\:col-span-2 {
+    width: 100%;
+    padding: 12px var(--gutter);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  aside.lg\:col-span-2 nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    scrollbar-width: none;
+  }
+  aside.lg\:col-span-2 nav::-webkit-scrollbar { display: none; }
+  aside.lg\:col-span-2 nav > div {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 12px !important;
+  }
+  main.lg\:col-span-10 {
+    width: 100%;
+    padding: var(--gutter);
+  }
+}
+
+/* ==========================================================================
+   10. CHECKOUT & ÁREA DO CLIENTE (Empilhamento e Sticky)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  /* Coluna direita do resumo deixa de ser sticky em tablet/mobile */
+  .sticky.top-28 {
+    position: static !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Barra de progresso do checkout compacta */
+  .card-erp.p-4.mb-6.flex {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 6px;
+  }
+  .card-erp.p-4.mb-6.flex span.text-slate-300 {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   11. RODAPÉ E MODAL DE FATURA
+   ========================================================================== */
+#main-footer > div {
+  padding-inline: var(--gutter);
+}
+
+#invoice-modal > div {
+  max-height: 92dvh;
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(16px, 3vw, 28px);
+}
+
+/* ==========================================================================
+   12. BREAKPOINTS ESPECÍFICOS PARA TELEMÓVEIS PEQUENOS (≤ 375px)
+   ========================================================================== */
+@media (max-width: 375px) {
+  :root {
+    --gutter: 10px;
+    --fs-base: 0.86rem;
+  }
+  .btn-orange {
+    font-size: 0.78rem;
+    padding: 8px 12px;
+  }
+  .card-erp { padding: 10px; }
+  .hero-navy { padding: 18px 10px; }
+  #quick-nav { gap: 4px; }
+  .demo-btn { padding: 5px 8px; font-size: 0.68rem; }
+}
+
+/* ==========================================================================
+   13. ORIENTAÇÃO HORIZONTAL EM TELEMÓVEIS BAIXOS
+   ========================================================================== */
+@media (max-height: 480px) and (orientation: landscape) {
+  #main-header { position: static; }
+  .hero-navy { padding-block: 14px; }
+}
+
+/* ==========================================================================
+   14. ACESSIBILIDADE & PREFERÊNCIAS DO UTILIZADOR
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .card-erp { border-color: #94A3B8; }
+  .badge-orange { background: #FFE0B2; color: #7C2D12; }
+  .badge-green  { background: #BBF7D0; color: #14532D; }
+}
+
+/* ==========================================================================
+   15. IMPRESSÃO DE FATURAS AGT
+   ========================================================================== */
+@media print {
+  #demo-switcher, #main-header, #main-footer, .no-print, #toast-container {
+    display: none !important;
+  }
+  body { background: #fff; }
+  .card-erp, .card-highlight {
+    box-shadow: none;
+    border: 1px solid #CBD5E1;
+  }
+  #invoice-modal {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  #invoice-modal > div {
+    box-shadow: none;
+    max-height: none;
+  }
+}
+
+/* ==========================================================================
+   16. SCROLLBAR SUBTIL
+   ========================================================================== */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #F1F5F9; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
