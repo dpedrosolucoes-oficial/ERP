@@ -14,7 +14,7 @@ const app = {
     searchQuery: '',
     catalogFilter: {
       categoria: 'Todos',
-      emStock: true,
+      emStock: false,
       fornecedor: 'Todos',
       sortBy: 'relevancia'
     },
@@ -1261,6 +1261,20 @@ const app = {
     return this.db.produtos.find(p => p.id === id);
   },
 
+  normalizeCatalogText(value) {
+    return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim();
+  },
+
+  getCatalogCategories() {
+    return [...new Set(this.db.produtos.map(p => p.categoria).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'pt'));
+  },
+
+  getCatalogSuppliers() {
+    return [...new Set(this.db.produtos.map(p => p.fornecedor).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'pt'));
+  },
+
   formatProductPrice(product) {
     if (!product) return 'Sob consulta';
     if (product.precoMinVenda != null && product.precoMaxVenda != null) {
@@ -1666,19 +1680,44 @@ const app = {
   // MÓDULO CATÁLOGO (Com CSV Acail)
   // ==========================================================================
   renderCatalog() {
-    const q = (this.state.searchQuery || '').toLowerCase();
-    const filtered = this.db.produtos.filter(p => {
-      const matchSearch = !q || p.nome.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || (p.fornecedor || '').toLowerCase().includes(q);
-      const matchCat = this.state.catalogFilter.categoria === 'Todos' || p.categoria === this.state.catalogFilter.categoria || q !== '';
-      return matchSearch && matchCat;
+    const query = this.normalizeCatalogText(this.state.searchQuery);
+    const filter = this.state.catalogFilter;
+    const categories = this.getCatalogCategories();
+    const suppliers = this.getCatalogSuppliers();
+
+    let filtered = this.db.produtos.filter(product => {
+      const searchable = [
+        product.nome, product.sku, product.id, product.categoria,
+        product.subcategoria, product.fornecedor, product.descricaoCurta
+      ].map(value => this.normalizeCatalogText(value)).join(' ');
+      const matchesSearch = !query || searchable.includes(query);
+      const matchesCategory = filter.categoria === 'Todos' || product.categoria === filter.categoria;
+      const matchesSupplier = filter.fornecedor === 'Todos' || product.fornecedor === filter.fornecedor;
+      const matchesStock = !filter.emStock || (Number(product.stock) > 0 && !product.cotacaoObrigatoria);
+      return matchesSearch && matchesCategory && matchesSupplier && matchesStock;
     });
+
+    if (filter.sortBy === 'nome') {
+      filtered.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+    } else if (filter.sortBy === 'stock') {
+      filtered.sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
+    } else if (filter.sortBy === 'preco') {
+      filtered.sort((a, b) => {
+        const priceA = Number(a.precoBase) > 0 ? Number(a.precoBase) : Number(a.precoMinVenda) || Infinity;
+        const priceB = Number(b.precoBase) > 0 ? Number(b.precoBase) : Number(b.precoMinVenda) || Infinity;
+        return priceA - priceB;
+      });
+    }
+
+    const stockCount = this.db.produtos.filter(p => Number(p.stock) > 0 && !p.cotacaoObrigatoria).length;
+    const quoteCount = this.db.produtos.filter(p => p.cotacaoObrigatoria || p.precoSobConsulta || !Number(p.precoBase)).length;
 
     return `
       <section class="hero-navy py-7">
         <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 class="text-2xl font-extrabold">Catálogo de Produtos — Acail Angola, Energia, Segurança, Construção e Fornecedores</h1>
-            <p class="text-slate-300 text-xs mt-1">Preços de fornecedores identificados; produtos sem preço confirmado são vendidos apenas após cotação. Margem indicativa de 25% aplicada às faixas de aquisição recebidas.</p>
+            <h1 class="text-2xl font-extrabold">Catálogo de Produtos — D.PEDRO SOLUÇÕES</h1>
+            <p class="text-slate-300 text-xs mt-1">Produtos de fornecedores nacionais e internacionais. Preços, stock, prazos e condições são confirmados antes da encomenda.</p>
           </div>
           <button onclick="app.navigate('quote')" class="btn-orange text-xs">Pedir Cotação B2B</button>
         </div>
@@ -1688,62 +1727,90 @@ const app = {
         <aside class="lg:col-span-3 space-y-4">
           <div class="card-erp space-y-4">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-sm">Filtros de Compra</h3>
-              <button onclick="app.state.searchQuery=''; app.render();" class="text-[11px] text-orange-600 font-bold">Limpar</button>
+              <h3 class="font-bold text-sm">Filtros do catálogo</h3>
+              <button onclick="app.state.searchQuery=''; app.state.catalogFilter={categoria:'Todos',emStock:false,fornecedor:'Todos',sortBy:'relevancia'}; app.render();" class="text-[11px] text-orange-600 font-bold">Limpar</button>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Pesquisar</label>
+              <input type="search" value="${this.state.searchQuery.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" placeholder="Produto, SKU ou fornecedor..." oninput="app.state.searchQuery=this.value; app.render();" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs" />
             </div>
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1.5">Categorias</label>
-              <div class="space-y-2 text-xs">
-                ${['Todos', 'Siderurgia & Metais', 'Energia Solar & Kits', 'Mobiliário Corporativo', 'Construção & Acabamentos', 'Segurança & Incêndio', 'Segurança Eletrónica', 'Climatização & Refrigeração'].map(cat => `
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="cat-filter" ${this.state.catalogFilter.categoria === cat ? 'checked' : ''} onchange="app.state.catalogFilter.categoria='${cat}'; app.render();" class="accent-orange-500" />
-                    <span>${cat}</span>
-                  </label>
-                `).join('')}
-              </div>
+              <select onchange="app.state.catalogFilter.categoria=this.value; app.render();" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs">
+                <option value="Todos" ${filter.categoria === 'Todos' ? 'selected' : ''}>Todas as categorias</option>
+                ${categories.map(category => `<option value="${category}" ${filter.categoria === category ? 'selected' : ''}>${category}</option>`).join('')}
+              </select>
             </div>
             <div>
               <label class="text-xs font-semibold text-slate-700 block mb-1.5">Fornecedor</label>
-              <div class="space-y-1.5 text-xs">
-                <label class="flex items-center gap-2"><input type="checkbox" checked class="accent-orange-500" /> Acail Angola (CSV)</label>
-                <label class="flex items-center gap-2"><input type="checkbox" checked class="accent-orange-500" /> D.PEDRO Pro</label>
-              </div>
+              <select onchange="app.state.catalogFilter.fornecedor=this.value; app.render();" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs">
+                <option value="Todos" ${filter.fornecedor === 'Todos' ? 'selected' : ''}>Todos os fornecedores</option>
+                ${suppliers.map(supplier => `<option value="${supplier}" ${filter.fornecedor === supplier ? 'selected' : ''}>${supplier}</option>`).join('')}
+              </select>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700">
+              <input type="checkbox" ${filter.emStock ? 'checked' : ''} onchange="app.state.catalogFilter.emStock=this.checked; app.render();" class="accent-orange-500" />
+              Mostrar apenas artigos com stock
+            </label>
+            <div>
+              <label class="text-xs font-semibold text-slate-700 block mb-1.5">Ordenar por</label>
+              <select onchange="app.state.catalogFilter.sortBy=this.value; app.render();" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs">
+                <option value="relevancia" ${filter.sortBy === 'relevancia' ? 'selected' : ''}>Relevância</option>
+                <option value="nome" ${filter.sortBy === 'nome' ? 'selected' : ''}>Nome</option>
+                <option value="preco" ${filter.sortBy === 'preco' ? 'selected' : ''}>Preço crescente</option>
+                <option value="stock" ${filter.sortBy === 'stock' ? 'selected' : ''}>Maior stock</option>
+              </select>
             </div>
             <button onclick="app.navigate('quote')" class="w-full bg-slate-900 text-white text-xs font-bold py-2.5 rounded-lg">Pedir Cotação Personalizada</button>
           </div>
         </aside>
 
         <div class="lg:col-span-9">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+            <div class="card-erp"><p class="text-[10px] text-slate-500">Produtos registados</p><p class="text-xl font-extrabold">${this.db.produtos.length}</p></div>
+            <div class="card-erp"><p class="text-[10px] text-slate-500">Com stock registado</p><p class="text-xl font-extrabold">${stockCount}</p></div>
+            <div class="card-erp"><p class="text-[10px] text-slate-500">Sujeitos a cotação</p><p class="text-xl font-extrabold">${quoteCount}</p></div>
+          </div>
           <div class="flex justify-between items-center mb-4 text-xs text-slate-500">
-            <span>A mostrar <strong>${filtered.length}</strong> produtos de <strong>${this.db.produtos.length}</strong> no catálogo • artigos de fornecedor sujeitos a confirmação</span>
+            <span>A mostrar <strong>${filtered.length}</strong> de <strong>${this.db.produtos.length}</strong> produtos</span>
+            <span>${categories.length} categorias • ${suppliers.length} fornecedores</span>
           </div>
-          <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
-            ${filtered.map(p => `
-              <div class="card-erp flex flex-col justify-between hover:shadow-md transition">
-                <div>
-                  <div class="relative mb-3">
-                    <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
-                    <span class="${p.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${p.status}</span>
-                  </div>
-                  <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
-                  <p class="text-[11px] text-slate-400">SKU: ${p.sku} • ${p.fornecedor || ''}</p>
-                </div>
-                <div class="mt-3 pt-3 border-t border-slate-100">
-                  <div class="flex justify-between items-center mb-2">
-                    <div>
-                      <span class="text-[10px] text-slate-400 block">${p.precoMinVenda != null ? 'Venda indicativa (' + p.moedaPreco + ')' : p.cotacaoObrigatoria ? 'Preço comercial' : 'Unitário (Kz)'} • ${p.unidade}</span>
-                      <span class="font-extrabold text-sm text-slate-900">${this.formatProductPrice(p)}</span>
+          ${filtered.length ? `
+            <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              ${filtered.map(product => `
+                <div class="card-erp flex flex-col justify-between hover:shadow-md transition">
+                  <div>
+                    <div class="relative mb-3">
+                      <img src="${product.imagem || ''}" alt="${product.nome}" loading="lazy" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${product.id}')" />
+                      <span class="${product.cotacaoObrigatoria || product.precoSobConsulta ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${product.status || 'Disponibilidade a confirmar'}</span>
                     </div>
-                    <span class="badge-orange">Lote B2B</span>
+                    <h3 onclick="app.selectProduct('${product.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${product.nome}</h3>
+                    <p class="text-[11px] text-slate-400">SKU: ${product.sku || product.id} • ${product.fornecedor || 'Fornecedor a confirmar'}</p>
+                    <p class="text-[11px] text-slate-500 mt-1">${product.categoria || 'Sem categoria'} • Stock: ${Number(product.stock) > 0 ? product.stock : 'A confirmar'}</p>
                   </div>
-                  <div class="flex gap-2">
-                    <button onclick="app.selectProduct('${p.id}')" class="flex-1 border border-slate-300 text-xs font-bold py-2 rounded-lg">Detalhes</button>
-                    <button onclick="${p.cotacaoObrigatoria ? `app.requestQuoteForProduct('${p.id}')` : `app.addToCart('${p.id}', 10)`}" class="flex-1 btn-orange text-xs py-2">${p.cotacaoObrigatoria ? 'Pedir preço' : 'Adicionar'}</button>
+                  <div class="mt-3 pt-3 border-t border-slate-100">
+                    <div class="flex justify-between items-center mb-2">
+                      <div>
+                        <span class="text-[10px] text-slate-400 block">${product.precoMinVenda != null ? 'Venda indicativa (' + (product.moedaPreco || 'USD') + ')' : product.cotacaoObrigatoria || product.precoSobConsulta ? 'Preço comercial' : 'Unitário (Kz)'} • ${product.unidade || 'UN'}</span>
+                        <span class="font-extrabold text-sm text-slate-900">${this.formatProductPrice(product)}</span>
+                      </div>
+                      <span class="badge-orange">B2B</span>
+                    </div>
+                    <div class="flex gap-2">
+                      <button onclick="app.selectProduct('${product.id}')" class="flex-1 border border-slate-300 text-xs font-bold py-2 rounded-lg">Detalhes</button>
+                      <button onclick="${product.cotacaoObrigatoria || product.precoSobConsulta || !Number(product.precoBase) ? `app.requestQuoteForProduct('${product.id}')` : `app.addToCart('${product.id}', 1)`}" class="flex-1 btn-orange text-xs py-2">${product.cotacaoObrigatoria || product.precoSobConsulta || !Number(product.precoBase) ? 'Pedir preço' : 'Adicionar'}</button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            `).join('')}
-          </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="card-erp text-center py-12">
+              <p class="font-bold text-slate-800">Nenhum produto encontrado</p>
+              <p class="text-xs text-slate-500 mt-1">Altere os filtros ou limpe a pesquisa.</p>
+              <button onclick="app.state.searchQuery=''; app.state.catalogFilter={categoria:'Todos',emStock:false,fornecedor:'Todos',sortBy:'relevancia'}; app.render();" class="btn-orange text-xs mt-4">Limpar filtros</button>
+            </div>
+          `}
         </div>
       </div>
     `;
