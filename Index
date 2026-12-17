@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0F172A" />
-  <meta name="description" content="D.PEDRO SOLUÇÕES — Plataforma Dinâmica Industrial, E-Commerce B2B e ERP em Angola. Siderurgia, Mobiliário Corporativo e Energia Solar com fatura certificada AGT." />
-  <title>D.PEDRO SOLUÇÕES — Plataforma Dinâmica Industrial & ERP Angola</title>
+  <meta name="description" content="D.PEDRO SOLUÇÕES — Siderurgia, Mobiliário Corporativo, Energia Solar, Serviços Técnicos, Portfólio e kanawasoft.shop em Angola." />
+  <title>D.PEDRO SOLUÇÕES — Plataforma Industrial, ERP & kanawasoft.shop</title>
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- CSS Responsivo Customizado (Computador, Tablet e Telemóvel) -->
+  <!-- CSS Responsivo Customizado -->
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Fonte Inter -->
@@ -25,8 +25,7 @@
 <body class="bg-[#F4F6F9] text-slate-800 antialiased selection:bg-[#F97316] selection:text-white">
 
   <!-- ======================================================================
-       BARRA DE DEMONSTRAÇÃO / NAVEGAÇÃO RÁPIDA ENTRE MÓDULOS
-       (Scroll horizontal automático em telemóveis e tablets)
+       BARRA RÁPIDA DE MÓDULOS / TELAS
        ====================================================================== -->
   <div id="demo-switcher" class="bg-slate-900 text-white border-b border-slate-800">
     <div class="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 px-3 sm:px-5 py-1.5">
@@ -35,24 +34,24 @@
         <span class="hidden sm:inline">D.PEDRO ERP & E-COMMERCE — MÓDULOS:</span>
         <span class="sm:hidden">MÓDULOS:</span>
       </div>
-
       <div id="quick-nav" class="flex items-center gap-1.5 w-full md:w-auto">
         <button onclick="app.navigate('home')" class="demo-btn">Início</button>
-        <button onclick="app.navigate('catalog')" class="demo-btn">Catálogo</button>
+        <button onclick="app.navigate('catalog')" class="demo-btn">Catálogo Acail CSV</button>
         <button onclick="app.navigate('product')" class="demo-btn">Produto B2B</button>
-        <button onclick="app.navigate('checkout')" class="demo-btn">Checkout AGT</button>
-        <button onclick="app.navigate('confirmation')" class="demo-btn">Fatura AGT</button>
-        <button onclick="app.navigate('client')" class="demo-btn">Área Cliente</button>
+        <button onclick="app.navigate('services')" class="demo-btn">Serviços & Iluminação</button>
+        <button onclick="app.navigate('partners')" class="demo-btn">Testemunhas & Parceiros</button>
+        <button onclick="app.navigate('location')" class="demo-btn">Mapa Viana</button>
+        <button onclick="app.navigate('kanawasoft')" class="demo-btn bg-purple-600/30 border-purple-400 text-purple-200">kanawasoft.shop</button>
         <button onclick="app.navigate('quote')" class="demo-btn">Cotação B2B</button>
-        <button onclick="app.navigate('about')" class="demo-btn">Sobre Nós</button>
-        <button onclick="app.navigate('contact')" class="demo-btn">Contacto</button>
+        <button onclick="app.navigate('checkout')" class="demo-btn">Checkout AGT</button>
+        <button onclick="app.navigate('client')" class="demo-btn">Área Cliente</button>
         <button onclick="app.navigate('admin')" class="demo-btn bg-orange-600/30 border-orange-500 text-orange-300">Painel ERP</button>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================
-       CABEÇALHO PRINCIPAL (Oculto no Painel Admin via JS)
+       CABEÇALHO PRINCIPAL COM MEGA MENU ORGANIZADO
        ====================================================================== -->
   <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
     <div class="max-w-[1280px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
@@ -68,61 +67,134 @@
         </div>
       </div>
 
-      <!-- Navegação Desktop (Tablet Horizontal / Computador) -->
-      <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600" id="desktop-nav">
+      <!-- Navegação Desktop com Mega Menu -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700 h-full" id="desktop-nav">
         <a href="#home" onclick="app.navigate('home')" class="hover:text-orange-500 transition">Início</a>
-        <a href="#catalog" onclick="app.navigate('catalog')" class="hover:text-orange-500 transition">Loja & Catálogo</a>
-        <a href="#product" onclick="app.navigate('product')" class="hover:text-orange-500 transition">Promoções</a>
-        <a href="#quote" onclick="app.navigate('quote')" class="hover:text-orange-500 transition">Serviços B2B</a>
-        <a href="#about" onclick="app.navigate('about')" class="hover:text-orange-500 transition">Sobre Nós</a>
+
+        <!-- MEGA MENU: LOJA & CATÁLOGO -->
+        <div class="mega-parent h-full flex items-center">
+          <button onclick="app.navigate('catalog')" class="hover:text-orange-500 flex items-center gap-1 transition">
+            Loja & Catálogo <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="mega-menu-panel bg-white border border-slate-200 shadow-2xl rounded-2xl p-6 w-[820px] grid grid-cols-4 gap-5 text-xs">
+            <div>
+              <div class="font-extrabold text-orange-500 uppercase text-[10px] tracking-wider mb-2">Siderurgia & Metais (Acail)</div>
+              <ul class="space-y-1.5 text-slate-600">
+                <li><a href="#" onclick="app.filterCatalog('VARÃO'); return false;" class="hover:text-orange-600 block">Varões A500NR / A500ER</a></li>
+                <li><a href="#" onclick="app.filterCatalog('ESTRIBOS'); return false;" class="hover:text-orange-600 block">Estribos Pré-Moldados</a></li>
+                <li><a href="#" onclick="app.filterCatalog('TUBO RED'); return false;" class="hover:text-orange-600 block">Tubos Redondos</a></li>
+                <li><a href="#" onclick="app.filterCatalog('TUBO QUAD'); return false;" class="hover:text-orange-600 block">Tubos Quadrados & Rect.</a></li>
+                <li><a href="#" onclick="app.filterCatalog('INOX'); return false;" class="hover:text-orange-600 block">Tubos Inox 304</a></li>
+                <li><a href="#" onclick="app.filterCatalog('CHAPA'); return false;" class="hover:text-orange-600 block">Chapas Pretas & Polidas</a></li>
+                <li><a href="#" onclick="app.filterCatalog('MALHA'); return false;" class="hover:text-orange-600 block">Malhas Sol</a></li>
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-orange-500 uppercase text-[10px] tracking-wider mb-2">Energia Solar & Kits</div>
+              <ul class="space-y-1.5 text-slate-600">
+                <li><a href="#" onclick="app.selectProduct('SOL-PAN550-M'); return false;" class="hover:text-orange-600 block">Painéis Fotovoltaicos 550W</a></li>
+                <li><a href="#" onclick="app.selectProduct('SOL-INV50K-T'); return false;" class="hover:text-orange-600 block">Inversores Trifásicos 50kW</a></li>
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Iluminação Pública Solar</a></li>
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Bombagem Solar Agrícola</a></li>
+                <li><a href="#" onclick="app.navigate('quote'); return false;" class="hover:text-orange-600 block">Kits Off-Grid Industriais</a></li>
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-orange-500 uppercase text-[10px] tracking-wider mb-2">Mobiliário Corporativo</div>
+              <ul class="space-y-1.5 text-slate-600">
+                <li><a href="#" onclick="app.selectProduct('MOB-SEC140-O'); return false;" class="hover:text-orange-600 block">Secretárias Executivas</a></li>
+                <li><a href="#" onclick="app.selectProduct('MOB-CADPRO-M'); return false;" class="hover:text-orange-600 block">Cadeiras Ergonómicas</a></li>
+                <li><a href="#" onclick="app.navigate('quote'); return false;" class="hover:text-orange-600 block">Salas de Reunião & Armários</a></li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 flex flex-col justify-between">
+              <div>
+                <span class="badge-purple mb-1">NOVO</span>
+                <div class="font-extrabold text-slate-900">kanawasoft.shop</div>
+                <p class="text-[11px] text-slate-500 mt-1">Venda de licenças ERP, POS e Apps de Gestão para empresas em Angola.</p>
+              </div>
+              <button onclick="app.navigate('kanawasoft')" class="btn-orange text-[11px] py-2 mt-3">Ver Pacotes SaaS →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEGA MENU: SERVIÇOS & SOLUÇÕES -->
+        <div class="mega-parent h-full flex items-center">
+          <button onclick="app.navigate('services')" class="hover:text-orange-500 flex items-center gap-1 transition">
+            Serviços & Soluções <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="mega-menu-panel bg-white border border-slate-200 shadow-2xl rounded-2xl p-6 w-[640px] grid grid-cols-3 gap-5 text-xs">
+            <div>
+              <div class="font-extrabold text-orange-500 uppercase text-[10px] tracking-wider mb-2">Engenharia & Obras</div>
+              <ul class="space-y-1.5 text-slate-600">
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Estruturas Metálicas & Coberturas</a></li>
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Corte e Dobragem de Aço</a></li>
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Montagem Industrial em Viana</a></li>
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-orange-500 uppercase text-[10px] tracking-wider mb-2">Energia & Iluminação</div>
+              <ul class="space-y-1.5 text-slate-600">
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Iluminação Pública Solar (Projetos)</a></li>
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Sistemas Híbridos 50kW+</a></li>
+                <li><a href="#" onclick="app.navigate('services'); return false;" class="hover:text-orange-600 block">Manutenção Preventiva ERP</a></li>
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-orange-500 uppercase text-[10px] tracking-wider mb-2">Software & Digital</div>
+              <ul class="space-y-1.5 text-slate-600">
+                <li><a href="#" onclick="app.navigate('kanawasoft'); return false;" class="hover:text-orange-600 block">Aplicativos kanawasoft.shop</a></li>
+                <li><a href="#" onclick="app.navigate('kanawasoft'); return false;" class="hover:text-orange-600 block">Demonstrativo & Orçamento</a></li>
+                <li><a href="#" onclick="app.navigate('location'); return false;" class="hover:text-orange-600 block">Mapa & Logística Angola</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <a href="#partners" onclick="app.navigate('partners')" class="hover:text-orange-500 transition">Testemunhas & Parceiros</a>
+        <a href="#location" onclick="app.navigate('location')" class="hover:text-orange-500 transition">Localização</a>
+        <a href="#kanawasoft" onclick="app.navigate('kanawasoft')" class="text-purple-700 hover:text-purple-900 transition font-bold">kanawasoft.shop</a>
         <a href="#contact" onclick="app.navigate('contact')" class="hover:text-orange-500 transition">Contacto</a>
       </nav>
 
-      <!-- Pesquisa Desktop -->
-      <div class="hidden xl:flex items-center bg-slate-100 rounded-lg px-3 py-1.5 w-60 border border-slate-200 focus-within:border-orange-500">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
-        <input type="text" id="global-search" placeholder="Procurar produtos, SKU..." class="bg-transparent text-xs w-full focus:outline-none" oninput="app.handleSearch(this.value)" />
-      </div>
-
       <!-- Ações à Direita -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Área do Cliente -->
-        <button onclick="app.navigate('client')" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-orange-600 px-2.5 py-2 rounded-lg hover:bg-slate-100 transition" title="Área do Cliente">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button onclick="app.navigate('client')" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-orange-600 px-2.5 py-2 rounded-lg hover:bg-slate-100 transition">
           <i data-lucide="user" class="w-4 h-4"></i>
           <span class="hidden md:inline">Área do Cliente</span>
         </button>
 
-        <!-- Carrinho -->
         <button onclick="app.navigate('checkout')" class="flex items-center gap-2 bg-[#F97316] hover:bg-orange-600 text-white text-xs font-bold px-3 py-2.5 rounded-lg shadow-sm transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-          <span id="header-cart-label" class="hidden sm:inline">Carrinho (4 itens) • Kz 1.450.000</span>
+          <span id="header-cart-label" class="hidden sm:inline">Carrinho • Kz 1.450.000</span>
           <span class="sm:hidden">Carrinho</span>
         </button>
 
-        <!-- Botão Hambúrguer Mobile / Tablet Vertical -->
         <button id="mobile-menu-btn" onclick="app.toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition" aria-label="Abrir Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
     </div>
 
-    <!-- Pesquisa em Tablet/Mobile -->
-    <div class="xl:hidden px-3 sm:px-5 pb-2.5 pt-0.5 bg-white border-t border-slate-100">
-      <div class="flex items-center bg-slate-100 rounded-lg px-3 py-2 border border-slate-200 focus-within:border-orange-500">
+    <!-- Pesquisa Rápida Global -->
+    <div class="px-3 sm:px-5 pb-2.5 pt-0.5 bg-white border-t border-slate-100">
+      <div class="max-w-[1280px] mx-auto flex items-center bg-slate-100 rounded-lg px-3 py-2 border border-slate-200 focus-within:border-orange-500">
         <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
-        <input type="text" placeholder="Procurar produtos, SKU ou categorias..." class="bg-transparent text-xs w-full focus:outline-none" oninput="app.handleSearch(this.value)" />
+        <input type="text" placeholder="Procurar no catálogo Acail (ex: VARÃO 12mm, TUBO QUAD 100, ESTRIBOS, Painel 550W)..." class="bg-transparent text-xs w-full focus:outline-none" oninput="app.handleSearch(this.value)" />
       </div>
     </div>
 
     <!-- MENU MÓVEL EXPANSÍVEL -->
-    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 text-sm font-semibold text-slate-700 shadow-lg">
-      <a href="#home" onclick="app.navigate('home'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Início</a>
-      <a href="#catalog" onclick="app.navigate('catalog'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Loja & Catálogo</a>
-      <a href="#product" onclick="app.navigate('product'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Produto em Destaque (Tiers B2B)</a>
-      <a href="#quote" onclick="app.navigate('quote'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Pedir Cotação B2B</a>
-      <a href="#client" onclick="app.navigate('client'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Área do Cliente</a>
-      <a href="#about" onclick="app.navigate('about'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Sobre Nós</a>
-      <a href="#contact" onclick="app.navigate('contact'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Contacto</a>
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1.5 text-sm font-semibold text-slate-700 shadow-lg max-h-[75vh] overflow-y-auto">
+      <a href="#home" onclick="app.navigate('home'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Início</a>
+      <a href="#catalog" onclick="app.navigate('catalog'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Catálogo Dinâmico (Acail CSV)</a>
+      <a href="#services" onclick="app.navigate('services'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Serviços & Iluminação Pública</a>
+      <a href="#partners" onclick="app.navigate('partners'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Projetos Testemunhas, Parceiros & Colaboradores</a>
+      <a href="#location" onclick="app.navigate('location'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Mapa de Localização (Viana)</a>
+      <a href="#kanawasoft" onclick="app.navigate('kanawasoft'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg bg-purple-50 text-purple-800">kanawasoft.shop — Aplicativos & Pacotes</a>
+      <a href="#quote" onclick="app.navigate('quote'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Pedir Cotação B2B</a>
+      <a href="#checkout" onclick="app.navigate('checkout'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Checkout & Fatura AGT</a>
+      <a href="#contact" onclick="app.navigate('contact'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Contacto & CRM</a>
       <div class="border-t pt-2 mt-2">
         <button onclick="app.navigate('admin'); app.toggleMobileMenu(false)" class="w-full bg-slate-900 text-white text-xs font-bold py-3 rounded-lg">
           Aceder ao Painel Administrativo ERP
@@ -132,15 +204,14 @@
   </header>
 
   <!-- ======================================================================
-       CONTEÚDO PRINCIPAL DA SPA (Renderizado pelo app.js)
+       CONTEÚDO PRINCIPAL DA SPA
        ====================================================================== -->
-  <main id="app-root" class="min-h-[65vh]"></main>
+  <main id="app-root" class="min-h-[70vh]"></main>
 
   <!-- ======================================================================
-       RODAPÉ INSTITUCIONAL (Oculto no Painel Admin via JS)
+       RODAPÉ INSTITUCIONAL
        ====================================================================== -->
   <footer id="main-footer" class="bg-white border-t border-slate-200 mt-12">
-    <!-- Barra de garantias (4 colunas em desktop, 2 em mobile) -->
     <div class="max-w-[1280px] mx-auto px-3 sm:px-5 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs text-slate-600 border-b border-slate-100">
       <div class="flex items-center gap-2.5">
         <i data-lucide="credit-card" class="w-5 h-5 text-slate-700 shrink-0"></i>
@@ -167,30 +238,38 @@
         <i data-lucide="database" class="w-5 h-5 text-slate-700 shrink-0"></i>
         <div>
           <div class="font-bold text-slate-900">Stock Sincronizado ERP</div>
-          <div class="text-[11px] text-slate-400">Atualização em tempo real</div>
+          <div class="text-[11px] text-slate-400">Catálogo Acail + kanawasoft.shop</div>
         </div>
       </div>
     </div>
 
-    <!-- Direitos e contactos -->
     <div class="max-w-[1280px] mx-auto px-3 sm:px-5 py-4 flex flex-col md:flex-row items-center justify-between text-[11px] text-slate-500 gap-2 text-center md:text-left">
-      <div>© 2026 D.PEDRO SOLUÇÕES, Lda. — Sincronizado via ERP • Angola • +244 923 456 789</div>
+      <div>© 2026 D.PEDRO SOLUÇÕES, Lda. — Sincronizado via ERP • Luanda, Angola • +244 923 456 789</div>
       <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
         <span>NIF: 5417289310</span>
         <span>Polo Industrial de Viana, Luanda</span>
-        <span>comercial@dpedrosolucoes.pl</span>
+        <span>kanawasoft.shop</span>
       </div>
     </div>
   </footer>
 
   <!-- ======================================================================
-       NOTIFICAÇÕES TOAST (Canto inferior direito / largura total em mobile)
+       BOTÃO FLUTUANTE DE WHATSAPP (APOIO AO CLIENTE)
        ====================================================================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm"></div>
+  <a id="whatsapp-float"
+     href="https://wa.me/244923456789?text=Ol%C3%A1%20D.PEDRO%20SOLU%C3%87%C3%95ES!%20Preciso%20de%20apoio%20t%C3%A9cnico%20/%20cota%C3%A7%C3%A3o%20B2B."
+     target="_blank"
+     rel="noopener noreferrer"
+     class="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs px-4 py-3 rounded-full shadow-2xl transition transform hover:scale-105"
+     title="Apoio ao Cliente via WhatsApp">
+    <i data-lucide="message-circle" class="w-5 h-5"></i>
+    <span class="hidden sm:inline">Apoio WhatsApp</span>
+  </a>
 
-  <!-- ======================================================================
-       MODAL DE VISUALIZAÇÃO / IMPRESSÃO DA FATURA AGT
-       ====================================================================== -->
+  <!-- NOTIFICAÇÕES TOAST -->
+  <div id="toast-container" class="fixed bottom-20 right-4 left-4 sm:left-auto sm:bottom-5 sm:right-36 z-50 flex flex-col gap-2 sm:max-w-sm"></div>
+
+  <!-- MODAL DE FATURA AGT -->
   <div id="invoice-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) app.closeInvoiceModal()">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-slate-200">
       <div class="flex items-start justify-between border-b pb-3 mb-4 gap-2">
@@ -202,17 +281,13 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
       <div id="invoice-modal-body"></div>
     </div>
   </div>
 
-  <!-- ======================================================================
-       SCRIPTS
-       ====================================================================== -->
+  <!-- SCRIPTS -->
   <script src="app.js"></script>
   <script>
-    // Inicializa ícones Lucide após carregar o DOM
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
     });
