@@ -2,54 +2,74 @@
 <html lang="pt-AO">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="D.PEDRO SOLUÇÕES — Plataforma Dinâmica Industrial, E-Commerce B2B e ERP em Angola. Siderurgia, Mobiliário Corporativo e Energia Solar com fatura certificada AGT." />
   <title>D.PEDRO SOLUÇÕES — Plataforma Dinâmica Industrial & ERP Angola</title>
-  <!-- Tailwind CSS CDN para utilitários rápidos + CSS Customizado -->
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- CSS Responsivo Customizado (Computador, Tablet e Telemóvel) -->
   <link rel="stylesheet" href="styles.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Ícones Lucide -->
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body class="bg-[#F4F6F9] text-slate-800 font-sans antialiased selection:bg-[#F97316] selection:text-white">
 
-  <!-- BARRA DE DEMONSTRAÇÃO / NAVEGAÇÃO RÁPIDA ENTRE MÓDULOS -->
-  <div id="demo-switcher" class="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 font-semibold text-orange-400">
+<body class="bg-[#F4F6F9] text-slate-800 antialiased selection:bg-[#F97316] selection:text-white">
+
+  <!-- ======================================================================
+       BARRA DE DEMONSTRAÇÃO / NAVEGAÇÃO RÁPIDA ENTRE MÓDULOS
+       (Scroll horizontal automático em telemóveis e tablets)
+       ====================================================================== -->
+  <div id="demo-switcher" class="bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-[1280px] mx-auto flex flex-wrap md:flex-nowrap items-center justify-between gap-2 px-3 sm:px-5 py-1.5">
+      <div class="flex items-center gap-2 font-semibold text-orange-400 text-xs shrink-0">
         <i data-lucide="layers" class="w-4 h-4"></i>
-        <span>D.PEDRO ERP & E-COMMERCE — MÓDULOS INTERATIVOS:</span>
+        <span class="hidden sm:inline">D.PEDRO ERP & E-COMMERCE — MÓDULOS:</span>
+        <span class="sm:hidden">MÓDULOS:</span>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5" id="quick-nav">
+
+      <div id="quick-nav" class="flex items-center gap-1.5 w-full md:w-auto">
         <button onclick="app.navigate('home')" class="demo-btn">Início</button>
-        <button onclick="app.navigate('catalog')" class="demo-btn">Catálogo Dinâmico</button>
-        <button onclick="app.navigate('product')" class="demo-btn">Produto (Tiers B2B)</button>
+        <button onclick="app.navigate('catalog')" class="demo-btn">Catálogo</button>
+        <button onclick="app.navigate('product')" class="demo-btn">Produto B2B</button>
         <button onclick="app.navigate('checkout')" class="demo-btn">Checkout AGT</button>
-        <button onclick="app.navigate('confirmation')" class="demo-btn">Confirmação & Fatura</button>
-        <button onclick="app.navigate('client')" class="demo-btn">Área do Cliente</button>
+        <button onclick="app.navigate('confirmation')" class="demo-btn">Fatura AGT</button>
+        <button onclick="app.navigate('client')" class="demo-btn">Área Cliente</button>
         <button onclick="app.navigate('quote')" class="demo-btn">Cotação B2B</button>
         <button onclick="app.navigate('about')" class="demo-btn">Sobre Nós</button>
         <button onclick="app.navigate('contact')" class="demo-btn">Contacto</button>
-        <button onclick="app.navigate('admin')" class="demo-btn bg-orange-600/30 border-orange-500 text-orange-300">Painel ERP Admin</button>
+        <button onclick="app.navigate('admin')" class="demo-btn bg-orange-600/30 border-orange-500 text-orange-300">Painel ERP</button>
       </div>
     </div>
   </div>
 
-  <!-- CABEÇALHO PRINCIPAL (Oculto no Painel Admin) -->
-  <header id="main-header" class="bg-white border-b border-slate-200 sticky top-8 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+  <!-- ======================================================================
+       CABEÇALHO PRINCIPAL (Oculto no Painel Admin via JS)
+       ====================================================================== -->
+  <header id="main-header" class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-[1280px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+
       <!-- Logotipo -->
-      <div onclick="app.navigate('home')" class="flex items-center gap-2.5 cursor-pointer group">
+      <div onclick="app.navigate('home')" class="flex items-center gap-2.5 cursor-pointer group shrink-0">
         <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-orange-500 shadow-md group-hover:scale-105 transition">
           <i data-lucide="box" class="w-6 h-6"></i>
         </div>
-        <div>
-          <div class="font-extrabold text-lg leading-none tracking-tight text-slate-900">D.PEDRO</div>
-          <div class="text-[10px] font-bold tracking-widest text-orange-500 uppercase">SOLUÇÕES</div>
+        <div class="leading-none">
+          <div class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">D.PEDRO</div>
+          <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-orange-500 uppercase">SOLUÇÕES</div>
         </div>
       </div>
 
-      <!-- Links de Navegação -->
-      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600" id="desktop-nav">
+      <!-- Navegação Desktop (Tablet Horizontal / Computador) -->
+      <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600" id="desktop-nav">
         <a href="#home" onclick="app.navigate('home')" class="hover:text-orange-500 transition">Início</a>
         <a href="#catalog" onclick="app.navigate('catalog')" class="hover:text-orange-500 transition">Loja & Catálogo</a>
         <a href="#product" onclick="app.navigate('product')" class="hover:text-orange-500 transition">Promoções</a>
@@ -58,65 +78,104 @@
         <a href="#contact" onclick="app.navigate('contact')" class="hover:text-orange-500 transition">Contacto</a>
       </nav>
 
-      <!-- Pesquisa Rápida -->
-      <div class="hidden lg:flex items-center bg-slate-100 rounded-lg px-3 py-1.5 w-64 border border-slate-200 focus-within:border-orange-500">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
-        <input type="text" id="global-search" placeholder="Procurar produtos, SKU ou categoria..." class="bg-transparent text-xs w-full focus:outline-none" oninput="app.handleSearch(this.value)" />
+      <!-- Pesquisa Desktop -->
+      <div class="hidden xl:flex items-center bg-slate-100 rounded-lg px-3 py-1.5 w-60 border border-slate-200 focus-within:border-orange-500">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
+        <input type="text" id="global-search" placeholder="Procurar produtos, SKU..." class="bg-transparent text-xs w-full focus:outline-none" oninput="app.handleSearch(this.value)" />
       </div>
 
       <!-- Ações à Direita -->
-      <div class="flex items-center gap-3">
-        <button onclick="app.navigate('client')" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-orange-600 px-3 py-2 rounded-lg hover:bg-slate-100 transition">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Área do Cliente -->
+        <button onclick="app.navigate('client')" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-orange-600 px-2.5 py-2 rounded-lg hover:bg-slate-100 transition" title="Área do Cliente">
           <i data-lucide="user" class="w-4 h-4"></i>
-          <span>Área do Cliente</span>
+          <span class="hidden md:inline">Área do Cliente</span>
         </button>
 
-        <button onclick="app.navigate('checkout')" class="flex items-center gap-2 bg-[#F97316] hover:bg-orange-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-lg shadow-sm transition">
+        <!-- Carrinho -->
+        <button onclick="app.navigate('checkout')" class="flex items-center gap-2 bg-[#F97316] hover:bg-orange-600 text-white text-xs font-bold px-3 py-2.5 rounded-lg shadow-sm transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-          <span id="header-cart-label">Carrinho (4 itens) • Kz 1.450.000</span>
+          <span id="header-cart-label" class="hidden sm:inline">Carrinho (4 itens) • Kz 1.450.000</span>
+          <span class="sm:hidden">Carrinho</span>
+        </button>
+
+        <!-- Botão Hambúrguer Mobile / Tablet Vertical -->
+        <button id="mobile-menu-btn" onclick="app.toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition" aria-label="Abrir Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pesquisa em Tablet/Mobile -->
+    <div class="xl:hidden px-3 sm:px-5 pb-2.5 pt-0.5 bg-white border-t border-slate-100">
+      <div class="flex items-center bg-slate-100 rounded-lg px-3 py-2 border border-slate-200 focus-within:border-orange-500">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
+        <input type="text" placeholder="Procurar produtos, SKU ou categorias..." class="bg-transparent text-xs w-full focus:outline-none" oninput="app.handleSearch(this.value)" />
+      </div>
+    </div>
+
+    <!-- MENU MÓVEL EXPANSÍVEL -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 text-sm font-semibold text-slate-700 shadow-lg">
+      <a href="#home" onclick="app.navigate('home'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Início</a>
+      <a href="#catalog" onclick="app.navigate('catalog'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Loja & Catálogo</a>
+      <a href="#product" onclick="app.navigate('product'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Produto em Destaque (Tiers B2B)</a>
+      <a href="#quote" onclick="app.navigate('quote'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Pedir Cotação B2B</a>
+      <a href="#client" onclick="app.navigate('client'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Área do Cliente</a>
+      <a href="#about" onclick="app.navigate('about'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Sobre Nós</a>
+      <a href="#contact" onclick="app.navigate('contact'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600 transition">Contacto</a>
+      <div class="border-t pt-2 mt-2">
+        <button onclick="app.navigate('admin'); app.toggleMobileMenu(false)" class="w-full bg-slate-900 text-white text-xs font-bold py-3 rounded-lg">
+          Aceder ao Painel Administrativo ERP
         </button>
       </div>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL DA SPA -->
-  <main id="app-root" class="min-h-[calc(100vh-140px)]"></main>
+  <!-- ======================================================================
+       CONTEÚDO PRINCIPAL DA SPA (Renderizado pelo app.js)
+       ====================================================================== -->
+  <main id="app-root" class="min-h-[65vh]"></main>
 
-  <!-- RODAPÉ INSTITUCIONAL (Oculto no Painel Admin) -->
+  <!-- ======================================================================
+       RODAPÉ INSTITUCIONAL (Oculto no Painel Admin via JS)
+       ====================================================================== -->
   <footer id="main-footer" class="bg-white border-t border-slate-200 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs text-slate-600 border-b border-slate-100">
+    <!-- Barra de garantias (4 colunas em desktop, 2 em mobile) -->
+    <div class="max-w-[1280px] mx-auto px-3 sm:px-5 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs text-slate-600 border-b border-slate-100">
       <div class="flex items-center gap-2.5">
-        <i data-lucide="credit-card" class="w-5 h-5 text-slate-700"></i>
+        <i data-lucide="credit-card" class="w-5 h-5 text-slate-700 shrink-0"></i>
         <div>
           <div class="font-bold text-slate-900">Multicaixa Express & Transferência</div>
           <div class="text-[11px] text-slate-400">Pagamento imediato e seguro</div>
         </div>
       </div>
       <div class="flex items-center gap-2.5">
-        <i data-lucide="file-check" class="w-5 h-5 text-slate-700"></i>
+        <i data-lucide="file-check" class="w-5 h-5 text-slate-700 shrink-0"></i>
         <div>
           <div class="font-bold text-slate-900">Fatura Certificada AGT</div>
-          <div class="text-[11px] text-slate-400">Processado por programa certificado</div>
+          <div class="text-[11px] text-slate-400">Programa certificado n.º 412/AGT</div>
         </div>
       </div>
       <div class="flex items-center gap-2.5">
-        <i data-lucide="truck" class="w-5 h-5 text-slate-700"></i>
+        <i data-lucide="truck" class="w-5 h-5 text-slate-700 shrink-0"></i>
         <div>
           <div class="font-bold text-slate-900">Entrega em Toda Angola</div>
           <div class="text-[11px] text-slate-400">Luanda 24h e províncias</div>
         </div>
       </div>
       <div class="flex items-center gap-2.5">
-        <i data-lucide="database" class="w-5 h-5 text-slate-700"></i>
+        <i data-lucide="database" class="w-5 h-5 text-slate-700 shrink-0"></i>
         <div>
           <div class="font-bold text-slate-900">Stock Sincronizado ERP</div>
           <div class="text-[11px] text-slate-400">Atualização em tempo real</div>
         </div>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
+
+    <!-- Direitos e contactos -->
+    <div class="max-w-[1280px] mx-auto px-3 sm:px-5 py-4 flex flex-col md:flex-row items-center justify-between text-[11px] text-slate-500 gap-2 text-center md:text-left">
       <div>© 2026 D.PEDRO SOLUÇÕES, Lda. — Sincronizado via ERP • Angola • +244 923 456 789</div>
-      <div class="flex gap-4">
+      <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
         <span>NIF: 5417289310</span>
         <span>Polo Industrial de Viana, Luanda</span>
         <span>comercial@dpedrosolucoes.pl</span>
@@ -124,28 +183,39 @@
     </div>
   </footer>
 
-  <!-- NOTIFICAÇÕES TOAST -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+  <!-- ======================================================================
+       NOTIFICAÇÕES TOAST (Canto inferior direito / largura total em mobile)
+       ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm"></div>
 
-  <!-- MODAL DE FATURA AGT -->
-  <div id="invoice-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
+  <!-- ======================================================================
+       MODAL DE VISUALIZAÇÃO / IMPRESSÃO DA FATURA AGT
+       ====================================================================== -->
+  <div id="invoice-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) app.closeInvoiceModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between border-b pb-3 mb-4 gap-2">
         <div>
-          <h3 class="font-extrabold text-lg text-slate-900">FATURA-RECIBO FR AGT2026/0894</h3>
-          <p class="text-xs text-slate-500">Original • Processado por programa certificado n.º 412/AGT/2026</p>
+          <h3 class="font-extrabold text-base sm:text-lg text-slate-900">FATURA-RECIBO FR AGT2026/0894</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500">Original • Processado por programa certificado n.º 412/AGT/2026</p>
         </div>
-        <button onclick="app.closeInvoiceModal()" class="text-slate-400 hover:text-slate-700">
+        <button onclick="app.closeInvoiceModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100" aria-label="Fechar">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+
       <div id="invoice-modal-body"></div>
     </div>
   </div>
 
+  <!-- ======================================================================
+       SCRIPTS
+       ====================================================================== -->
   <script src="app.js"></script>
   <script>
-    lucide.createIcons();
+    // Inicializa ícones Lucide após carregar o DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
   </script>
 </body>
 </html>
