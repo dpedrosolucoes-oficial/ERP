@@ -1,36 +1,31 @@
 /* ==========================================================================
-   D.PEDRO SOLUÇÕES — DESIGN SYSTEM RESPONSIVO MULTI-ECRÃ
-   Computador | Portátil | Tablet | Telemóvel
+   D.PEDRO SOLUÇÕES — DESIGN SYSTEM MULTI-ECRÃ & ERP ANGOLA
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* Paleta */
+  /* Paleta Principal */
   --brand-orange: #F97316;
   --brand-orange-dark: #EA580C;
+  --brand-purple: #6D28D9;
+  --brand-purple-light: #8B5CF6;
   --brand-navy: #0F172A;
   --brand-bg: #F4F6F9;
   --border-soft: #E2E8F0;
-  --text-main: #1E293B;
-  --text-muted: #64748B;
 
-  /* Layout fluido */
+  /* Layout Fluido */
   --container-max: 1280px;
-  --gutter: clamp(12px, 2.5vw, 28px);
+  --gutter: clamp(12px, 2.5vw, 26px);
   --radius: clamp(10px, 1.2vw, 16px);
 
-  /* Tipografia fluida */
+  /* Tipografia Fluida */
   --fs-xs: clamp(0.70rem, 0.68rem + 0.15vw, 0.78rem);
   --fs-sm: clamp(0.80rem, 0.78rem + 0.2vw, 0.90rem);
   --fs-base: clamp(0.90rem, 0.86rem + 0.3vw, 1.02rem);
   --fs-lg: clamp(1.05rem, 1.0rem + 0.5vw, 1.25rem);
   --fs-xl: clamp(1.25rem, 1.15rem + 0.9vw, 1.75rem);
   --fs-2xl: clamp(1.50rem, 1.30rem + 1.4vw, 2.35rem);
-
-  /* Alturas fixas */
-  --header-h: clamp(54px, 7vw, 68px);
-  --demo-h: 38px;
 }
 
 /* Reset Universal */
@@ -40,7 +35,6 @@
 }
 
 html {
-  font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -50,7 +44,7 @@ body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--brand-bg);
-  color: var(--text-main);
+  color: #1E293B;
   line-height: 1.5;
   overflow-x: hidden;
   font-size: var(--fs-base);
@@ -68,16 +62,11 @@ button, input, select, textarea {
 }
 
 /* ==========================================================================
-   1. BARRA DE DEMONSTRAÇÃO / NAVEGAÇÃO RÁPIDA
+   1. BARRA DE MÓDULOS / NAVEGAÇÃO RÁPIDA
    ========================================================================== */
 #demo-switcher {
-  position: sticky;
-  top: 0;
-  z-index: 60;
-  min-height: var(--demo-h);
   background: #0B1324;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  padding: 6px var(--gutter);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 #quick-nav {
@@ -88,107 +77,150 @@ button, input, select, textarea {
   -ms-overflow-style: none;
   padding-bottom: 2px;
 }
-#quick-nav::-webkit-scrollbar { display: none; }
+#quick-nav::-webkit-scrollbar {
+  display: none;
+}
 
 .demo-btn {
   white-space: nowrap;
   flex-shrink: 0;
   padding: 6px 11px;
   border-radius: 7px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #E2E8F0;
   font-size: var(--fs-xs);
   font-weight: 600;
   min-height: 32px;
   cursor: pointer;
-  transition: background .15s, border-color .15s, transform .1s;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-.demo-btn:hover, .demo-btn:focus-visible {
+.demo-btn:hover,
+.demo-btn:focus-visible {
   background: var(--brand-orange);
   border-color: var(--brand-orange);
-  color: #fff;
+  color: #ffffff;
   outline: none;
 }
-.demo-btn:active { transform: scale(0.97); }
+.demo-btn:active {
+  transform: scale(0.97);
+}
 
 /* ==========================================================================
-   2. CABEÇALHO PRINCIPAL (Sticky e Adaptativo)
+   2. MEGA MENU ORGANIZADO (4 COLUNAS + SERVIÇOS)
    ========================================================================== */
-#main-header {
-  position: sticky;
-  top: var(--demo-h);
+.mega-parent {
+  position: relative;
+  height: 100%;
+}
+
+.mega-menu-panel {
+  position: absolute;
+  top: 100%;
+  left: -120px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.mega-parent:hover .mega-menu-panel,
+.mega-parent:focus-within .mega-menu-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Colunas internas do Mega Menu */
+.mega-menu-panel ul li a {
+  display: block;
+  padding: 3px 6px;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+.mega-menu-panel ul li a:hover {
+  background: #FFF7ED;
+  color: var(--brand-orange-dark);
+  padding-left: 10px;
+}
+
+/* ==========================================================================
+   3. BOTÃO FLUTUANTE DE WHATSAPP (APOIO AO CLIENTE)
+   ========================================================================== */
+#whatsapp-float {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
   z-index: 50;
-  background: #fff;
-  border-bottom: 1px solid var(--border-soft);
-  box-shadow: 0 1px 4px rgba(15,23,42,0.05);
-}
-
-#main-header > div {
-  min-height: var(--header-h);
-  padding-inline: var(--gutter);
-  max-width: var(--container-max);
-  margin-inline: auto;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: clamp(8px, 2vw, 20px);
-}
-
-/* Pesquisa no cabeçalho adaptativa */
-#global-search {
+  gap: 8px;
+  background: #10B981;
+  color: #ffffff;
+  font-weight: 700;
   font-size: var(--fs-xs);
-  min-width: 0;
+  padding: 12px 18px;
+  border-radius: 999px;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+#whatsapp-float:hover {
+  background: #059669;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 30px rgba(16, 185, 129, 0.45);
+}
+#whatsapp-float::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 2px solid rgba(16, 185, 129, 0.45);
+  animation: pulse-wa 2.2s infinite;
+  pointer-events: none;
+}
+@keyframes pulse-wa {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { transform: scale(1.18); opacity: 0; }
 }
 
 /* ==========================================================================
-   3. CONTENTORES, CARTÕES E GRELHAS FLUIDAS
+   4. CARTÕES, BADGES E BOTÕES DO DESIGN SYSTEM
    ========================================================================== */
-main {
-  min-height: calc(100vh - var(--header-h) - var(--demo-h) - 120px);
-}
-
 .card-erp {
-  background: #fff;
+  background: #ffffff;
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
-  box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   padding: clamp(14px, 2vw, 22px);
 }
 
 .card-highlight {
-  background: #fff;
+  background: #ffffff;
   border: 2px solid var(--brand-orange);
   border-radius: var(--radius);
-  box-shadow: 0 6px 22px rgba(249,115,22,0.09);
+  box-shadow: 0 6px 22px rgba(249, 115, 22, 0.09);
   padding: clamp(14px, 2vw, 22px);
 }
 
-/* Grelha inteligente genérica */
-.grid-auto {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: clamp(12px, 1.8vw, 22px);
+/* Cartões kanawasoft.shop (roxo SaaS) */
+.card-purple {
+  background: linear-gradient(135deg, #2E1065 0%, #4C1D95 60%, #6D28D9 100%);
+  color: #ffffff;
+  border-radius: var(--radius);
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 10px 30px rgba(109, 40, 217, 0.25);
 }
 
-/* ==========================================================================
-   4. TIPOGRAFIA FLUIDA (Substitui classes fixas em mobile)
-   ========================================================================== */
-h1 { font-size: var(--fs-2xl); line-height: 1.18; }
-h2 { font-size: var(--fs-xl); line-height: 1.25; }
-h3 { font-size: var(--fs-lg); line-height: 1.3; }
-
-/* Ajustes para tamanhos Tailwind usados no HTML */
-@media (max-width: 640px) {
-  .text-3xl, .text-4xl, .text-5xl { font-size: var(--fs-2xl) !important; line-height: 1.2 !important; }
-  .text-2xl { font-size: var(--fs-xl) !important; }
-  .text-xl  { font-size: var(--fs-lg) !important; }
-}
-
-/* ==========================================================================
-   5. BADGES, BOTÕES E INPUTS
-   ========================================================================== */
-.badge-green, .badge-orange, .badge-blue {
+/* Badges */
+.badge-green,
+.badge-orange,
+.badge-purple,
+.badge-blue {
   font-size: var(--fs-xs);
   padding: 3px 10px;
   border-radius: 999px;
@@ -200,11 +232,13 @@ h3 { font-size: var(--fs-lg); line-height: 1.3; }
 }
 .badge-green  { background: #DCFCE7; color: #15803D; }
 .badge-orange { background: #FFEDD5; color: #C2410C; }
+.badge-purple { background: #EDE9FE; color: #5B21B6; }
 .badge-blue   { background: #DBEAFE; color: #1D4ED8; }
 
+/* Botões */
 .btn-orange {
   background: var(--brand-orange);
-  color: #fff;
+  color: #ffffff;
   font-weight: 700;
   font-size: var(--fs-sm);
   border-radius: 9px;
@@ -213,13 +247,34 @@ h3 { font-size: var(--fs-lg); line-height: 1.3; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px; /* toque confortável em mobile */
+  min-height: 44px;
   cursor: pointer;
-  transition: background .15s, transform .1s;
+  border: none;
+  transition: background 0.15s, transform 0.1s;
 }
 .btn-orange:hover { background: var(--brand-orange-dark); }
 .btn-orange:active { transform: scale(0.98); }
 
+.btn-purple {
+  background: #7C3AED;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  border-radius: 9px;
+  padding: clamp(9px, 1.2vw, 12px) clamp(14px, 2vw, 20px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-purple:hover { background: #6D28D9; }
+.btn-purple:active { transform: scale(0.98); }
+
+/* Inputs */
 .input-erp {
   width: 100%;
   min-height: 42px;
@@ -227,59 +282,40 @@ h3 { font-size: var(--fs-lg); line-height: 1.3; }
   border: 1px solid #CBD5E1;
   border-radius: 8px;
   padding: 9px 12px;
-  background: #fff;
-  transition: border-color .15s, box-shadow .15s;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input-erp:focus {
   outline: none;
   border-color: var(--brand-orange);
-  box-shadow: 0 0 0 3px rgba(249,115,22,0.15);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
 }
 
 /* ==========================================================================
-   6. HERO INDUSTRIAL (Navy Gradient)
+   5. HERO INDUSTRIAL (Navy Gradient)
    ========================================================================== */
 .hero-navy {
   background: linear-gradient(135deg, #0B1324 0%, #13203B 60%, #1E293B 100%);
-  color: #fff;
+  color: #ffffff;
   position: relative;
   overflow: hidden;
-  padding: clamp(24px, 4vw, 56px) var(--gutter);
+  padding: clamp(22px, 4vw, 52px) var(--gutter);
 }
 .hero-navy::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(249,115,22,0.16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(249, 115, 22, 0.16) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
 }
-.hero-navy > * { position: relative; z-index: 1; }
-
-/* ==========================================================================
-   7. CATÁLOGO & FILTROS LATERAIS (Colapsam em mobile)
-   ========================================================================== */
-@media (max-width: 1023px) {
-  /* Em tablet e mobile, filtros viram faixa horizontal rolável */
-  aside.lg\:col-span-3 .card-erp {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-}
-
-@media (max-width: 640px) {
-  /* Esconder filtros complexos no telemóvel muito pequeno e mostrar botão */
-  aside.lg\:col-span-3 {
-    order: -1;
-  }
-  aside.lg\:col-span-3 .card-erp {
-    padding: 12px;
-  }
+.hero-navy > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* ==========================================================================
-   8. TABELAS RESPONSIVAS (Scroll horizontal suave + Cartões em Mobile)
+   6. TABELAS RESPONSIVAS
    ========================================================================== */
 table {
   width: 100%;
@@ -292,12 +328,14 @@ table {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Modo Cartão em telemóvel */
 @media (max-width: 640px) {
-  /* Tabelas do histórico e ERP tornam-se cartões empilhados */
-  table.responsive-cards thead { display: none; }
+  table.responsive-cards thead {
+    display: none;
+  }
   table.responsive-cards tr {
     display: block;
-    background: #fff;
+    background: #ffffff;
     border: 1px solid var(--border-soft);
     border-radius: 12px;
     margin-bottom: 10px;
@@ -311,11 +349,13 @@ table {
     border-bottom: 1px dashed #E2E8F0;
     text-align: right;
   }
-  table.responsive-cards td:last-child { border-bottom: none; }
+  table.responsive-cards td:last-child {
+    border-bottom: none;
+  }
   table.responsive-cards td::before {
     content: attr(data-label);
     font-weight: 700;
-    color: var(--text-muted);
+    color: #64748B;
     font-size: var(--fs-xs);
     text-align: left;
     margin-right: 12px;
@@ -323,103 +363,110 @@ table {
 }
 
 /* ==========================================================================
-   9. PAINEL ADMINISTRATIVO ERP (Sidebar → Topbar em Tablet/Mobile)
+   7. TOASTS E MODAL DE FATURA
    ========================================================================== */
-@media (max-width: 1023px) {
-  /* Sidebar escura vira barra superior horizontal */
-  .min-h-screen.grid.lg\:grid-cols-12 {
-    display: block !important;
-  }
-  aside.lg\:col-span-2 {
-    width: 100%;
-    padding: 12px var(--gutter);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  aside.lg\:col-span-2 nav {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 6px;
-    scrollbar-width: none;
-  }
-  aside.lg\:col-span-2 nav::-webkit-scrollbar { display: none; }
-  aside.lg\:col-span-2 nav > div {
-    white-space: nowrap;
-    flex-shrink: 0;
-    padding: 8px 12px !important;
-  }
-  main.lg\:col-span-10 {
-    width: 100%;
-    padding: var(--gutter);
-  }
+#toast-container {
+  pointer-events: none;
 }
-
-/* ==========================================================================
-   10. CHECKOUT & ÁREA DO CLIENTE (Empilhamento e Sticky)
-   ========================================================================== */
-@media (max-width: 1023px) {
-  /* Coluna direita do resumo deixa de ser sticky em tablet/mobile */
-  .sticky.top-28 {
-    position: static !important;
-  }
+#toast-container > div {
+  pointer-events: auto;
+  animation: toast-in 0.25s ease-out;
 }
-
-@media (max-width: 640px) {
-  /* Barra de progresso do checkout compacta */
-  .card-erp.p-4.mb-6.flex {
-    flex-direction: column;
-    align-items: flex-start !important;
-    gap: 6px;
-  }
-  .card-erp.p-4.mb-6.flex span.text-slate-300 {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   11. RODAPÉ E MODAL DE FATURA
-   ========================================================================== */
-#main-footer > div {
-  padding-inline: var(--gutter);
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 #invoice-modal > div {
   max-height: 92dvh;
   width: 100%;
   max-width: 720px;
-  padding: clamp(16px, 3vw, 28px);
 }
 
 /* ==========================================================================
-   12. BREAKPOINTS ESPECÍFICOS PARA TELEMÓVEIS PEQUENOS (≤ 375px)
+   8. BREAKPOINTS: TABLET, TELEMÓVEL E TELEMÓVEL PEQUENO
    ========================================================================== */
+
+/* Tablets Verticais e Telemóveis Grandes */
+@media (max-width: 1023px) {
+  .mega-menu-panel {
+    display: none !important;
+  }
+  .sticky.top-28 {
+    position: static !important;
+  }
+}
+
+/* Telemóveis Padrão */
+@media (max-width: 640px) {
+  :root {
+    --gutter: 12px;
+    --fs-base: 0.90rem;
+  }
+
+  .btn-orange,
+  .btn-purple {
+    font-size: 0.80rem;
+    padding: 9px 14px;
+  }
+
+  .hero-navy {
+    padding: 20px 12px;
+  }
+
+  /* WhatsApp compacto para não tapar botões */
+  #whatsapp-float {
+    bottom: 16px;
+    right: 16px;
+    padding: 12px 14px;
+  }
+
+  /* Grelha do Mega Menu convertida em 1 coluna caso seja exibida */
+  .mega-menu-panel {
+    width: 100% !important;
+    grid-template-columns: 1fr !important;
+    left: 0 !important;
+  }
+}
+
+/* Telemóveis Muito Pequenos (≤ 375px) */
 @media (max-width: 375px) {
   :root {
     --gutter: 10px;
     --fs-base: 0.86rem;
   }
-  .btn-orange {
-    font-size: 0.78rem;
-    padding: 8px 12px;
+  .card-erp,
+  .card-highlight,
+  .card-purple {
+    padding: 12px;
   }
-  .card-erp { padding: 10px; }
-  .hero-navy { padding: 18px 10px; }
-  #quick-nav { gap: 4px; }
-  .demo-btn { padding: 5px 8px; font-size: 0.68rem; }
+  .btn-orange,
+  .btn-purple {
+    font-size: 0.76rem;
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+  .demo-btn {
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+  #quick-nav {
+    gap: 4px;
+  }
 }
 
-/* ==========================================================================
-   13. ORIENTAÇÃO HORIZONTAL EM TELEMÓVEIS BAIXOS
-   ========================================================================== */
+/* Telemóvel em Modo Horizontal */
 @media (max-height: 480px) and (orientation: landscape) {
-  #main-header { position: static; }
-  .hero-navy { padding-block: 14px; }
+  #main-header {
+    position: static;
+  }
+  .hero-navy {
+    padding-block: 14px;
+  }
 }
 
 /* ==========================================================================
-   14. ACESSIBILIDADE & PREFERÊNCIAS DO UTILIZADOR
+   9. ACESSIBILIDADE E PREFERÊNCIAS
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -430,26 +477,42 @@ table {
 }
 
 @media (prefers-contrast: more) {
-  .card-erp { border-color: #94A3B8; }
-  .badge-orange { background: #FFE0B2; color: #7C2D12; }
-  .badge-green  { background: #BBF7D0; color: #14532D; }
+  .card-erp {
+    border-color: #94A3B8;
+  }
+  .badge-orange {
+    background: #FFE0B2;
+    color: #7C2D12;
+  }
+  .badge-green {
+    background: #BBF7D0;
+    color: #14532D;
+  }
 }
 
 /* ==========================================================================
-   15. IMPRESSÃO DE FATURAS AGT
+   10. IMPRESSÃO DE FATURAS AGT
    ========================================================================== */
 @media print {
-  #demo-switcher, #main-header, #main-footer, .no-print, #toast-container {
+  #demo-switcher,
+  #main-header,
+  #main-footer,
+  #whatsapp-float,
+  #toast-container,
+  .no-print {
     display: none !important;
   }
-  body { background: #fff; }
-  .card-erp, .card-highlight {
+  body {
+    background: #ffffff;
+  }
+  .card-erp,
+  .card-highlight {
     box-shadow: none;
     border: 1px solid #CBD5E1;
   }
   #invoice-modal {
     position: static !important;
-    background: #fff !important;
+    background: #ffffff !important;
     padding: 0 !important;
   }
   #invoice-modal > div {
@@ -459,9 +522,19 @@ table {
 }
 
 /* ==========================================================================
-   16. SCROLLBAR SUBTIL
+   11. SCROLLBAR SUBTIL
    ========================================================================== */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #F1F5F9; }
-::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+   }
