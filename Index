@@ -11,7 +11,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- CSS Responsivo Customizado -->
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="Stily.css" />
 
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -286,7 +286,7 @@
   </div>
 
   <!-- SCRIPTS -->
-  <script src="app.js"></script>
+  <script src="APP.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
