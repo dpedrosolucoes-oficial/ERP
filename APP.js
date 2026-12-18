@@ -2337,16 +2337,84 @@ const app = {
   },
 
   renderAbout() {
+    const whatsapp = '244946299834';
+    const email = 'dpedrosolucoes.oficial@gmail.com';
+    const waText = encodeURIComponent('Olá, D.PEDRO SOLUÇÕES. Gostaria de obter informações sobre os vossos produtos e serviços.');
     return `
-      <section class="hero-navy py-10">
-        <div class="max-w-[1280px] mx-auto">
-          <span class="badge-orange">SOBRE NÓS • D.PEDRO SOLUÇÕES</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Excelência em Siderurgia, Mobiliário, Energia Solar e Software</h1>
-          <p class="text-slate-300 text-xs mt-2 max-w-2xl">Empresa angolana com sede em Luanda, Polo Industrial de Viana, dedicada ao fornecimento B2B, projetos de iluminação solar e transformação digital com kanawasoft.shop.</p>
+      <section class="hero-navy py-12">
+        <div class="max-w-[1180px] mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8">
+            <span class="badge-orange">QUEM SOMOS • EMPRESA ANGOLANA</span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold mt-3 leading-tight">D.PEDRO SOLUÇÕES</h1>
+            <p class="text-lg sm:text-xl font-semibold text-orange-300 mt-2">Comércio e Prestação de Serviços (SU), Lda.</p>
+            <p class="text-slate-200 text-sm sm:text-base mt-4 max-w-3xl leading-relaxed">Somos uma empresa angolana constituída em 2023, orientada para o fornecimento de soluções, equipamentos e serviços técnicos para empresas, instituições e clientes particulares. Trabalhamos para aproximar tecnologia, segurança e soluções práticas das necessidades de cada projecto.</p>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <a href="https://wa.me/${whatsapp}?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn-orange inline-flex items-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> Falar pelo WhatsApp</a>
+              <a href="mailto:${email}?subject=Contacto%20-%20D.PEDRO%20SOLU%C3%87%C3%95ES" class="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2.5 text-white text-xs font-bold hover:bg-white/20"><i data-lucide="mail" class="w-4 h-4"></i> Enviar email</a>
+            </div>
+          </div>
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4"><i data-lucide="shield-check" class="w-7 h-7 text-orange-300"></i><p class="text-white font-bold text-sm mt-3">Segurança</p><p class="text-slate-300 text-xs mt-1">Protecção electrónica e controlo.</p></div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4"><i data-lucide="settings" class="w-7 h-7 text-orange-300"></i><p class="text-white font-bold text-sm mt-3">Tecnologia</p><p class="text-slate-300 text-xs mt-1">Equipamentos e soluções integradas.</p></div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4"><i data-lucide="zap" class="w-7 h-7 text-orange-300"></i><p class="text-white font-bold text-sm mt-3">Energia</p><p class="text-slate-300 text-xs mt-1">Soluções eléctricas e solares.</p></div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-4"><i data-lucide="building-2" class="w-7 h-7 text-orange-300"></i><p class="text-white font-bold text-sm mt-3">Projectos</p><p class="text-slate-300 text-xs mt-1">Apoio técnico e fornecimento.</p></div>
+          </div>
         </div>
+      </section>
+
+      <section class="max-w-[1180px] mx-auto px-4 sm:px-6 py-10 space-y-10">
+        <div class="grid md:grid-cols-2 gap-6 items-start">
+          <article class="card-erp about-card">
+            <span class="badge-orange">A NOSSA HISTÓRIA</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-3">Uma empresa criada para responder a necessidades reais</h2>
+            <p class="text-sm text-slate-600 leading-relaxed mt-3">A documentação de constituição e registo comercial apresentada identifica a D.PEDRO SOLUÇÕES como sociedade unipessoal por quotas, constituída e registada em Luanda em Junho de 2023. A empresa nasceu com um objecto ligado ao comércio e à prestação de serviços na área de segurança electrónica e sistemas de protecção.</p>
+            <p class="text-sm text-slate-600 leading-relaxed mt-3">A nossa apresentação comercial organiza essas competências num portefólio de soluções, com atendimento orientado ao levantamento das necessidades, selecção de equipamentos, fornecimento e apoio técnico de acordo com cada pedido.</p>
+          </article>
+          <article class="card-erp about-card">
+            <span class="badge-orange">MISSÃO E COMPROMISSO</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-3">Tecnologia, confiança e soluções adequadas</h2>
+            <p class="text-sm text-slate-600 leading-relaxed mt-3">A nossa missão é disponibilizar produtos e serviços que contribuam para a segurança, eficiência e modernização de instalações e operações. Procuramos construir relações comerciais transparentes, com informação clara sobre especificações, disponibilidade, prazos e condições de fornecimento.</p>
+            <ul class="about-checklist text-sm text-slate-700 mt-4 space-y-2">
+              <li><i data-lucide="check-circle-2"></i> Atendimento a empresas, instituições e particulares.</li>
+              <li><i data-lucide="check-circle-2"></i> Soluções ajustadas ao âmbito de cada projecto.</li>
+              <li><i data-lucide="check-circle-2"></i> Orçamentos sujeitos à confirmação técnica e comercial.</li>
+              <li><i data-lucide="check-circle-2"></i> Comunicação directa e acompanhamento dos pedidos.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div>
+          <div class="mb-5"><span class="badge-orange">PORTFÓLIO DE ACTIVIDADES</span><h2 class="text-2xl font-extrabold text-slate-900 mt-2">Áreas de actuação e soluções</h2><p class="text-sm text-slate-500 mt-2 max-w-3xl">As áreas abaixo combinam o objecto social constante da documentação e as soluções comerciais apresentadas pela empresa. A execução de cada serviço depende de avaliação, disponibilidade e proposta específica.</p></div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <article class="card-erp about-service"><i data-lucide="cctv"></i><h3>CCTV e videovigilância</h3><p>Câmaras de segurança, gravação digital e sistemas de gestão de vídeo (VMS).</p></article>
+            <article class="card-erp about-service"><i data-lucide="shield-alert"></i><h3>Alarmes e intrusão</h3><p>Alarmes de intrusão, sensores de presença e soluções de detecção.</p></article>
+            <article class="card-erp about-service"><i data-lucide="fingerprint"></i><h3>Controlo de acesso</h3><p>Soluções biométricas, cartões, senhas e gestão de entradas.</p></article>
+            <article class="card-erp about-service"><i data-lucide="flame"></i><h3>Detecção e combate a incêndio</h3><p>Sistemas de detecção e soluções de protecção contra incêndios.</p></article>
+            <article class="card-erp about-service"><i data-lucide="fence"></i><h3>Protecção perimetral</h3><p>Cercas eléctricas, concertina e sistemas de protecção de perímetros.</p></article>
+            <article class="card-erp about-service"><i data-lucide="radio-tower"></i><h3>Monitorização e comunicação</h3><p>Monitorização remota, interfonia, vídeo-porteiros e antenas parabólicas.</p></article>
+            <article class="card-erp about-service"><i data-lucide="zap"></i><h3>Energia e iluminação</h3><p>Portefólio comercial de soluções eléctricas, energia solar e iluminação.</p></article>
+            <article class="card-erp about-service"><i data-lucide="hard-hat"></i><h3>Projectos e serviços técnicos</h3><p>Apoio a projectos, fornecimento de equipamentos e pedidos de assistência técnica.</p></article>
+            <article class="card-erp about-service"><i data-lucide="monitor"></i><h3>Tecnologia e soluções digitais</h3><p>Equipamentos informáticos e soluções digitais para apoiar a gestão empresarial.</p></article>
+          </div>
+        </div>
+
+        <section class="about-contact-panel rounded-2xl p-6 sm:p-8">
+          <div class="max-w-3xl">
+            <span class="badge-orange">FALE COM A NOSSA EQUIPA</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-3">Vamos conversar sobre o seu projecto?</h2>
+            <p class="text-sm text-slate-600 mt-2">Contacte-nos para solicitar informações, apresentar uma necessidade técnica ou pedir uma cotação de produtos e serviços.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row flex-wrap gap-3 mt-5">
+            <a href="https://wa.me/${whatsapp}?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn-orange inline-flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp: +244 946 299 834</a>
+            <a href="mailto:${email}" class="btn-secondary inline-flex items-center justify-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> ${email}</a>
+            <button onclick="app.navigate('services')" class="btn-secondary">Conhecer serviços</button>
+            <button onclick="app.navigate('catalog')" class="btn-secondary">Explorar catálogo</button>
+          </div>
+        </section>
       </section>
     `;
   },
+
 
   renderContact() {
     return `
@@ -2366,10 +2434,10 @@ const app = {
           <div class="card-erp space-y-1">
             <h3 class="font-extrabold text-sm text-slate-900">Sede & Centro de Distribuição</h3>
             <p class="text-slate-600">${this.db.empresa.endereco}</p>
-            <p class="text-slate-600"><strong>Email:</strong> ${this.db.empresa.email}</p>
+            <p class="text-slate-600"><strong>Email:</strong> dpedrosolucoes.oficial@gmail.com</p>
             <p class="text-slate-600"><strong>Telefone:</strong> ${this.db.empresa.telefoneGeral}</p>
           </div>
-          <a href="https://wa.me/${this.db.empresa.whatsapp}" target="_blank" rel="noopener" class="btn-orange w-full py-3">Falar no WhatsApp (+244 923 456 789)</a>
+          <a href="https://wa.me/244946299834" target="_blank" rel="noopener" class="btn-orange w-full py-3">Falar no WhatsApp (+244 946 299 834)</a>
         </div>
       </div>
     `;
