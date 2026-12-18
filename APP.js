@@ -1283,13 +1283,60 @@ const app = {
       .sort((a, b) => a.localeCompare(b, 'pt'));
   },
 
-  formatProductPrice(product) {
-    if (!product) return 'Sob consulta';
-    if (product.precoMinVenda != null && product.precoMaxVenda != null) {
-      return `${product.moedaPreco || 'USD'} ${product.precoMinVenda.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} – ${product.precoMaxVenda.toLocaleString('pt-AO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })} / ${product.unidade}`;
+  // Taxa de referência BNA consultada em 18/12/2026.
+  // Atualizar este valor quando houver nova taxa oficial; não representa cotação automática em tempo real.
+  currencyConfig: {
+    base: 'AOA',
+    usdToAoa: 913,
+    source: 'BNA — taxa de referência',
+    updatedAt: '18/12/2026',
+    markup: 0.25
+  },
+
+  roundAoa(value) {
+    return Math.ceil(Number(value || 0));
+  },
+
+  convertUsdToAoa(value) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return 0;
+    return this.roundAoa(amount * this.currencyConfig.usdToAoa);
+  },
+
+  getProductPriceRangeAoa(product) {
+    if (!product) return null;
+    const min = Number(product.precoMinVenda);
+    const max = Number(product.precoMaxVenda);
+    if (Number.isFinite(min) && Number.isFinite(max) && min > 0 && max > 0) {
+      if (String(product.moedaPreco || '').toUpperCase() === 'USD') {
+        return { min: this.convertUsdToAoa(min), max: this.convertUsdToAoa(max), unit: product.unidade || 'UN' };
+      }
+      return { min: this.roundAoa(min), max: this.roundAoa(max), unit: product.unidade || 'UN' };
     }
-    if (product.precoSobConsulta || !product.precoBase) return 'Sob consulta';
-    return `Kz ${product.precoBase.toLocaleString('pt-AO')}`;
+    const base = Number(product.precoBase);
+    if (Number.isFinite(base) && base > 0 && !product.precoSobConsulta) {
+      return { min: this.roundAoa(base), max: this.roundAoa(base), unit: product.unidade || 'UN' };
+    }
+    return null;
+  },
+
+  getProductPlaceholder(product) {
+    const label = String(product && (product.categoria || product.nome) || 'Produto').replace(/[<>&"]/g, '').slice(0, 42);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><rect width="640" height="420" fill="#eef2f7"/><rect x="24" y="24" width="592" height="372" rx="20" fill="#e2e8f0" stroke="#cbd5e1"/><path d="M250 155h140v110H250z" fill="#cbd5e1"/><circle cx="285" cy="190" r="12" fill="#94a3b8"/><path d="m250 255 48-48 34 30 26-24 32 42" fill="none" stroke="#94a3b8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="320" y="315" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#475569">${label}</text><text x="320" y="350" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" fill="#64748b">Imagem do produto por adicionar</text></svg>`;
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  },
+
+  getProductImage(product) {
+    return product && product.imagem ? product.imagem : this.getProductPlaceholder(product);
+  },
+
+  formatProductPrice(product) {
+    const range = this.getProductPriceRangeAoa(product);
+    if (!range) return 'Preço sob consulta';
+    if (range.min !== range.max) {
+      return `Kz ${range.min.toLocaleString('pt-AO')} – Kz ${range.max.toLocaleString('pt-AO')} / ${range.unit}`;
+    }
+    return `Kz ${range.min.toLocaleString('pt-AO')} / ${range.unit}`;
   },
 
   requestQuoteForProduct(productId) {
@@ -1604,7 +1651,7 @@ const app = {
   // MÓDULO HOME
   // ==========================================================================
   renderHome() {
-    const destaques = this.db.produtos.slice(0, 4);
+    const destaques = (this.db.produtos.filter(p => p.destaque === true || p.featured === true || p.badge === 'Destaque').length ? this.db.produtos.filter(p => p.destaque === true || p.featured === true || p.badge === 'Destaque') : this.db.produtos).slice(0, 4);
     return `
       <section class="hero-navy">
         <div class="max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-8 items-center">
@@ -1642,7 +1689,7 @@ const app = {
               <div class="card-erp flex flex-col justify-between hover:shadow-md transition">
                 <div>
                   <div class="relative mb-3">
-                    <img src="${p.imagem}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
+                    <img src="${this.getProductImage(p)}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
                     <span class="${p.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${p.status}</span>
                   </div>
                   <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
