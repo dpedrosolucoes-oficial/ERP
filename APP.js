@@ -2615,3 +2615,212 @@ document.addEventListener('DOMContentLoaded', () => {
   app.updateHeaderCartBadge();
   app.navigate('home');
 });
+
+
+/* ============================================================================
+ * DPS_ADMIN_CENTER_V3 — gestão de catálogo, stock, equipa, parceiros,
+ * clientes, projectos e pedidos. Persistência local provisória.
+ * ========================================================================== */
+(function(){
+  const STORE='dps_admin_workspace_v3';
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=v=>Number(v)>0?new Intl.NumberFormat('pt-AO',{style:'currency',currency:'AOA',maximumFractionDigits:0}).format(Number(v)):'Sob consulta';
+  const baseServices=[
+    {id:'SERV-CCTV',nome:'Segurança electrónica e videovigilância',descricao:'Projecto, fornecimento, instalação e manutenção de CCTV, alarmes e controlo de acesso.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-ACESSO',nome:'Controlo de acesso e vídeo-porteiros',descricao:'Soluções biométricas, cartões, interfonia e gestão de entradas.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-INCENDIO',nome:'Detecção e protecção contra incêndio',descricao:'Avaliação, fornecimento e instalação de sistemas adequados.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-PERIMETRO',nome:'Protecção perimetral',descricao:'Cercas eléctricas, concertina e soluções de protecção.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-SOLAR',nome:'Energia solar e sistemas híbridos',descricao:'Levantamento de cargas, dimensionamento preliminar, fornecimento e instalação.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-ELECTRICA',nome:'Instalações e manutenção eléctrica',descricao:'Avaliação, instalação e manutenção de soluções eléctricas.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-ILUMINACAO',nome:'Iluminação e eficiência energética',descricao:'Soluções de iluminação interior, exterior e pública.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-CONSTRUCAO',nome:'Construção, estruturas e apoio a obras',descricao:'Fornecimento de materiais, estruturas e coordenação de serviços contratados.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-IT',nome:'Informática, redes e soluções digitais',descricao:'Equipamentos, redes e apoio à modernização de processos.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-MANUT',nome:'Manutenção preventiva e correctiva',descricao:'Planos de manutenção e assistência técnica conforme avaliação.',preco:0,duracao:'A definir',ativo:true},
+    {id:'SERV-MOBILIARIO',nome:'Mobiliário corporativo e decoração',descricao:'Fornecimento e montagem de mobiliário e soluções para espaços.',preco:0,duracao:'A definir',ativo:true}
+  ];
+  const arrKeys=['produtos','servicos','parceiros','colaboradores','cotacoesERP','mensagensCRM'];
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORE)||'null');
+    if(saved&&typeof saved==='object') arrKeys.forEach(k=>{if(Array.isArray(saved[k]))app.db[k]=saved[k];});
+    if(!Array.isArray(app.db.clientes))app.db.clientes=[];
+    if(!Array.isArray(app.db.movimentosStock))app.db.movimentosStock=[];
+    if(!Array.isArray(app.db.catalogoServicos))app.db.catalogoServicos=baseServices;
+    // Trabalhos existentes ficam como rascunho até validação editorial do administrador.
+    app.db.servicos=app.db.servicos.map(x=>({...x,publicado:x.publicado===true}));
+  }catch(e){console.warn('Não foi possível recuperar os dados locais do painel.',e);}
+  app.adminPersist=function(){
+    try{localStorage.setItem(STORE,JSON.stringify(Object.fromEntries([...arrKeys,'clientes','movimentosStock','catalogoServicos'].map(k=>[k,this.db[k]||[]]))));return true;}
+    catch(e){this.showToast('Não foi possível guardar. O armazenamento deste navegador pode estar cheio.','error');return false;}
+  };
+  app.adminTab=app.adminTab||'dashboard';
+  app.adminField=function(id){return (document.getElementById(id)?.value||'').trim();};
+  app.adminSetTab=function(tab){this.adminTab=tab;this.render();};
+  app.adminSaveProduct=function(){
+    const id=this.adminField('adm-p-id')||('DPS-'+Date.now());
+    const name=this.adminField('adm-p-name'),sku=this.adminField('adm-p-sku')||id;
+    if(!name){this.showToast('Indique o nome do produto.','error');return;}
+    const old=this.db.produtos.find(p=>String(p.id)===String(id));
+    const product={...(old||{}),id,nome:name,sku,categoria:this.adminField('adm-p-category')||'Geral',subcategoria:this.adminField('adm-p-subcategory'),fornecedor:this.adminField('adm-p-supplier'),descricaoCurta:this.adminField('adm-p-description'),precoBase:Number(this.adminField('adm-p-price'))||0,stock:Math.max(0,Number(this.adminField('adm-p-stock'))||0),stockMin:Math.max(0,Number(this.adminField('adm-p-min'))||0),imagem:this.adminField('adm-p-image'),unidade:this.adminField('adm-p-unit')||'UN',cotacaoObrigatoria:!Number(this.adminField('adm-p-price')),destaque:document.getElementById('adm-p-featured')?.checked===true,status:(Number(this.adminField('adm-p-stock'))||0)>0?'Em Stock':'Sob Encomenda'};
+    if(old)Object.assign(old,product);else this.db.produtos.unshift(product);
+    this.adminPersist();this.showToast(old?'Produto actualizado.':'Produto acrescentado ao catálogo.','success');this.adminTab='products';this.render();
+  };
+  app.adminEditProduct=function(id){
+    const p=this.db.produtos.find(x=>String(x.id)===String(id));if(!p)return;
+    this.adminEditingProduct=p.id;this.adminTab='products';this.render();
+    const set=(k,v)=>{const el=document.getElementById('adm-p-'+k);if(el)el.value=v??'';};
+    set('id',p.id);set('name',p.nome);set('sku',p.sku);set('category',p.categoria);set('subcategory',p.subcategoria);set('supplier',p.fornecedor);set('description',p.descricaoCurta);set('price',p.precoBase||p.precoMinVenda||'');set('stock',p.stock);set('min',p.stockMin);set('image',p.imagem);set('unit',p.unidade);
+    const f=document.getElementById('adm-p-featured');if(f)f.checked=!!(p.destaque||p.featured);
+    document.getElementById('adm-product-form')?.scrollIntoView({behavior:'smooth'});
+  };
+  app.adminDeleteProduct=function(id){
+    if(!confirm('Eliminar este produto do catálogo?'))return;
+    this.db.produtos=this.db.produtos.filter(p=>String(p.id)!==String(id));this.adminPersist();this.showToast('Produto eliminado.','success');this.render();
+  };
+  app.adminAdjustStock=function(id){
+    const p=this.db.produtos.find(x=>String(x.id)===String(id));if(!p)return;
+    const raw=prompt('Quantidade a adicionar (use valor negativo para retirar stock):','0');if(raw===null)return;
+    const delta=Number(raw);if(!Number.isFinite(delta)||delta===0){this.showToast('Indique uma quantidade válida.','error');return;}
+    const before=Number(p.stock)||0;p.stock=Math.max(0,before+delta);p.status=p.stock>0?'Em Stock':'Sem Stock';
+    this.db.movimentosStock.unshift({id:'MOV-'+Date.now(),produto:p.nome,sku:p.sku,antes:before,variacao:delta,depois:p.stock,data:new Date().toISOString()});
+    this.adminPersist();this.showToast('Stock actualizado.','success');this.render();
+  };
+  app.adminSaveSupplier=function(){
+    const nome=this.adminField('adm-s-name');if(!nome){this.showToast('Indique o nome do fornecedor.','error');return;}
+    const id=this.adminField('adm-s-id')||'FOR-'+Date.now();const old=this.db.parceiros.find(x=>String(x.id)===id);
+    const obj={...(old||{}),id,nome,tipo:this.adminField('adm-s-type')||'Fornecedor',contacto:this.adminField('adm-s-contact'),email:this.adminField('adm-s-email'),telefone:this.adminField('adm-s-phone'),notas:this.adminField('adm-s-notes'),cor:'#ea580c',logo:nome.slice(0,2).toUpperCase()};
+    if(old)Object.assign(old,obj);else this.db.parceiros.unshift(obj);this.adminPersist();this.showToast('Fornecedor guardado.','success');this.render();
+  };
+  app.adminDeleteSupplier=function(id){if(!confirm('Eliminar fornecedor?'))return;this.db.parceiros=this.db.parceiros.filter(x=>String(x.id)!==String(id));this.adminPersist();this.render();};
+  app.adminSavePerson=function(type){
+    const isClient=type==='client',prefix=isClient?'adm-c':'adm-t';
+    const nome=this.adminField(prefix+'-name');if(!nome){this.showToast('Indique o nome.','error');return;}
+    const list=isClient?(this.db.clientes||(this.db.clientes=[])):(this.db.colaboradores||(this.db.colaboradores=[]));
+    const id=this.adminField(prefix+'-id')||(isClient?'CLI-':'COL-')+Date.now();const old=list.find(x=>String(x.id)===id);
+    const obj={...(old||{}),id,nome,empresa:this.adminField(prefix+'-company'),cargo:this.adminField(prefix+'-role'),area:this.adminField(prefix+'-area'),telefone:this.adminField(prefix+'-phone'),email:this.adminField(prefix+'-email'),notas:this.adminField(prefix+'-notes')};
+    if(old)Object.assign(old,obj);else list.unshift(obj);this.adminPersist();this.showToast(isClient?'Cliente guardado.':'Colaborador guardado.','success');this.render();
+  };
+  app.adminDeletePerson=function(type,id){if(!confirm('Eliminar registo?'))return;const key=type==='client'?'clientes':'colaboradores';this.db[key]=(this.db[key]||[]).filter(x=>String(x.id)!==String(id));this.adminPersist();this.render();};
+  app.adminSaveProject=function(){
+    const titulo=this.adminField('adm-w-title');if(!titulo){this.showToast('Indique o título do trabalho.','error');return;}
+    const id=this.adminField('adm-w-id')||'TRAB-'+Date.now();const old=this.db.servicos.find(x=>String(x.id)===id);
+    const obj={...(old||{}),id,titulo,cliente:this.adminField('adm-w-client'),categoria:this.adminField('adm-w-category')||'Serviços técnicos',ano:this.adminField('adm-w-year')||String(new Date().getFullYear()),resumo:this.adminField('adm-w-summary'),resultados:this.adminField('adm-w-result'),imagem:this.adminField('adm-w-image'),video:this.adminField('adm-w-video'),publicado:document.getElementById('adm-w-published')?.checked===true,autorizacao:document.getElementById('adm-w-consent')?.checked===true};
+    if(obj.publicado&&!obj.autorizacao){this.showToast('Confirme autorização para divulgar o cliente e o trabalho.','error');return;}
+    if(old)Object.assign(old,obj);else this.db.servicos.unshift(obj);this.adminPersist();this.showToast('Trabalho guardado.','success');this.render();
+  };
+  app.adminDeleteProject=function(id){if(!confirm('Eliminar este trabalho?'))return;this.db.servicos=this.db.servicos.filter(x=>String(x.id)!==String(id));this.adminPersist();this.render();};
+  app.adminEditProject=function(id){const p=this.db.servicos.find(x=>String(x.id)===String(id));if(!p)return;this.adminEditingProject=id;this.render();const map={id:'id',title:'titulo',client:'cliente',category:'categoria',year:'ano',summary:'resumo',result:'resultados',image:'imagem',video:'video'};Object.entries(map).forEach(([field,key])=>{const el=document.getElementById('adm-w-'+field);if(el)el.value=p[key]||'';});const pub=document.getElementById('adm-w-published');if(pub)pub.checked=!!p.publicado;const con=document.getElementById('adm-w-consent');if(con)con.checked=!!p.autorizacao;document.getElementById('adm-work-form')?.scrollIntoView({behavior:'smooth'});};
+  app.adminSaveService=function(){
+    const nome=this.adminField('adm-sv-name');if(!nome){this.showToast('Indique o nome do serviço.','error');return;}
+    const id=this.adminField('adm-sv-id')||'SERV-'+Date.now();const old=this.db.catalogoServicos.find(x=>String(x.id)===id);
+    const obj={...(old||{}),id,nome,descricao:this.adminField('adm-sv-description'),preco:Number(this.adminField('adm-sv-price'))||0,duracao:this.adminField('adm-sv-duration')||'A definir',ativo:document.getElementById('adm-sv-active')?.checked!==false};
+    if(old)Object.assign(old,obj);else this.db.catalogoServicos.unshift(obj);this.adminPersist();this.showToast('Serviço actualizado.','success');this.render();
+  };
+  app.adminImportFile=async function(file){
+    if(!file)return;const ext=file.name.split('.').pop().toLowerCase();let rows=[];
+    try{
+      if(ext==='csv'||ext==='txt'){
+        const txt=await file.text();const lines=txt.split(/\r?\n/).filter(Boolean);const sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+        const headers=lines.shift().split(sep).map(x=>x.replace(/^["']|["']$/g,'').trim().toLowerCase());
+        rows=lines.map(line=>{const vals=line.split(sep).map(x=>x.replace(/^["']|["']$/g,'').trim());return Object.fromEntries(headers.map((h,i)=>[h,vals[i]||'']));});
+      }else if(ext==='xlsx'||ext==='xls'){
+        if(!window.XLSX)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});
+        const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      }else if(ext==='pdf'){
+        if(!window.pdfjsLib)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc);});
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';
+        for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+'\n';}
+        const lines=text.split(/\n/).map(x=>x.trim()).filter(x=>x.length>4);
+        rows=lines.map(line=>({nome:line,descricao:line}));
+      }else throw new Error('Formato não suportado. Utilize PDF, XLSX, XLS ou CSV.');
+      const get=(o,keys)=>{const k=Object.keys(o).find(x=>keys.includes(x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));return k?o[k]:'';};
+      const parsed=rows.map((o,i)=>{const nome=get(o,['nome','produto','designacao','descrição','descricao','item','description','product','name']);const preco=get(o,['preco','preco custo','custo','price','cost','valor']);const sku=get(o,['sku','codigo','referencia','ref']);const categoria=get(o,['categoria','category','grupo']);const fornecedor=get(o,['fornecedor','supplier','fabricante']);const stock=get(o,['stock','estoque','quantidade','qty']);return {id:'IMP-'+Date.now()+'-'+i,nome:String(nome||'').trim(),sku:String(sku||''),categoria:String(categoria||'Importado'),fornecedor:String(fornecedor||''),precoBase:Number(String(preco).replace(/[^0-9,.-]/g,'').replace(',','.'))||0,stock:Number(stock)||0,unidade:'UN',cotacaoObrigatoria:!(Number(String(preco).replace(/[^0-9,.-]/g,'').replace(',','.'))>0)};}).filter(p=>p.nome);
+      this.adminImportPreview=parsed;this.adminImportFilename=file.name;this.render();
+      this.showToast(parsed.length+' linhas reconhecidas. Reveja e confirme a importação.','success');
+    }catch(e){this.showToast('Falha ao ler ficheiro: '+e.message,'error');}
+  };
+  app.adminConfirmImport=function(){
+    const rows=this.adminImportPreview||[];if(!rows.length){this.showToast('Não há produtos para importar.','error');return;}
+    rows.forEach(p=>{const old=this.db.produtos.find(x=>x.sku&&x.sku===p.sku&&p.sku);if(old)Object.assign(old,p);else this.db.produtos.unshift(p);});
+    this.adminImportPreview=[];this.adminPersist();this.showToast(rows.length+' produtos importados.','success');this.render();
+  };
+  app.renderAdminERP=function(){
+    const tab=this.adminTab||'dashboard',tabs=[['dashboard','Painel','layout-dashboard'],['products','Produtos','package'],['stock','Stock','boxes'],['services','Serviços','wrench'],['works','Trabalhos','images'],['suppliers','Fornecedores','truck'],['team','Colaboradores','users'],['clients','Clientes','contact'],['import','Importar ficheiros','file-up']];
+    const btn=(id,label)=>'<button onclick="app.adminSetTab(\''+id+'\')" class="admin-tab '+(tab===id?'active':'')+'">'+label+'</button>';
+    const productRows=this.db.produtos.map(p=>'<tr><td><b>'+esc(p.nome)+'</b><small>'+esc(p.sku||p.id)+'</small></td><td>'+esc(p.categoria||'—')+'</td><td>'+money(p.precoBase||p.precoMinVenda)+'</td><td>'+Number(p.stock||0)+'</td><td><div class="admin-actions"><button onclick="app.adminEditProduct(\''+esc(p.id)+'\')">Editar</button><button onclick="app.adminAdjustStock(\''+esc(p.id)+'\')">Stock</button><button class="danger" onclick="app.adminDeleteProduct(\''+esc(p.id)+'\')">Apagar</button></div></td></tr>').join('');
+    const projectRows=this.db.servicos.map(p=>'<tr><td><b>'+esc(p.titulo)+'</b><small>'+esc(p.cliente||'Cliente não indicado')+'</small></td><td>'+esc(p.ano||'')+'</td><td>'+(p.publicado?'<span class="admin-status live">Publicado</span>':'<span class="admin-status">Rascunho</span>')+'</td><td><div class="admin-actions"><button onclick="app.adminEditProject(\''+esc(p.id)+'\')">Editar</button><button class="danger" onclick="app.adminDeleteProject(\''+esc(p.id)+'\')">Apagar</button></div></td></tr>').join('');
+    const suppliers=(this.db.parceiros||[]).map(p=>'<tr><td><b>'+esc(p.nome)+'</b><small>'+esc(p.tipo||'Fornecedor')+'</small></td><td>'+esc(p.telefone||p.contacto||'—')+'</td><td>'+esc(p.email||'—')+'</td><td><button class="danger" onclick="app.adminDeleteSupplier(\''+esc(p.id)+'\')">Apagar</button></td></tr>').join('');
+    const people=(this.db.colaboradores||[]).map(p=>'<tr><td>'+esc(p.nome)+'</td><td>'+esc(p.cargo||p.area||'')+'</td><td>'+esc(p.telefone||'')+'</td><td><button class="danger" onclick="app.adminDeletePerson(\'team\',\''+esc(p.id)+'\')">Apagar</button></td></tr>').join('');
+    const clients=(this.db.clientes||[]).map(p=>'<tr><td>'+esc(p.nome)+'</td><td>'+esc(p.empresa||'')+'</td><td>'+esc(p.telefone||'')+'</td><td><button class="danger" onclick="app.adminDeletePerson(\'client\',\''+esc(p.id)+'\')">Apagar</button></td></tr>').join('');
+    const movements=(this.db.movimentosStock||[]).slice(0,30).map(m=>'<tr><td>'+esc(m.produto)+'</td><td>'+esc(m.data.slice(0,10))+'</td><td>'+m.variacao+'</td><td>'+m.depois+'</td></tr>').join('');
+    let body='';
+    if(tab==='dashboard')body='<div class="admin-stats"><div><small>Produtos</small><b>'+this.db.produtos.length+'</b></div><div><small>Stock total (unidades)</small><b>'+this.db.produtos.reduce((a,p)=>a+(Number(p.stock)||0),0)+'</b></div><div><small>Fornecedores</small><b>'+this.db.parceiros.length+'</b></div><div><small>Trabalhos publicados</small><b>'+this.db.servicos.filter(x=>x.publicado).length+'</b></div><div><small>Clientes registados</small><b>'+(this.db.clientes||[]).length+'</b></div></div><section class="admin-panel"><h2>Actividade recente de stock</h2><div class="admin-table-wrap"><table><thead><tr><th>Produto</th><th>Data</th><th>Variação</th><th>Stock final</th></tr></thead><tbody>'+(movements||'<tr><td colspan="4">Sem movimentos registados.</td></tr>')+'</tbody></table></div></section><p class="admin-notice">Atenção: esta versão guarda alterações apenas neste navegador. Para vários administradores e publicação sincronizada para todos os visitantes, é necessário ligar a base de dados e autenticação no servidor.</p>';
+    if(tab==='products')body='<section class="admin-panel"><h2>Adicionar ou editar produto</h2><form id="adm-product-form" onsubmit="event.preventDefault();app.adminSaveProduct()"><input id="adm-p-id" type="hidden"><div class="admin-form-grid"><label>Nome do produto *<input id="adm-p-name" required></label><label>SKU / Referência<input id="adm-p-sku"></label><label>Categoria<input id="adm-p-category"></label><label>Subcategoria<input id="adm-p-subcategory"></label><label>Fornecedor<input id="adm-p-supplier"></label><label>Unidade<input id="adm-p-unit" value="UN"></label><label>Preço de venda (Kz)<input id="adm-p-price" type="number" min="0"></label><label>Stock actual<input id="adm-p-stock" type="number" min="0" value="0"></label><label>Stock mínimo<input id="adm-p-min" type="number" min="0" value="0"></label><label>URL da imagem<input id="adm-p-image" type="url" placeholder="https://..."></label><label class="wide">Descrição<textarea id="adm-p-description"></textarea></label><label class="check"><input id="adm-p-featured" type="checkbox"> Destacar na página inicial</label></div><div class="admin-actions"><button class="primary" type="submit">Guardar produto</button><button type="reset" onclick="app.adminEditingProduct=null">Limpar formulário</button></div></form></section><section class="admin-panel"><h2>Catálogo ('+this.db.produtos.length+' produtos)</h2><div class="admin-table-wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Stock</th><th>Acções</th></tr></thead><tbody>'+productRows+'</tbody></table></div></section>';
+    if(tab==='stock')body='<section class="admin-panel"><h2>Gestão de stock</h2><p>Use “Stock” na lista de produtos para registar entradas ou saídas. Cada operação fica no histórico deste navegador.</p><div class="admin-table-wrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Stock</th><th>Stock mínimo</th><th>Acção</th></tr></thead><tbody>'+this.db.produtos.map(p=>'<tr><td>'+esc(p.nome)+'</td><td>'+esc(p.sku||'')+'</td><td>'+Number(p.stock||0)+'</td><td>'+Number(p.stockMin||0)+'</td><td><button onclick="app.adminAdjustStock(\''+esc(p.id)+'\')">Registar movimento</button></td></tr>').join('')+'</tbody></table></div><h3>Histórico</h3><div class="admin-table-wrap"><table><thead><tr><th>Produto</th><th>Data</th><th>Variação</th><th>Saldo</th></tr></thead><tbody>'+movements+'</tbody></table></div></section>';
+    if(tab==='services')body='<section class="admin-panel"><h2>Serviços disponíveis para orçamento</h2><form onsubmit="event.preventDefault();app.adminSaveService()"><input id="adm-sv-id" type="hidden"><div class="admin-form-grid"><label>Nome do serviço *<input id="adm-sv-name" required></label><label>Preço base (Kz; 0 = sob consulta)<input id="adm-sv-price" type="number" min="0"></label><label>Duração prevista<input id="adm-sv-duration"></label><label class="wide">Descrição<textarea id="adm-sv-description"></textarea></label><label class="check"><input id="adm-sv-active" type="checkbox" checked> Serviço activo</label></div><button class="primary mt-3" type="submit">Guardar serviço</button></form><div class="admin-table-wrap mt-4"><table><thead><tr><th>Serviço</th><th>Preço base</th><th>Estado</th></tr></thead><tbody>'+this.db.catalogoServicos.map(v=>'<tr><td>'+esc(v.nome)+'</td><td>'+money(v.preco)+'</td><td>'+(v.ativo?'Activo':'Inactivo')+'</td></tr>').join('')+'</tbody></table></div></section>';
+    if(tab==='works')body='<section class="admin-panel"><h2>Publicar trabalho realizado</h2><p>Adicione apenas trabalhos confirmados. A publicação de nome, logótipo, imagens ou testemunho do cliente exige autorização.</p><form id="adm-work-form" onsubmit="event.preventDefault();app.adminSaveProject()"><input id="adm-w-id" type="hidden"><div class="admin-form-grid"><label>Título do trabalho *<input id="adm-w-title" required></label><label>Cliente / entidade<input id="adm-w-client"></label><label>Área / categoria<input id="adm-w-category"></label><label>Ano<input id="adm-w-year" type="number" min="2000" max="2100" value="'+new Date().getFullYear()+'"></label><label>Imagem (URL)<input id="adm-w-image" type="url"></label><label>Vídeo (URL)<input id="adm-w-video" type="url"></label><label class="wide">Descrição e âmbito do trabalho<textarea id="adm-w-summary" required></textarea></label><label class="wide">Resultados verificados<textarea id="adm-w-result"></textarea></label><label class="check"><input id="adm-w-consent" type="checkbox"> Tenho autorização do cliente para divulgação</label><label class="check"><input id="adm-w-published" type="checkbox"> Publicar no website</label></div><button class="primary mt-3" type="submit">Guardar trabalho</button></form><div class="admin-table-wrap mt-4"><table><thead><tr><th>Trabalho</th><th>Ano</th><th>Estado</th><th>Acções</th></tr></thead><tbody>'+projectRows+'</tbody></table></div></section>';
+    if(tab==='suppliers')body='<section class="admin-panel"><h2>Registar fornecedor</h2><form onsubmit="event.preventDefault();app.adminSaveSupplier()"><div class="admin-form-grid"><label>Nome / empresa *<input id="adm-s-name" required></label><label>Tipo<input id="adm-s-type" value="Fornecedor"></label><label>Contacto<input id="adm-s-contact"></label><label>Telefone / WhatsApp<input id="adm-s-phone"></label><label>Email<input id="adm-s-email" type="email"></label><label class="wide">Notas comerciais<input id="adm-s-notes"></label></div><button class="primary mt-3">Guardar fornecedor</button></form><div class="admin-table-wrap mt-4"><table><thead><tr><th>Fornecedor</th><th>Telefone</th><th>Email</th><th></th></tr></thead><tbody>'+suppliers+'</tbody></table></div></section>';
+    if(tab==='team'||tab==='clients'){const client=tab==='clients';const pre=client?'adm-c':'adm-t';body='<section class="admin-panel"><h2>'+ (client?'Registar cliente':'Registar colaborador')+'</h2><form onsubmit="event.preventDefault();app.adminSavePerson(\''+(client?'client':'team')+'\')"><div class="admin-form-grid"><label>Nome *<input id="'+pre+'-name" required></label><label>Empresa<input id="'+pre+'-company"></label><label>Cargo / função<input id="'+pre+'-role"></label><label>Área<input id="'+pre+'-area"></label><label>Telefone<input id="'+pre+'-phone"></label><label>Email<input id="'+pre+'-email" type="email"></label><label class="wide">Notas<input id="'+pre+'-notes"></label></div><button class="primary mt-3">Guardar</button></form><div class="admin-table-wrap mt-4"><table><thead><tr><th>Nome</th><th>Empresa / função</th><th>Contacto</th><th></th></tr></thead><tbody>'+(client?clients:people)+'</tbody></table></div></section>';}
+    if(tab==='import')body='<section class="admin-panel"><h2>Importar produtos de ficheiro</h2><p>Carregue PDF, Excel (XLS/XLSX) ou CSV. O sistema tenta reconhecer nome, referência, categoria, fornecedor, preço e quantidade. PDFs podem exigir correcção manual porque a estrutura varia entre catálogos.</p><label class="admin-upload">Seleccionar ficheiro<input type="file" accept=".pdf,.xlsx,.xls,.csv,.txt" onchange="app.adminImportFile(this.files[0])"></label><p class="admin-help">Não envie ficheiros com dados pessoais desnecessários. Reveja os valores e confirme antes de importar.</p>'+(this.adminImportPreview?.length?'<h3>Pré-visualização: '+esc(this.adminImportFilename)+'</h3><div class="admin-table-wrap"><table><thead><tr><th>Produto</th><th>SKU</th><th>Categoria</th><th>Preço</th><th>Stock</th></tr></thead><tbody>'+this.adminImportPreview.slice(0,100).map(p=>'<tr><td>'+esc(p.nome)+'</td><td>'+esc(p.sku)+'</td><td>'+esc(p.categoria)+'</td><td>'+money(p.precoBase)+'</td><td>'+p.stock+'</td></tr>').join('')+'</tbody></table></div><button class="primary mt-3" onclick="app.adminConfirmImport()">Confirmar importação ('+this.adminImportPreview.length+')</button>':'')+'</section>';
+    return '<div class="admin-shell"><aside class="admin-sidebar"><div class="admin-brand"><b>D.PEDRO</b><small>PAINEL ADMINISTRATIVO</small></div>'+tabs.map(t=>btn(t[0],t[1])).join('')+'<button class="admin-back" onclick="app.navigate(\'home\')">← Voltar ao website</button></aside><main class="admin-main"><header class="admin-header"><div><small>GESTÃO INTERNA</small><h1>Administrador</h1></div><span class="admin-local-tag">ARMAZENAMENTO LOCAL</span></header>'+body+'</main></div>';
+  };
+  app.renderServices=function(){
+    const published=this.db.servicos.filter(x=>x.publicado===true);
+    return '<section class="hero-navy py-8"><div class="max-w-[1200px] mx-auto px-4"><span class="badge-orange">PORTFÓLIO DE TRABALHOS</span><h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Serviços e projectos</h1><p class="text-slate-300 text-sm mt-2">Conheça os trabalhos que a D.PEDRO SOLUÇÕES autorizou para divulgação.</p></div></section><section class="max-w-[1200px] mx-auto px-4 py-8"><div class="grid md:grid-cols-2 gap-5">'+(published.length?published.map(p=>'<article class="card-erp space-y-3">'+(p.imagem?'<img src="'+esc(p.imagem)+'" class="w-full h-52 object-cover rounded-xl" alt="'+esc(p.titulo)+'">':'')+'<span class="badge-orange">'+esc(p.categoria||'Projecto')+'</span><h2 class="font-bold text-lg">'+esc(p.titulo)+'</h2><p class="text-sm text-slate-500">'+esc(p.resumo||'')+'</p><p class="text-xs"><b>Cliente:</b> '+esc(p.cliente||'Não divulgado')+' • '+esc(p.ano||'')+'</p><p class="text-sm text-emerald-700">'+esc(p.resultados||'')+'</p>'+(p.video?'<a class="text-orange-600 text-sm font-bold" href="'+esc(p.video)+'" target="_blank" rel="noopener">Ver vídeo do trabalho ↗</a>':'')+'</article>').join(''):'<div class="card-erp md:col-span-2 text-center py-12"><h2 class="font-bold text-lg">Portefólio em actualização</h2><p class="text-sm text-slate-500 mt-2">Os trabalhos serão apresentados aqui depois de serem registados e aprovados pelo administrador.</p></div>')+'</div><div class="card-highlight mt-8 flex flex-col sm:flex-row justify-between gap-3 items-start sm:items-center"><div><h3 class="font-bold">Precisa de um serviço ou projecto?</h3><p class="text-sm">Peça uma avaliação e uma proposta comercial.</p></div><button class="btn-orange" onclick="app.navigate(\'quote\')">Solicitar orçamento</button></div></section>';
+  };
+  app.renderQuoteB2B=function(){
+    const services=(this.db.catalogoServicos||baseServices).filter(s=>s.ativo!==false);
+    return '<section class="hero-navy py-8"><div class="max-w-[1100px] mx-auto px-4"><span class="badge-orange">ORÇAMENTOS E AGENDAMENTO</span><h1 class="text-2xl font-extrabold mt-2">Solicitar produto ou serviço</h1><p class="text-slate-300 text-sm mt-2">Escolha o serviço, indique a data pretendida e envie o pedido para confirmação comercial.</p></div></section><section class="max-w-[1100px] mx-auto px-4 py-8"><form class="card-erp space-y-4" onsubmit="event.preventDefault();app.submitCommercialRequest()"><div class="grid sm:grid-cols-2 gap-4"><label>Nome / responsável *<input id="rq-name" class="input-erp mt-1" required></label><label>Empresa<input id="rq-company" class="input-erp mt-1"></label><label>Telefone / WhatsApp *<input id="rq-phone" class="input-erp mt-1" type="tel" required></label><label>Email<input id="rq-email" class="input-erp mt-1" type="email"></label><label>Produto ou serviço *<select id="rq-service" class="input-erp mt-1" required onchange="app.updateRequestEstimate()"><option value="">Seleccione</option><optgroup label="Serviços">'+services.map(v=>'<option value="S:'+esc(v.id)+'">'+esc(v.nome)+'</option>').join('')+'</optgroup><optgroup label="Produtos">'+this.db.produtos.map(p=>'<option value="P:'+esc(p.id)+'">'+esc(p.nome)+'</option>').join('')+'</optgroup></select></label><label>Quantidade<input id="rq-qty" class="input-erp mt-1" type="number" min="1" value="1" onchange="app.updateRequestEstimate()"></label><label>Data pretendida<input id="rq-date" class="input-erp mt-1" type="date" min="'+new Date().toISOString().slice(0,10)+'" required></label><label>Horário preferido<input id="rq-time" class="input-erp mt-1" type="time"></label><label>Local de execução / entrega<input id="rq-location" class="input-erp mt-1"></label><label>Forma de resposta<select id="rq-channel" class="input-erp mt-1"><option value="WhatsApp">WhatsApp</option><option value="Email">Email</option></select></label></div><label>Detalhes do pedido<textarea id="rq-details" class="input-erp mt-1" rows="4" placeholder="Descreva quantidades, dimensões, local e requisitos..."></textarea></label><div class="rounded-xl bg-slate-50 border p-4"><small class="text-slate-500">ESTIMATIVA INDICATIVA</small><div id="rq-estimate" class="font-extrabold text-xl mt-1">Seleccione um produto ou serviço</div><p class="text-xs text-slate-500 mt-1">O valor final, disponibilidade, deslocação, impostos e condições serão confirmados numa proposta formal. Não é um pedido de pagamento.</p></div><button class="btn-orange w-full py-3" type="submit">Enviar pedido para confirmação</button><p class="text-xs text-slate-500">O envio abre o WhatsApp ou prepara um email. O cliente confirma o envio na aplicação escolhida.</p></form></section>';
+  };
+  app.updateRequestEstimate=function(){
+    const value=this.adminField('rq-service'),qty=Math.max(1,Number(this.adminField('rq-qty'))||1);let price=0,name='';
+    if(value.startsWith('S:')){const s=this.db.catalogoServicos.find(x=>x.id===value.slice(2));if(s){price=Number(s.preco)||0;name=s.nome;}}
+    if(value.startsWith('P:')){const p=this.getProduct(value.slice(2));if(p){price=Number(p.precoBase)||Number(p.precoMinVenda)||0;name=p.nome;}}
+    const el=document.getElementById('rq-estimate');if(el)el.textContent=name?(price?money(price*qty):'Preço sob consulta — '+name):'Seleccione um produto ou serviço';
+  };
+  app.submitCommercialRequest=function(){
+    const v=id=>this.adminField(id);const name=v('rq-name'),phone=v('rq-phone'),choice=v('rq-service');
+    if(!name||!phone||!choice||!v('rq-date')){this.showToast('Preencha nome, telefone, produto/serviço e data.','error');return;}
+    const qty=Math.max(1,Number(v('rq-qty'))||1);let item=choice;
+    if(choice.startsWith('S:'))item=this.db.catalogoServicos.find(x=>x.id===choice.slice(2))?.nome||choice;
+    if(choice.startsWith('P:'))item=this.getProduct(choice.slice(2))?.nome||choice;
+    const msg=['PEDIDO COMERCIAL — D.PEDRO SOLUÇÕES','Nome: '+name,'Empresa: '+(v('rq-company')||'Não indicada'),'Telefone: '+phone,'Email: '+(v('rq-email')||'Não indicado'),'Produto/serviço: '+item,'Quantidade: '+qty,'Data pretendida: '+v('rq-date'),'Horário: '+(v('rq-time')||'A combinar'),'Local: '+(v('rq-location')||'A confirmar'),'Detalhes: '+(v('rq-details')||'Não indicados'),'Preço: sujeito a confirmação comercial.'].join('\n');
+    const channel=v('rq-channel');
+    if(channel==='Email'){const subject=encodeURIComponent('Pedido de orçamento - '+item);window.location.href='mailto:dpedrosolucoes.oficial@gmail.com?subject='+subject+'&body='+encodeURIComponent(msg);}
+    else window.open('https://wa.me/244946299834?text='+encodeURIComponent(msg),'_blank','noopener');
+    this.showToast('Pedido preparado. Confirme o envio na aplicação aberta.','success');
+  };
+  // A página inicial apresenta mais produtos, sem alegações de obras ou clientes não verificadas.
+  const oldHome=app.renderHome.bind(app);
+  app.renderHome=function(){
+    let html=oldHome();
+    html=html.replace(/\.slice\(0, 4\)/,' .slice(0, 8)');
+    html=html.replace('Mais de 500 clientes corporativos e rede técnica em toda Angola.','Rede de parceiros e profissionais a desenvolver, com referências publicadas mediante autorização.');
+    html=html.replace('Projetos já executados em Viana, Benguela e Huambo com poupança comprovada.','Soluções técnicas e projectos apresentados após validação e autorização de divulgação.');
+    return html;
+  };
+  // Não inventar emissão fiscal: remove a confirmação simulada de pagamento e factura AGT.
+  const oldConfirm=app.confirmCheckoutOrder.bind(app);
+  app.confirmCheckoutOrder=function(){
+    this.showToast('O pagamento ainda não está ligado a um banco. Não foi emitida factura fiscal. Envie o pedido para confirmação comercial.','info');
+    const data=this.state.checkoutData||{};
+    const msg='PEDIDO DE ENCOMENDA — D.PEDRO SOLUÇÕES\nCliente: '+(data.razaoSocial||'')+'\nNIF: '+(data.nif||'')+'\nTelefone: '+(data.telefone||'')+'\nItens: '+this.state.cart.map(i=>{const p=this.getProduct(i.id);return p?(i.qty+' x '+p.nome):'';}).filter(Boolean).join('; ')+'\nSolicito confirmação de disponibilidade, valor final e meios de pagamento.';
+    window.open('https://wa.me/244946299834?text='+encodeURIComponent(msg),'_blank','noopener');
+  };
+  // Admin CSS é injectado a partir do próprio APP.js para respeitar a restrição de ficheiro único.
+  const style=document.createElement('style');style.textContent=`
+  .admin-shell{min-height:100vh;background:#f1f5f9;display:grid;grid-template-columns:245px minmax(0,1fr);color:#0f172a;font-family:inherit}
+  .admin-sidebar{background:#0f172a;color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:7px}
+  .admin-brand{padding:8px 12px 20px;display:flex;flex-direction:column;gap:3px}.admin-brand b{font-size:20px;letter-spacing:.08em}.admin-brand small,.admin-header small{font-size:10px;letter-spacing:.12em;color:#94a3b8}
+  .admin-tab,.admin-back{border:0;text-align:left;border-radius:9px;padding:11px 12px;color:#cbd5e1;background:transparent;font-size:13px;font-weight:700}.admin-tab:hover,.admin-tab.active{background:#263449;color:#fff}.admin-tab.active{box-shadow:inset 3px 0 #f97316}.admin-back{margin-top:auto;background:#ea580c;color:#fff}
+  .admin-main{padding:clamp(16px,3vw,34px);min-width:0}.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px}.admin-header h1{font-size:26px;font-weight:900}.admin-local-tag,.admin-status{font-size:10px;font-weight:800;border-radius:99px;padding:6px 10px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}.admin-status.live{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+  .admin-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}.admin-stats>div,.admin-panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:17px;box-shadow:0 2px 8px #0f172a08}.admin-stats small{display:block;color:#64748b;font-size:11px}.admin-stats b{font-size:25px;font-weight:900;display:block;margin-top:5px}.admin-panel{margin-bottom:18px}.admin-panel h2{font-size:17px;font-weight:850;margin-bottom:14px}.admin-panel h3{font-weight:800;margin:18px 0 10px}.admin-panel p{font-size:13px;color:#64748b;margin:6px 0 12px}
+  .admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-form-grid label{font-size:12px;font-weight:700;color:#475569;display:flex;flex-direction:column;gap:5px}.admin-form-grid input,.admin-form-grid textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;color:#0f172a;font-size:13px}.admin-form-grid textarea{min-height:78px}.admin-form-grid .wide{grid-column:1/-1}.admin-form-grid .check{display:flex;flex-direction:row;align-items:center}.admin-form-grid .check input{width:auto}
+  .admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.admin-actions button,.admin-panel button{border:1px solid #cbd5e1;border-radius:7px;padding:7px 10px;font-size:11px;font-weight:800;background:#fff;color:#334155}.admin-actions button.primary,.admin-panel button.primary{background:#ea580c;color:#fff;border-color:#ea580c}.admin-actions button.danger,.admin-panel button.danger{color:#b91c1c}.admin-table-wrap{overflow:auto;width:100%}.admin-table-wrap table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}.admin-table-wrap th,.admin-table-wrap td{text-align:left;padding:11px 9px;border-bottom:1px solid #e2e8f0;vertical-align:middle}.admin-table-wrap th{font-size:10px;text-transform:uppercase;color:#64748b}.admin-table-wrap td small{display:block;color:#94a3b8;margin-top:3px}.admin-notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:13px;color:#9a3412!important}.admin-upload{display:inline-flex;padding:14px 18px;border:1px dashed #f97316;border-radius:10px;color:#c2410c;font-weight:800;cursor:pointer}.admin-upload input{display:block;margin-left:10px;max-width:210px}.admin-help{font-size:11px!important}
+  .about-process-list{display:grid;gap:15px}.about-process-list li{border-left:3px solid #f97316;padding-left:13px}.about-process-list b{font-size:13px}.about-process-list p,.about-mini-card p,.about-project-card p{font-size:12px;color:#64748b;margin-top:4px}.about-mini-card{border:1px solid #e2e8f0;border-radius:11px;padding:13px;background:#fff}.about-mini-card b{font-size:13px}.about-project-card{padding:18px}.about-project-card h3{font-weight:850;margin:8px 0}.about-project-card ul{font-size:11px;color:#64748b;list-style:disc;padding-left:18px;margin-top:10px}.about-project-tag{font-size:9px;font-weight:900;color:#c2410c;letter-spacing:.08em}
+  @media(max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.admin-brand{grid-column:1/-1;padding-bottom:10px}.admin-back{margin-top:0;grid-column:1/-1}.admin-main{padding:14px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.admin-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .wide{grid-column:auto}.admin-header{align-items:flex-start;flex-direction:column}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;
+  document.head.appendChild(style);
+  // Persistência local no browser actual. Não equivale a sincronização multiutilizador.
+})();
