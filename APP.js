@@ -2409,6 +2409,54 @@ const app = {
   }
 };
 
+/* DPS_NAV_SERVICE_V2 */
+app.toggleMegaMenu = function(button,event){
+ if(event) event.preventDefault();
+ const parent=button&&button.closest('.mega-parent'); if(!parent)return;
+ const open=!parent.classList.contains('is-open');
+ this.closeMegaMenus();
+ if(open){parent.classList.add('is-open');button.setAttribute('aria-expanded','true');}
+};
+app.closeMegaMenus=function(){
+ document.querySelectorAll('.mega-parent.is-open').forEach(p=>{
+  p.classList.remove('is-open');const b=p.querySelector(':scope > button');if(b)b.setAttribute('aria-expanded','false');
+ });
+};
+app.renderServiceRequest=function(){return `
+<section class="hero-navy py-8"><div class="max-w-[1100px] mx-auto px-4"><span class="badge-orange">PEDIDO DE SERVIÇO</span><h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Solicitar serviço técnico ou projecto</h1><p class="text-slate-300 text-sm mt-2">Descreva a necessidade da sua empresa. O pedido será preparado para envio pelo WhatsApp.</p></div></section>
+<section class="max-w-[1100px] mx-auto px-4 sm:px-6 py-8"><form class="card-erp service-request-form" onsubmit="event.preventDefault();app.submitServiceRequest()">
+<div class="grid sm:grid-cols-2 gap-4">
+<label>Nome completo *<input id="sr-name" class="input-erp mt-1" required placeholder="Nome do responsável"></label>
+<label>Empresa<input id="sr-company" class="input-erp mt-1" placeholder="Nome da empresa"></label>
+<label>Telefone / WhatsApp *<input id="sr-phone" class="input-erp mt-1" type="tel" required placeholder="+244 ..."></label>
+<label>Email<input id="sr-email" class="input-erp mt-1" type="email" placeholder="email@empresa.ao"></label>
+<label>Tipo de serviço *<select id="sr-type" class="input-erp mt-1" required><option value="">Seleccione</option><option>Segurança electrónica e videovigilância</option><option>Instalação e manutenção eléctrica</option><option>Energia solar e sistemas híbridos</option><option>Construção, estruturas e siderurgia</option><option>Iluminação pública</option><option>Informática, software e ERP</option><option>Mobiliário e decoração</option><option>Outro serviço / projecto</option></select></label>
+<label>Local de execução<input id="sr-location" class="input-erp mt-1" placeholder="Município / província"></label>
+</div>
+<label class="block mt-4">Descrição do pedido *<textarea id="sr-description" class="input-erp mt-1" rows="5" required placeholder="Serviço, quantidades, dimensões, prazo e detalhes..."></textarea></label>
+<div class="flex flex-col sm:flex-row gap-3 mt-5"><button class="btn-orange flex-1" type="submit">Preparar pedido no WhatsApp</button><button class="btn-secondary" type="button" onclick="app.navigate('services')">Voltar aos serviços</button></div>
+<p class="text-xs text-slate-500 mt-3">A mensagem só será enviada depois de confirmar no WhatsApp.</p></form></section>`;};
+app.submitServiceRequest=function(){
+ const v=id=>(document.getElementById(id)?.value||'').trim();
+ const name=v('sr-name'),phone=v('sr-phone'),type=v('sr-type'),desc=v('sr-description');
+ if(!name||!phone||!type||!desc){this.showToast('Preencha os campos obrigatórios.','error');return;}
+ const msg=['PEDIDO DE SERVIÇO — D.PEDRO SOLUÇÕES','Nome: '+name,'Empresa: '+(v('sr-company')||'Não indicada'),'Telefone: '+phone,'Email: '+(v('sr-email')||'Não indicado'),'Serviço: '+type,'Local: '+(v('sr-location')||'A confirmar'),'Descrição: '+desc].join('\\n');
+ const number=String(this.db.empresa.whatsapp||'244946299834').replace(/\\D/g,'');
+ window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener');
+};
+const dpsRender=app.render.bind(app);
+app.render=function(){
+ const route=this.state.currentRoute,root=document.getElementById('app-root');
+ if(route==='service-request'){if(root)root.innerHTML=this.renderServiceRequest();if(window.lucide)lucide.createIcons();}
+ else {dpsRender();if(route==='services'&&root&&!root.querySelector('.service-request-cta'))root.insertAdjacentHTML('beforeend','<section class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-8 service-request-cta"><div class="card-highlight flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"><div><h2 class="font-extrabold">Precisa de uma solução à medida?</h2><p class="text-xs mt-1">Peça avaliação técnica e orçamento para a sua empresa ou obra.</p></div><button class="btn-orange" onclick="app.navigate(\\'service-request\\')">Solicitar serviço</button></div></section>');}
+};
+const dpsNavigate=app.navigate.bind(app);
+app.navigate=function(route){this.closeMegaMenus();const out=dpsNavigate(route);const m=document.getElementById('mobile-menu'),b=document.getElementById('mobile-menu-btn');if(m)m.classList.add('hidden');if(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Abrir menu');}return out;};
+const dpsMobile=app.toggleMobileMenu.bind(app);
+app.toggleMobileMenu=function(force){dpsMobile(force);const m=document.getElementById('mobile-menu'),b=document.getElementById('mobile-menu-btn');if(b){const open=!!(m&&!m.classList.contains('hidden'));b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');}};
+document.addEventListener('click',e=>{if(!e.target.closest('.mega-parent'))app.closeMegaMenus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){app.closeMegaMenus();app.toggleMobileMenu(false);}});
+
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
   app.updateHeaderCartBadge();
