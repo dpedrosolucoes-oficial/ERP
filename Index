@@ -73,7 +73,7 @@
 
         <!-- MEGA MENU: LOJA & CATÁLOGO -->
         <div class="mega-parent h-full flex items-center">
-          <button onclick="app.navigate('catalog')" class="hover:text-orange-500 flex items-center gap-1 transition">
+          <button type="button" aria-haspopup="true" aria-expanded="false" onclick="app.toggleMegaMenu(this,event)" class="hover:text-orange-500 flex items-center gap-1 transition">
             Loja & Catálogo <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
           </button>
           <div class="mega-menu-panel bg-white border border-slate-200 shadow-2xl rounded-2xl p-6 w-[820px] grid grid-cols-4 gap-5 text-xs">
@@ -120,7 +120,7 @@
 
         <!-- MEGA MENU: SERVIÇOS & SOLUÇÕES -->
         <div class="mega-parent h-full flex items-center">
-          <button onclick="app.navigate('services')" class="hover:text-orange-500 flex items-center gap-1 transition">
+          <button type="button" aria-haspopup="true" aria-expanded="false" onclick="app.toggleMegaMenu(this,event)" class="hover:text-orange-500 flex items-center gap-1 transition">
             Serviços & Soluções <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
           </button>
           <div class="mega-menu-panel bg-white border border-slate-200 shadow-2xl rounded-2xl p-6 w-[640px] grid grid-cols-3 gap-5 text-xs">
@@ -159,6 +159,7 @@
 
       <!-- Ações à Direita -->
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button onclick="app.navigate('service-request')" class="hidden xl:flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-2 rounded-lg transition"><i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Pedir Serviço</span></button>
         <button onclick="app.navigate('client')" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-orange-600 px-2.5 py-2 rounded-lg hover:bg-slate-100 transition">
           <i data-lucide="user" class="w-4 h-4"></i>
           <span class="hidden md:inline">Área do Cliente</span>
@@ -192,6 +193,7 @@
       <a href="#partners" onclick="app.navigate('partners'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Projetos Testemunhas, Parceiros & Colaboradores</a>
       <a href="#location" onclick="app.navigate('location'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Mapa de Localização (Viana)</a>
       <a href="#kanawasoft" onclick="app.navigate('kanawasoft'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg bg-purple-50 text-purple-800">kanawasoft.shop — Aplicativos & Pacotes</a>
+      <a href="#service-request" onclick="app.navigate('service-request'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Solicitar Serviço Técnico</a>
       <a href="#quote" onclick="app.navigate('quote'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Pedir Cotação B2B</a>
       <a href="#checkout" onclick="app.navigate('checkout'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Checkout & Fatura AGT</a>
       <a href="#contact" onclick="app.navigate('contact'); app.toggleMobileMenu(false)" class="block px-3 py-2.5 rounded-lg hover:bg-orange-50 hover:text-orange-600">Contacto & CRM</a>
