@@ -2398,6 +2398,91 @@ const app = {
           </div>
         </div>
 
+
+        <!-- DPS_STRATEGY_PORTFOLIO_V2 -->
+        <section class="about-strategy-section">
+          <div class="mb-5"><span class="badge-orange">IDENTIDADE E DIRECÇÃO</span><h2 class="text-2xl font-extrabold text-slate-900 mt-2">A nossa visão, missão e valores</h2></div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <article class="card-erp about-strategy-card"><i data-lucide="telescope"></i><h3>Visão</h3><p>Ser uma referência de confiança em Angola no fornecimento de soluções tecnológicas, segurança, energia e serviços integrados, construindo relações duradouras com clientes, fornecedores e parceiros.</p></article>
+            <article class="card-erp about-strategy-card"><i data-lucide="target"></i><h3>Missão</h3><p>Compreender os desafios de cada cliente e apresentar soluções adequadas, com produtos seleccionados, informação transparente, execução responsável e acompanhamento após a entrega.</p></article>
+            <article class="card-erp about-strategy-card"><i data-lucide="heart-handshake"></i><h3>Valores</h3><p>Integridade, responsabilidade, qualidade, segurança, respeito, inovação, colaboração e compromisso com resultados sustentáveis.</p></article>
+          </div>
+        </section>
+
+        <section>
+          <div class="mb-5"><span class="badge-orange">O QUE PODEMOS OFERECER</span><h2 class="text-2xl font-extrabold text-slate-900 mt-2">Soluções para diferentes sectores</h2><p class="text-sm text-slate-500 mt-2 max-w-3xl">O nosso modelo é identificar a necessidade, estudar alternativas e propor fornecimento ou serviço compatível com o orçamento, os requisitos técnicos e o prazo do cliente.</p></div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <article class="card-erp about-service"><i data-lucide="building"></i><h3>Empresas e escritórios</h3><p>Segurança de instalações, controlo de entradas, redes, equipamentos, energia de apoio e manutenção programada.</p></article>
+            <article class="card-erp about-service"><i data-lucide="factory"></i><h3>Indústria e armazéns</h3><p>Videovigilância, protecção perimetral, detecção de incêndio, controlo de acessos e soluções para operações.</p></article>
+            <article class="card-erp about-service"><i data-lucide="store"></i><h3>Comércio e retalho</h3><p>CCTV para lojas, alarmes, sistemas de acesso, iluminação, equipamentos e apoio à modernização dos espaços.</p></article>
+            <article class="card-erp about-service"><i data-lucide="hotel"></i><h3>Hotelaria e restauração</h3><p>Videovigilância em áreas adequadas, controlo de acessos, interfonia, iluminação e soluções de eficiência.</p></article>
+            <article class="card-erp about-service"><i data-lucide="school"></i><h3>Educação e instituições</h3><p>Segurança de perímetros, controlo de entradas, comunicação, equipamentos e apoio a infra-estruturas.</p></article>
+            <article class="card-erp about-service"><i data-lucide="hard-hat"></i><h3>Construção e obras</h3><p>Fornecimento de materiais e equipamentos, iluminação, segurança de estaleiros e apoio técnico a projectos.</p></article>
+            <article class="card-erp about-service"><i data-lucide="home"></i><h3>Residências e condomínios</h3><p>Vídeo-porteiros, CCTV, alarmes, controlo de portões, cercas eléctricas e soluções de energia.</p></article>
+            <article class="card-erp about-service"><i data-lucide="sun"></i><h3>Energia e continuidade</h3><p>Estudo preliminar de soluções solares, inversores, baterias, protecção eléctrica e iluminação eficiente.</p></article>
+            <article class="card-erp about-service"><i data-lucide="network"></i><h3>Integração tecnológica</h3><p>Levantamento de sistemas existentes, integração de equipamentos compatíveis e organização de soluções digitais.</p></article>
+          </div>
+        </section>
+
+        <section class="grid lg:grid-cols-2 gap-6 items-stretch">
+          <article class="card-erp about-process-card">
+            <span class="badge-orange">COMO TRABALHAMOS</span><h2 class="text-xl font-extrabold text-slate-900 mt-3">Do primeiro contacto à entrega</h2>
+            <ol class="about-process-list mt-5">
+              <li><b>01 · Escutar e diagnosticar</b><p>Recolhemos os objectivos, local, requisitos, quantidades, orçamento indicativo e prazo.</p></li>
+              <li><b>02 · Estudar e propor</b><p>Comparamos alternativas, especificações e disponibilidade; esclarecemos o que está incluído e o que depende de vistoria.</p></li>
+              <li><b>03 · Orçamentar e planear</b><p>Apresentamos proposta comercial, condições, cronograma e responsabilidades para aprovação.</p></li>
+              <li><b>04 · Fornecer ou executar</b><p>Coordenamos aquisição, logística, instalação ou prestação de serviço conforme o contrato e a capacidade confirmada.</p></li>
+              <li><b>05 · Testar e acompanhar</b><p>Quando aplicável, verificamos a solução entregue, orientamos o utilizador e tratamos pedidos de assistência acordados.</p></li>
+            </ol>
+          </article>
+          <article class="card-erp about-process-card">
+            <span class="badge-orange">COLABORADORES E EQUIPA</span><h2 class="text-xl font-extrabold text-slate-900 mt-3">Trabalhar com responsabilidade e coordenação</h2>
+            <p class="text-sm text-slate-600 mt-3">A qualidade do serviço depende de comunicação clara, funções definidas e respeito pelas regras de segurança. Em cada projecto, a equipa e os profissionais contratados devem receber informação sobre tarefas, prazos, materiais, riscos e critérios de aceitação.</p>
+            <ul class="about-checklist text-sm text-slate-700 mt-4 space-y-3">
+              <li><i data-lucide="clipboard-check"></i> Briefing inicial, responsável do projecto e plano de actividades.</li>
+              <li><i data-lucide="calendar-check"></i> Registo de presenças, tarefas, progresso e ocorrências.</li>
+              <li><i data-lucide="hard-hat"></i> Equipamentos de protecção e cumprimento das regras de segurança aplicáveis.</li>
+              <li><i data-lucide="messages-square"></i> Comunicação respeitosa, feedback e resolução documentada de problemas.</li>
+              <li><i data-lucide="award"></i> Avaliação da qualidade, formação e reconhecimento do desempenho.</li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="card-erp about-partner-panel">
+          <div class="grid lg:grid-cols-5 gap-6 items-start">
+            <div class="lg:col-span-2"><span class="badge-orange">FORNECEDORES E PARCEIROS</span><h2 class="text-xl font-extrabold text-slate-900 mt-3">Relações comerciais transparentes e duradouras</h2><p class="text-sm text-slate-600 mt-3">Procuramos fabricantes, distribuidores e prestadores de serviços que valorizem qualidade, rastreabilidade, suporte e compromisso comercial. O objectivo é criar uma cadeia de fornecimento fiável e competitiva para o mercado angolano.</p></div>
+            <div class="lg:col-span-3 grid sm:grid-cols-2 gap-4">
+              <div class="about-mini-card"><b>Selecção e validação</b><p>Verificação de catálogo, fichas técnicas, certificações aplicáveis, garantia e referências.</p></div>
+              <div class="about-mini-card"><b>Compras e logística</b><p>Consulta de preços, quantidades mínimas, Incoterms, prazos, transporte e documentação.</p></div>
+              <div class="about-mini-card"><b>Comunicação e desempenho</b><p>Confirmação escrita de encomendas, acompanhamento de entregas e tratamento de não conformidades.</p></div>
+              <div class="about-mini-card"><b>Parcerias de crescimento</b><p>Possibilidade de representação, distribuição e acções comerciais, sujeitas a acordo formal.</p></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 mt-6"><a href="mailto:${email}?subject=Proposta%20de%20Parceria%20-%20D.PEDRO%20SOLU%C3%87%C3%95ES" class="btn-secondary inline-flex items-center gap-2"><i data-lucide="mail"></i> Propor parceria</a><a href="https://wa.me/${whatsapp}?text=${encodeURIComponent('Olá. Pretendo apresentar uma proposta de fornecimento ou parceria à D.PEDRO SOLUÇÕES.')}" target="_blank" rel="noopener noreferrer" class="btn-secondary inline-flex items-center gap-2"><i data-lucide="message-circle"></i> Contacto comercial</a></div>
+        </section>
+
+        <section>
+          <div class="mb-5"><span class="badge-orange">EXEMPLOS DE PROJECTOS E APLICAÇÕES</span><h2 class="text-2xl font-extrabold text-slate-900 mt-2">O tipo de trabalho que podemos desenvolver</h2><p class="text-sm text-slate-500 mt-2 max-w-3xl">Os exemplos seguintes são cenários ilustrativos de soluções que podemos estudar e propor. Não são apresentados como obras já executadas ou clientes atendidos sem registos e autorização para divulgação.</p></div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <article class="card-erp about-project-card"><span class="about-project-tag">APLICAÇÃO PROPOSTA</span><h3>Segurança integrada para instalações empresariais</h3><p>Levantamento de pontos críticos, câmaras, gravação, controlo de acesso e procedimentos de monitorização.</p><ul><li>Diagnóstico e desenho preliminar.</li><li>Selecção de equipamentos compatíveis.</li><li>Plano de instalação e testes.</li></ul></article>
+            <article class="card-erp about-project-card"><span class="about-project-tag">APLICAÇÃO PROPOSTA</span><h3>Protecção de armazém ou unidade industrial</h3><p>Combinação de CCTV, alarmes, detecção, iluminação e protecção perimetral de acordo com avaliação técnica.</p><ul><li>Análise de riscos e perímetro.</li><li>Proposta técnica e orçamento.</li><li>Plano de manutenção preventiva.</li></ul></article>
+            <article class="card-erp about-project-card"><span class="about-project-tag">APLICAÇÃO PROPOSTA</span><h3>Energia de apoio para escritório ou comércio</h3><p>Avaliação de consumo e estudo preliminar de sistema solar, inversor, baterias e protecções adequadas.</p><ul><li>Recolha de cargas e autonomia pretendida.</li><li>Dimensionamento sujeito a validação.</li><li>Proposta de fornecimento e instalação.</li></ul></article>
+            <article class="card-erp about-project-card"><span class="about-project-tag">APLICAÇÃO PROPOSTA</span><h3>Modernização tecnológica de uma empresa</h3><p>Inventário de necessidades, equipamentos, conectividade e ferramentas digitais para melhorar processos internos.</p><ul><li>Mapeamento de processos.</li><li>Plano de melhoria por etapas.</li><li>Acompanhamento e formação dos utilizadores.</li></ul></article>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">Os trabalhos efectivamente realizados serão adicionados a esta secção após confirmação de datas, âmbito, imagens autorizadas e resultados documentados.</p>
+        </section>
+
+        <section class="about-improvement-panel rounded-2xl p-6 sm:p-8">
+          <div class="max-w-3xl"><span class="badge-orange">CONSULTORIA E MELHORIA EMPRESARIAL</span><h2 class="text-2xl font-extrabold text-slate-900 mt-3">Ajudamos empresas a identificar oportunidades de melhoria</h2><p class="text-sm text-slate-600 mt-2">Podemos apoiar organizações que pretendam reforçar a segurança, organizar recursos, modernizar instalações ou melhorar a eficiência operacional. Cada intervenção começa com diagnóstico e termina com recomendações e prioridades claras.</p></div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+            <div class="about-mini-card"><b>Diagnóstico</b><p>Identificar riscos, falhas, desperdícios e necessidades.</p></div>
+            <div class="about-mini-card"><b>Plano de acção</b><p>Definir prioridades, orçamento, responsáveis e etapas.</p></div>
+            <div class="about-mini-card"><b>Implementação</b><p>Fornecer soluções ou coordenar serviços aprovados.</p></div>
+            <div class="about-mini-card"><b>Avaliação</b><p>Verificar resultados, pendências e oportunidades futuras.</p></div>
+          </div>
+          <div class="flex flex-wrap gap-3 mt-5"><button onclick="app.navigate('service-request')" class="btn-orange">Solicitar avaliação</button><button onclick="app.navigate('quote')" class="btn-secondary">Pedir cotação</button></div>
+        </section>
+
         <section class="about-contact-panel rounded-2xl p-6 sm:p-8">
           <div class="max-w-3xl">
             <span class="badge-orange">FALE COM A NOSSA EQUIPA</span>
