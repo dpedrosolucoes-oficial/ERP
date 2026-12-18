@@ -1651,7 +1651,7 @@ const app = {
   // MÓDULO HOME
   // ==========================================================================
   renderHome() {
-    const destaques = (this.db.produtos.filter(p => p.destaque === true || p.featured === true || p.badge === 'Destaque').length ? this.db.produtos.filter(p => p.destaque === true || p.featured === true || p.badge === 'Destaque') : this.db.produtos).slice(0, 4);
+    const destaques = (this.db.produtos.filter(p => p.destaque === true || p.featured === true || p.badge === 'Destaque').length ? this.db.produtos.filter(p => p.destaque === true || p.featured === true || p.badge === 'Destaque') : this.db.produtos).slice(0, 8);
     return `
       <section class="hero-navy">
         <div class="max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-8 items-center">
@@ -2731,7 +2731,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let text='';
         for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();text+=content.items.map(x=>x.str).join(' ')+'\n';}
         const lines=text.split(/\n/).map(x=>x.trim()).filter(x=>x.length>4);
-        rows=lines.map(line=>({nome:line,descricao:line}));
+        rows=lines.map(line=>{const priceMatch=line.match(/(?:Kz|AOA|USD|\$)?\\s*([0-9][0-9., ]{2,})\\s*(?:Kz|AOA|USD)?/i);const price=priceMatch?Number(priceMatch[1].replace(/\\s/g,'').replace(/\\./g,'').replace(',','.')):0;const name=line.replace(priceMatch?priceMatch[0]:'','').replace(/\\s{2,}/g,' ').trim();return {nome:name,preco:price};}).filter(row=>row.nome.length>5&&row.preco>0);
       }else throw new Error('Formato não suportado. Utilize PDF, XLSX, XLS ou CSV.');
       const get=(o,keys)=>{const k=Object.keys(o).find(x=>keys.includes(x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')));return k?o[k]:'';};
       const parsed=rows.map((o,i)=>{const nome=get(o,['nome','produto','designacao','descrição','descricao','item','description','product','name']);const preco=get(o,['preco','preco custo','custo','price','cost','valor']);const sku=get(o,['sku','codigo','referencia','ref']);const categoria=get(o,['categoria','category','grupo']);const fornecedor=get(o,['fornecedor','supplier','fabricante']);const stock=get(o,['stock','estoque','quantidade','qty']);return {id:'IMP-'+Date.now()+'-'+i,nome:String(nome||'').trim(),sku:String(sku||''),categoria:String(categoria||'Importado'),fornecedor:String(fornecedor||''),precoBase:Number(String(preco).replace(/[^0-9,.-]/g,'').replace(',','.'))||0,stock:Number(stock)||0,unidade:'UN',cotacaoObrigatoria:!(Number(String(preco).replace(/[^0-9,.-]/g,'').replace(',','.'))>0)};}).filter(p=>p.nome);
