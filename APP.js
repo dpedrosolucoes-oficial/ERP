@@ -2662,7 +2662,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const old=this.db.produtos.find(p=>String(p.id)===String(id));
     const product={...(old||{}),id,nome:name,sku,categoria:this.adminField('adm-p-category')||'Geral',subcategoria:this.adminField('adm-p-subcategory'),fornecedor:this.adminField('adm-p-supplier'),descricaoCurta:this.adminField('adm-p-description'),precoBase:Number(this.adminField('adm-p-price'))||0,stock:Math.max(0,Number(this.adminField('adm-p-stock'))||0),stockMin:Math.max(0,Number(this.adminField('adm-p-min'))||0),imagem:this.adminField('adm-p-image'),unidade:this.adminField('adm-p-unit')||'UN',cotacaoObrigatoria:!Number(this.adminField('adm-p-price')),destaque:document.getElementById('adm-p-featured')?.checked===true,status:(Number(this.adminField('adm-p-stock'))||0)>0?'Em Stock':'Sob Encomenda'};
     if(old)Object.assign(old,product);else this.db.produtos.unshift(product);
-    this.adminPersist();this.showToast(old?'Produto actualizado.':'Produto acrescentado ao catálogo.','success');this.adminTab='products';this.render();
+    this.adminLastSavedProductId=id;this.adminPersist();this.showToast(old?'Produto actualizado.':'Produto acrescentado ao catálogo.','success');this.adminTab='products';this.render();
   };
   app.adminEditProduct=function(id){
     const p=this.db.produtos.find(x=>String(x.id)===String(id));if(!p)return;
@@ -2688,7 +2688,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const nome=this.adminField('adm-s-name');if(!nome){this.showToast('Indique o nome do fornecedor.','error');return;}
     const id=this.adminField('adm-s-id')||'FOR-'+Date.now();const old=this.db.parceiros.find(x=>String(x.id)===id);
     const obj={...(old||{}),id,nome,tipo:this.adminField('adm-s-type')||'Fornecedor',contacto:this.adminField('adm-s-contact'),email:this.adminField('adm-s-email'),telefone:this.adminField('adm-s-phone'),notas:this.adminField('adm-s-notes'),cor:'#ea580c',logo:nome.slice(0,2).toUpperCase()};
-    if(old)Object.assign(old,obj);else this.db.parceiros.unshift(obj);this.adminPersist();this.showToast('Fornecedor guardado.','success');this.render();
+    if(old)Object.assign(old,obj);else this.db.parceiros.unshift(obj);this.adminLastSavedSupplierId=id;this.adminPersist();this.showToast('Fornecedor guardado.','success');this.render();
   };
   app.adminDeleteSupplier=function(id){if(!confirm('Eliminar fornecedor?'))return;this.db.parceiros=this.db.parceiros.filter(x=>String(x.id)!==String(id));this.adminPersist();this.render();};
   app.adminSavePerson=function(type){
@@ -2697,7 +2697,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list=isClient?(this.db.clientes||(this.db.clientes=[])):(this.db.colaboradores||(this.db.colaboradores=[]));
     const id=this.adminField(prefix+'-id')||(isClient?'CLI-':'COL-')+Date.now();const old=list.find(x=>String(x.id)===id);
     const obj={...(old||{}),id,nome,empresa:this.adminField(prefix+'-company'),cargo:this.adminField(prefix+'-role'),area:this.adminField(prefix+'-area'),telefone:this.adminField(prefix+'-phone'),email:this.adminField(prefix+'-email'),notas:this.adminField(prefix+'-notes')};
-    if(old)Object.assign(old,obj);else list.unshift(obj);this.adminPersist();this.showToast(isClient?'Cliente guardado.':'Colaborador guardado.','success');this.render();
+    if(old)Object.assign(old,obj);else list.unshift(obj);this.adminLastSavedPersonId=id;this.adminPersist();this.showToast(isClient?'Cliente guardado.':'Colaborador guardado.','success');this.render();
   };
   app.adminDeletePerson=function(type,id){if(!confirm('Eliminar registo?'))return;const key=type==='client'?'clientes':'colaboradores';this.db[key]=(this.db[key]||[]).filter(x=>String(x.id)!==String(id));this.adminPersist();this.render();};
   app.adminReadMedia=function(file,targetId){
@@ -2716,7 +2716,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const id=this.adminField('adm-w-id')||'TRAB-'+Date.now();const old=this.db.servicos.find(x=>String(x.id)===id);
     const obj={...(old||{}),id,titulo,cliente:this.adminField('adm-w-client'),categoria:this.adminField('adm-w-category')||'Serviços técnicos',ano:this.adminField('adm-w-year')||String(new Date().getFullYear()),resumo:this.adminField('adm-w-summary'),resultados:this.adminField('adm-w-result'),imagem:this.adminField('adm-w-image'),video:this.adminField('adm-w-video'),publicado:document.getElementById('adm-w-published')?.checked===true,autorizacao:document.getElementById('adm-w-consent')?.checked===true};
     if(obj.publicado&&!obj.autorizacao){this.showToast('Confirme autorização para divulgar o cliente e o trabalho.','error');return;}
-    if(old)Object.assign(old,obj);else this.db.servicos.unshift(obj);this.adminPersist();this.showToast('Trabalho guardado.','success');this.render();
+    if(old)Object.assign(old,obj);else this.db.servicos.unshift(obj);this.adminLastSavedProjectId=id;this.adminPersist();this.showToast('Trabalho guardado.','success');this.render();
   };
   app.adminDeleteProject=function(id){if(!confirm('Eliminar este trabalho?'))return;this.db.servicos=this.db.servicos.filter(x=>String(x.id)!==String(id));this.adminPersist();this.render();};
   app.adminEditProject=function(id){const p=this.db.servicos.find(x=>String(x.id)===String(id));if(!p)return;this.adminEditingProject=id;this.render();const map={id:'id',title:'titulo',client:'cliente',category:'categoria',year:'ano',summary:'resumo',result:'resultados',image:'imagem',video:'video'};Object.entries(map).forEach(([field,key])=>{const el=document.getElementById('adm-w-'+field);if(el)el.value=p[key]||'';});const pub=document.getElementById('adm-w-published');if(pub)pub.checked=!!p.publicado;const con=document.getElementById('adm-w-consent');if(con)con.checked=!!p.autorizacao;document.getElementById('adm-work-form')?.scrollIntoView({behavior:'smooth'});};
@@ -2724,7 +2724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const nome=this.adminField('adm-sv-name');if(!nome){this.showToast('Indique o nome do serviço.','error');return;}
     const id=this.adminField('adm-sv-id')||'SERV-'+Date.now();const old=this.db.catalogoServicos.find(x=>String(x.id)===id);
     const obj={...(old||{}),id,nome,descricao:this.adminField('adm-sv-description'),preco:Number(this.adminField('adm-sv-price'))||0,duracao:this.adminField('adm-sv-duration')||'A definir',ativo:document.getElementById('adm-sv-active')?.checked!==false};
-    if(old)Object.assign(old,obj);else this.db.catalogoServicos.unshift(obj);this.adminPersist();this.showToast('Serviço actualizado.','success');this.render();
+    if(old)Object.assign(old,obj);else this.db.catalogoServicos.unshift(obj);this.adminLastSavedServiceId=id;this.adminPersist();this.showToast('Serviço actualizado.','success');this.render();
   };
   app.adminImportFile=async function(file){
     if(!file)return;const ext=file.name.split('.').pop().toLowerCase();let rows=[];
@@ -2866,6 +2866,23 @@ document.addEventListener('DOMContentLoaded', () => {
     B.profile=r.data&&r.data.company_id===CFG.company&&r.data.is_active&&['owner','admin','manager'].includes(r.data.role)?r.data:null;
     return B.profile;
   };
+  B.adminLoad=async function(){
+    const profile=await B.requireAdmin();
+    const tables=['products','services','suppliers','customers','employees','marketing_media','stock_movements','quotation_requests'];
+    const results=await Promise.all(tables.map(t=>B.client.from(t).select('*').eq('company_id',CFG.company).limit(1000)));
+    const data={};tables.forEach((t,i)=>{if(results[i].error)throw results[i].error;data[t]=results[i].data||[];});
+    const balances={};data.stock_movements.forEach(m=>{const sign=m.movement_type==='in'?1:m.movement_type==='out'?-1:0;balances[m.product_id]=(balances[m.product_id]||0)+sign*Number(m.quantity||0);});
+    app.db.produtos=data.products.map(p=>({id:p.id,dbId:p.id,sku:p.sku||p.id,nome:p.name,categoria:p.category||'Geral',subcategoria:'',fornecedor:p.manufacturer||'',descricaoCurta:p.description||'',precoBase:Number(p.sale_price_aoa||p.sale_price)||0,precoCusto:Number(p.cost_price)||0,stock:Math.max(0,balances[p.id]||0),stockMin:0,imagem:p.image_url||'',video:p.video_url||'',unidade:p.unit||'UN',cotacaoObrigatoria:p.price_is_estimate||!(Number(p.sale_price_aoa||p.sale_price)>0),destaque:!!p.is_featured,status:(balances[p.id]||0)>0?'Em Stock':'Sob Encomenda'}));
+    app.db.catalogoServicos=data.services.map(x=>({id:x.id,dbId:x.id,nome:x.name,descricao:x.description||'',categoria:x.category,preco:Number(x.sale_price_aoa||x.sale_price)||0,duracao:'A definir',ativo:x.is_active!==false}));
+    app.db.parceiros=data.suppliers.map(x=>({id:x.id,nome:x.name,tipo:'Fornecedor',contacto:x.phone||'',email:x.email||'',telefone:x.phone||'',notas:x.notes||''}));
+    app.db.clientes=data.customers.map(x=>({id:x.id,nome:x.name,empresa:'',telefone:x.phone||'',email:x.email||'',notas:x.notes||''}));
+    app.db.colaboradores=data.employees.map(x=>({id:x.id,nome:x.full_name,cargo:x.job_title||'',area:x.department||'',telefone:x.phone||'',email:x.email||'',notas:x.notes||''}));
+    app.db.servicos=data.marketing_media.map(x=>({id:x.id,dbId:x.id,titulo:x.title,cliente:x.client_display_name||'Cliente não divulgado',categoria:x.service_category||'Projecto',ano:x.work_date?String(x.work_date).slice(0,4):'',resumo:x.description||'',resultados:'',imagem:x.media_type==='image'?x.media_url:(x.poster_url||''),video:x.media_type==='video'?x.media_url:'',publicado:!!x.is_published,autorizacao:!!x.consent_confirmed}));
+    app.db.movimentosStock=data.stock_movements.map(x=>({id:x.id,produto:app.db.produtos.find(p=>p.id===x.product_id)?.nome||x.product_id,variacao:x.movement_type==='in'?Number(x.quantity):x.movement_type==='out'?-Number(x.quantity):0,depois:balances[x.product_id]||0,data:x.created_at}));
+    app.db.cotacoesERP=data.quotation_requests;
+    app.adminPersist();
+    return profile;
+  };
   B.publicLoad=async function(){
     await B.ready;if(!B.client)return;
     const [pr,sr,mr]=await Promise.all([
@@ -2907,7 +2924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(r.error)throw r.error;
     B.user=r.data.user;await B.loadProfile();
     if(!B.profile){await B.client.auth.signOut();B.user=null;throw new Error('Conta autenticada, mas sem perfil de administrador activo. A conta deve ser associada à empresa no Supabase antes do acesso.');}
-    notify('Sessão administrativa iniciada.','success');app.render();
+    await B.adminLoad();notify('Sessão administrativa iniciada.','success');app.render();
   };
   B.logout=async function(){if(B.client)await B.client.auth.signOut();B.user=null;B.profile=null;app.render();};
   B.upsert=async function(table,row){
@@ -2942,26 +2959,26 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const wrap=(name,after)=>{const old=app[name];if(typeof old!=='function')return;app[name]=function(){const args=arguments;const result=old.apply(this,args);Promise.resolve().then(()=>after.apply(this,args)).catch(e=>notify('Não foi possível sincronizar com o servidor: '+e.message,'error'));return result;};};
   wrap('adminSaveProduct',async function(){
-    const p=this.db.produtos.find(x=>String(x.id)===String(this.adminField('adm-p-id')||this.db.produtos[0]?.id));if(!p)return;
+    const p=this.db.produtos.find(x=>String(x.id)===String(this.adminLastSavedProductId));if(!p)return;
     if(!isUUID(p.id)){p.id=uuid();p.dbId=p.id;}
     const cost=Number(p.precoCusto)||0,sale=Number(p.precoBase)||0;
-    await B.upsert('products',{id:p.id,company_id:CFG.company,sku:p.sku||p.id,name:p.nome,description:p.descricaoCurta||'',category:p.categoria||'Geral',unit:p.unidade||'un',cost_price:cost,sale_price:sale,sale_price_aoa:sale||null,currency:'AOA',markup_percent:25,is_active:true,price_is_estimate:!sale,image_url:p.imagem||null,video_url:p.video||null,manufacturer:p.fornecedor||null,product_origin:p.origem||null});
+    await B.upsert('products',{id:p.id,company_id:CFG.company,sku:p.sku||p.id,name:p.nome,description:p.descricaoCurta||'',category:p.categoria||'Geral',unit:p.unidade||'un',cost_price:cost,sale_price:sale,sale_price_aoa:sale||null,currency:'AOA',markup_percent:25,is_active:true,is_featured:!!p.destaque,price_is_estimate:!sale,image_url:p.imagem||null,video_url:p.video||null,manufacturer:p.fornecedor||null,product_origin:p.origem||null});
     notify('Produto sincronizado com a base de dados.','success');
   });
   wrap('adminDeleteProduct',async function(id){await B.delete('products',id);});
   wrap('adminSaveService',async function(){
-    const x=this.db.catalogoServicos.find(v=>String(v.id)===String(this.adminField('adm-sv-id')||this.db.catalogoServicos[0]?.id));if(!x)return;
+    const x=this.db.catalogoServicos.find(v=>String(v.id)===String(this.adminLastSavedServiceId));if(!x)return;
     if(!isUUID(x.id))x.id=uuid();
     await B.upsert('services',{id:x.id,company_id:CFG.company,service_code:x.id,name:x.nome,category:x.categoria||'Serviços técnicos',description:x.descricao||'',unit:'serviço',cost_price:null,currency:'AOA',markup_percent:25,sale_price:x.preco||null,sale_price_aoa:x.preco||null,is_active:x.ativo!==false,image_url:x.imagem||null,video_url:x.video||null});
     notify('Serviço sincronizado com a base de dados.','success');
   });
   wrap('adminSaveSupplier',async function(){
-    const x=this.db.parceiros[0];if(!x)return;if(!isUUID(x.id))x.id=uuid();
+    const x=this.db.parceiros.find(v=>String(v.id)===String(this.adminLastSavedSupplierId));if(!x)return;if(!isUUID(x.id))x.id=uuid();
     await B.upsert('suppliers',{id:x.id,company_id:CFG.company,name:x.nome,email:x.email||null,phone:x.telefone||null,address:x.notas||null,country:'AO',website:null,product_categories:[],partnership_status:'prospect'});
     notify('Fornecedor sincronizado.','success');
   });
   wrap('adminSavePerson',async function(type){
-    const client=type==='client',x=(client?this.db.clientes:this.db.colaboradores)[0];if(!x)return;
+    const client=type==='client',x=(client?this.db.clientes:this.db.colaboradores).find(v=>String(v.id)===String(this.adminLastSavedPersonId));if(!x)return;
     if(client){if(!isUUID(x.id))x.id=uuid();await B.upsert('customers',{id:x.id,company_id:CFG.company,name:x.nome,email:x.email||null,phone:x.telefone||null,address:x.empresa||null,notes:x.notas||null});}
     else{if(!isUUID(x.id))x.id=uuid();await B.upsert('employees',{id:x.id,company_id:CFG.company,employee_number:x.id,full_name:x.nome,email:x.email||null,phone:x.telefone||null,job_title:x.cargo||null,department:x.area||null,employment_status:'active',base_salary:0,currency:'AOA',notes:x.notas||null});}
     notify(client?'Cliente sincronizado.':'Colaborador sincronizado.','success');
@@ -2969,7 +2986,7 @@ document.addEventListener('DOMContentLoaded', () => {
   wrap('adminDeleteSupplier',async function(id){await B.delete('suppliers',id);});
   wrap('adminDeletePerson',async function(type,id){await B.delete(type==='client'?'customers':'employees',id);});
   wrap('adminSaveProject',async function(){
-    const x=this.db.servicos.find(v=>String(v.id)===String(this.adminField('adm-w-id')||this.db.servicos[0]?.id));if(!x)return;
+    const x=this.db.servicos.find(v=>String(v.id)===String(this.adminLastSavedProjectId));if(!x)return;
     if(!isUUID(x.id))x.id=uuid();
     const media=x.video||x.imagem;if(!media)throw new Error('Adicione pelo menos uma imagem ou vídeo antes de publicar o trabalho.');
     await B.upsert('marketing_media',{id:x.id,company_id:CFG.company,title:x.titulo,description:x.resumo||'',provider:'D.PEDRO SOLUÇÕES',media_url:media,poster_url:x.imagem||null,media_type:x.video?'video':'image',client_display_name:x.cliente||null,work_date:(x.ano||new Date().getFullYear())+'-01-01',service_category:x.categoria||'Projecto',is_published:x.publicado===true,consent_confirmed:x.autorizacao===true,is_featured:false});
@@ -2983,7 +3000,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const p=this.db.produtos.find(x=>String(x.id)===String(id));
     const m=this.db.movimentosStock?.[0];
     if(p&&m&&isUUID(p.id)&&Number(m.variacao)!==0){
-      B.requireAdmin().then(()=>B.client.from('stock_movements').insert({company_id:CFG.company,product_id:p.id,movement_type:Number(m.variacao)>0?'receipt':'issue',quantity:Math.abs(Number(m.variacao)),reference:m.id,notes:'Ajuste pelo painel web',created_by:B.user?.id||null})).then(r=>{if(r.error)throw r.error;notify('Movimento de stock sincronizado.','success');}).catch(e=>notify('Stock local alterado, mas não sincronizado: '+e.message,'error'));
+      B.requireAdmin().then(()=>B.client.from('stock_movements').insert({company_id:CFG.company,product_id:p.id,movement_type:Number(m.variacao)>0?'in':'out',quantity:Math.abs(Number(m.variacao)),reference:m.id,notes:'Ajuste pelo painel web',created_by:B.user?.id||null})).then(r=>{if(r.error)throw r.error;notify('Movimento de stock sincronizado.','success');}).catch(e=>notify('Stock local alterado, mas não sincronizado: '+e.message,'error'));
     }
     return result;
   };
