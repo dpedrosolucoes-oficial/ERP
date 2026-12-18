@@ -2301,38 +2301,67 @@ const app = {
   },
 
   renderQuoteB2B() {
+    const products = (this.db.produtos || []).filter(p => p && p.id);
+    const services = (this.db.catalogoServicos || []).filter(x => x && x.id && x.ativo !== false);
+    const options = [
+      '<option value="">Seleccione um produto ou serviço</option>',
+      ...products.map(p => `<option value="P:${String(p.id).replace(/["&<>']/g, '')}">${String(p.nome || p.sku || 'Produto').replace(/[&<>"]/g, '')} — ${this.formatProductPrice(p)}</option>`),
+      ...services.map(x => `<option value="S:${String(x.id).replace(/["&<>']/g, '')}">${String(x.nome || 'Serviço').replace(/[&<>"]/g, '')} — ${Number(x.preco) > 0 ? 'Kz ' + Number(x.preco).toLocaleString('pt-AO') : 'Sob consulta'}</option>`)
+    ].join('');
+    const today = new Date().toISOString().slice(0, 10);
     return `
-      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <h1 class="text-2xl font-extrabold text-slate-900">Pedir Cotação B2B</h1>
-        <div class="grid lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 card-erp space-y-3">
-            ${this.state.quoteItems.map(qi => {
-              const p = this.getProduct(qi.id);
-              if (!p) return '';
-              return `
-                <div class="p-3 border rounded-xl flex justify-between items-center text-xs gap-3">
-                  <div>
-                    <div class="font-bold text-slate-900">${p.nome}</div>
-                    <div class="text-slate-400">SKU: ${p.sku} • Notas: ${qi.note}</div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button onclick="app.updateQuoteQty('${p.id}', -1)" class="px-2 py-1 border rounded font-bold">−</button>
-                    <span class="font-bold">${qi.qty}</span>
-                    <button onclick="app.updateQuoteQty('${p.id}', 1)" class="px-2 py-1 border rounded font-bold">+</button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-          <div class="lg:col-span-5 card-erp space-y-3 text-xs">
-            <h3 class="font-extrabold text-base">Dados da Empresa & Entrega</h3>
-            <input class="input-erp" value="5401123456" placeholder="NIF" />
-            <input class="input-erp" value="Angola Construções & Energia, Lda." placeholder="Empresa" />
-            <input class="input-erp" value="compras@angolaconstrucoes.ao" placeholder="Email" />
-            <button onclick="app.showToast('Cotação enviada ao ERP!', 'success'); app.navigate('admin');" class="btn-orange w-full py-3">Enviar Pedido de Cotação para o ERP</button>
-          </div>
+      <section class="hero-navy py-8">
+        <div class="max-w-[1180px] mx-auto px-4 sm:px-6">
+          <span class="badge-orange">ÁREA COMERCIAL • B2B E B2C</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Solicitar orçamento</h1>
+          <p class="text-slate-300 text-sm mt-2 max-w-3xl">Envie o seu pedido à D.PEDRO SOLUÇÕES. A equipa comercial confirmará disponibilidade, especificações, preço final, impostos, prazo e condições de entrega antes de qualquer encomenda.</p>
         </div>
-      </div>
+      </section>
+      <section class="max-w-[1180px] mx-auto px-4 sm:px-6 py-8">
+        <form class="card-erp grid md:grid-cols-2 gap-4" onsubmit="event.preventDefault();app.submitCommercialRequest()">
+          <label class="text-xs font-bold text-slate-700">Nome completo *
+            <input id="rq-name" class="input-erp mt-1" required maxlength="120" autocomplete="name" placeholder="O seu nome">
+          </label>
+          <label class="text-xs font-bold text-slate-700">Telefone / WhatsApp *
+            <input id="rq-phone" class="input-erp mt-1" required maxlength="40" autocomplete="tel" placeholder="+244 ...">
+          </label>
+          <label class="text-xs font-bold text-slate-700">Email
+            <input id="rq-email" type="email" class="input-erp mt-1" maxlength="160" autocomplete="email" placeholder="nome@empresa.com">
+          </label>
+          <label class="text-xs font-bold text-slate-700">Empresa / Organização
+            <input id="rq-company" class="input-erp mt-1" maxlength="160" autocomplete="organization" placeholder="Nome da empresa (se aplicável)">
+          </label>
+          <label class="text-xs font-bold text-slate-700 md:col-span-2">Produto ou serviço pretendido *
+            <select id="rq-service" class="input-erp mt-1" required>${options}</select>
+          </label>
+          <label class="text-xs font-bold text-slate-700">Quantidade *
+            <input id="rq-qty" type="number" class="input-erp mt-1" min="1" max="1000000" value="1" required>
+          </label>
+          <label class="text-xs font-bold text-slate-700">Data pretendida *
+            <input id="rq-date" type="date" class="input-erp mt-1" min="${today}" required>
+          </label>
+          <label class="text-xs font-bold text-slate-700">Hora preferencial
+            <input id="rq-time" type="time" class="input-erp mt-1">
+          </label>
+          <label class="text-xs font-bold text-slate-700">Local de entrega / execução
+            <input id="rq-location" class="input-erp mt-1" maxlength="180" placeholder="Município, bairro ou endereço">
+          </label>
+          <label class="text-xs font-bold text-slate-700 md:col-span-2">Detalhes, medidas ou requisitos técnicos
+            <textarea id="rq-details" class="input-erp mt-1" rows="4" maxlength="3000" placeholder="Descreva quantidades, dimensões, marca, modelo, instalação ou outros requisitos."></textarea>
+          </label>
+          <label class="text-xs font-bold text-slate-700">Como prefere receber resposta?
+            <select id="rq-channel" class="input-erp mt-1"><option>WhatsApp</option><option>Email</option></select>
+          </label>
+          <label class="md:col-span-2 flex items-start gap-2 text-xs text-slate-600 font-normal">
+            <input id="rq-consent" type="checkbox" required class="mt-0.5">
+            <span>Autorizo a D.PEDRO SOLUÇÕES a utilizar estes dados para responder a este pedido comercial. *</span>
+          </label>
+          <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+            <p class="text-xs text-slate-500">O envio regista o pedido no sistema e abre o canal de contacto escolhido. O orçamento só será válido após confirmação da empresa.</p>
+            <button type="submit" class="btn-orange px-6 py-3">Enviar pedido de orçamento</button>
+          </div>
+        </form>
+      </section>
     `;
   },
 
