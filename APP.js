@@ -2440,8 +2440,8 @@ app.submitServiceRequest=function(){
  const v=id=>(document.getElementById(id)?.value||'').trim();
  const name=v('sr-name'),phone=v('sr-phone'),type=v('sr-type'),desc=v('sr-description');
  if(!name||!phone||!type||!desc){this.showToast('Preencha os campos obrigatórios.','error');return;}
- const msg=['PEDIDO DE SERVIÇO — D.PEDRO SOLUÇÕES','Nome: '+name,'Empresa: '+(v('sr-company')||'Não indicada'),'Telefone: '+phone,'Email: '+(v('sr-email')||'Não indicado'),'Serviço: '+type,'Local: '+(v('sr-location')||'A confirmar'),'Descrição: '+desc].join('\\n');
- const number=String(this.db.empresa.whatsapp||'244946299834').replace(/\\D/g,'');
+ const msg=['PEDIDO DE SERVIÇO — D.PEDRO SOLUÇÕES','Nome: '+name,'Empresa: '+(v('sr-company')||'Não indicada'),'Telefone: '+phone,'Email: '+(v('sr-email')||'Não indicado'),'Serviço: '+type,'Local: '+(v('sr-location')||'A confirmar'),'Descrição: '+desc].join('\n');
+ const number=String(this.db.empresa.whatsapp||'244946299834').replace(/\D/g,'');
  window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank','noopener');
 };
 const dpsRender=app.render.bind(app);
