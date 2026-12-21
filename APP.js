@@ -3784,7 +3784,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ==========================================================================
  * DPS_SQLITE_BROWSER_V1 — SQLite local no navegador com persistência IndexedDB.
- * Sem Supabase, sem API remota de dados e sem sincronização automática entre dispositivos.
+ * Base de dados local; sem API remota de dados ou sincronização automática entre dispositivos.
  * ========================================================================== */
 (function(){
   'use strict';
@@ -3862,8 +3862,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const stored=B.rows(collection);
       const local=Array.isArray(app.db[collection])?app.db[collection]:[];
       const merged=new Map();
-      stored.forEach((row,index)=>merged.set(String(row.id??row.sku??collection+'-'+index),row));
       local.forEach((row,index)=>merged.set(String(row.id??row.sku??collection+'-'+index),row));
+      stored.forEach((row,index)=>merged.set(String(row.id??row.sku??collection+'-'+index),row));
       app.db[collection]=[...merged.values()];
     });
   };
@@ -3886,7 +3886,10 @@ document.addEventListener('DOMContentLoaded', () => {
     B.db.run('CREATE INDEX IF NOT EXISTS idx_dps_records_collection ON dps_records(collection)');
     B.db.run('CREATE TABLE IF NOT EXISTS dps_metadata(meta_key TEXT PRIMARY KEY,meta_value TEXT NOT NULL)');
     B.mergeInitialData();
-    await B.persistAll();
+    B.db.run('BEGIN TRANSACTION');
+    try{Object.values(COLLECTIONS).forEach(collection=>B.writeCollection(collection,app.db[collection]||[]));B.db.run('COMMIT');}
+    catch(error){try{B.db.run('ROLLBACK');}catch{}throw error;}
+    await B.saveBinary();
     B.initialized=true;
     console.info('[DPS SQLite] Base de dados local pronta.',B.db.exec('SELECT COUNT(*) FROM dps_records')[0]?.values?.[0]?.[0]||0,'registos.');
     return B.db;
@@ -3970,11 +3973,16 @@ document.addEventListener('DOMContentLoaded', () => {
     return item;
   };
   B.insert=async function(table,row){
-    await B.requireAdmin();
     const collection=COLLECTIONS[table];
     if(!collection)throw new Error('Tabela local não reconhecida: '+table);
-    const item=await B.upsert(table,{...row,id:row.id||uuid()});
-    return item;
+    if(table==='quotation_requests'){
+      await B.ready;if(!B.db)throw new Error('SQLite não está disponível.');
+      const item={...row,id:row.id||uuid()};
+      app.db[collection]=app.db[collection]||[];app.db[collection].push(item);
+      await B.persistAll();return item;
+    }
+    await B.requireAdmin();
+    return B.upsert(table,{...row,id:row.id||uuid()});
   };
   B.delete=async function(table,id){
     await B.requireAdmin();
