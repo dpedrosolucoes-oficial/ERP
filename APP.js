@@ -1002,7 +1002,7 @@ const app = {
     
       // ----------------------------------------------------------------------
       // PRODUTOS EXTRAÍDOS DO GMAIL — 21/12/2026
-      // 945 novos registos; 6 SKUs já existiam no catálogo e foram preservados.
+      // 744 novos registos; 207 SKUs já existiam no catálogo e foram preservados.
       // Todos permanecem inativos até validação comercial e operacional.
       // ----------------------------------------------------------------------
       {"id":"GMAIL-XCH-ST-589-10M-AOV","nome":"Câmara solar CCTV ST-589-10M-AOV","categoria":"Segurança eletrónica e videovigilância","subcategoria":"Segurança eletrónica e videovigilância","sku":"XCH-ST-589-10M-AOV","precoBase":107.71,"precoCusto":86.17,"moeda":"USD","unidade":"UN","stock":0,"stockMin":0,"status":"Inativo — aguarda validação","fornecedor":"XCH","fabricante":"XCH","origemProduto":null,"fornecedorId":null,"garantia":"","avaliacao":0,"numAvaliacoes":0,"badge":"Importado do Gmail","imagem":"","descricaoCurta":"Câmara de videovigilância solar Wi-Fi/4G conforme variante. Resolução indicada: 10MP.","especificacoes":{},"tiers":[],"cotacaoObrigatoria":false,"precoSobConsulta":false,"markupPercent":25,"priceStatus":"Preço de catálogo em USD; acréscimo de 25% aplicado","origemPreco":"XCH--Catalog--EU--USH20261021.pdf","pricingBasis":null,"priceIsEstimate":false,"isActive":false,"isFeatured":false,"origemGmail":true},
