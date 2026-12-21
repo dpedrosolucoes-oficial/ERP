@@ -3388,29 +3388,39 @@ app.toggleMobileMenu=function(force){dpsMobile(force);const m=document.getElemen
 document.addEventListener('click',e=>{if(!e.target.closest('.mega-parent'))app.closeMegaMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){app.closeMegaMenus();app.toggleMobileMenu(false);}});
 
-// ATIVAÇÃO GERAL DO CATÁLOGO — 21/12/2026
-// Todos os produtos ficam visíveis no catálogo. Itens importados do Gmail
-// permanecem activos para consulta, mas só podem avançar por orçamento até
-// confirmação de preço, stock, prazo e condições pelo fornecedor.
+// ATIVAÇÃO E AUDITORIA GERAL DO CATÁLOGO — 21/12/2026
+// Ativa os registos existentes sem apagar nem substituir produtos.
+// Ativo no catálogo não significa stock confirmado nem disponibilidade imediata.
+// Produtos sem preço confirmado e importações Gmail seguem obrigatoriamente por orçamento.
 const catalogProducts = Array.isArray(app.db && app.db.produtos) ? app.db.produtos : [];
-catalogProducts.forEach(product => {
-  if (!product || !product.id) return;
+const validCatalogProducts = catalogProducts.filter(product => product && product.id);
+validCatalogProducts.forEach(product => {
   product.isActive = true;
   const isGmailImport = product.origemGmail === true || /^GMAIL-/i.test(String(product.id));
-  if (isGmailImport) {
+  const hasSalePrice = Number(product.precoBase) > 0 || Number(product.precoMinVenda) > 0;
+  if (isGmailImport || !hasSalePrice || product.precoSobConsulta === true) {
     product.cotacaoObrigatoria = true;
-    if (!(Number(product.precoBase) > 0) && !(Number(product.precoMinVenda) > 0)) {
-      product.precoSobConsulta = true;
-    }
+    if (!hasSalePrice) product.precoSobConsulta = true;
+  }
+  if (isGmailImport) {
     product.status = 'Ativo no catálogo • cotação e disponibilidade a confirmar';
   } else if (/^inativo/i.test(String(product.status || '').trim())) {
-    product.status = 'Ativo no catálogo • validação comercial pendente';
+    product.status = hasSalePrice
+      ? 'Ativo no catálogo • validação comercial pendente'
+      : 'Ativo no catálogo • preço sob consulta';
   }
 });
+const catalogIds = validCatalogProducts.map(product => String(product.id));
+const uniqueCatalogIds = new Set(catalogIds);
 app.catalogActivationAudit = {
-  total: catalogProducts.filter(product => product && product.id).length,
-  ativos: catalogProducts.filter(product => product && product.id && product.isActive === true).length,
-  importadosGmailEmOrcamento: catalogProducts.filter(product => product && product.id && (product.origemGmail === true || /^GMAIL-/i.test(String(product.id))) && product.cotacaoObrigatoria === true).length,
+  total: validCatalogProducts.length,
+  totalUnicos: uniqueCatalogIds.size,
+  duplicadosPorId: catalogIds.length - uniqueCatalogIds.size,
+  ativos: validCatalogProducts.filter(product => product.isActive === true).length,
+  inativos: validCatalogProducts.filter(product => product.isActive !== true).length,
+  importadosGmailEmOrcamento: validCatalogProducts.filter(product => (product.origemGmail === true || /^GMAIL-/i.test(String(product.id))) && product.cotacaoObrigatoria === true).length,
+  semPrecoEmOrcamento: validCatalogProducts.filter(product => !(Number(product.precoBase) > 0) && !(Number(product.precoMinVenda) > 0) && product.cotacaoObrigatoria === true).length,
+  semStockConfirmado: validCatalogProducts.filter(product => !(Number(product.stock) > 0)).length,
   executadoEm: '2026-12-21'
 };
 
