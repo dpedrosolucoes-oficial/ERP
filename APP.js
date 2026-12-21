@@ -2079,6 +2079,15 @@ const app = {
     return product && product.imagem ? product.imagem : this.getProductPlaceholder(product);
   },
 
+  getProductImageCredit(product) {
+    const credit = product && product.imagemCredito;
+    if (!credit) return '';
+    const escapeHtml = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const photographer = escapeHtml(credit.fotografo || 'Fotógrafo Unsplash');
+    const profile = /^https:\/\/unsplash\.com\//.test(credit.perfil || '') ? credit.perfil : 'https://unsplash.com/';
+    return `<p class="text-[10px] text-slate-400 mt-1">Imagem ilustrativa · Foto de <a href="${profile}" target="_blank" rel="noopener noreferrer" class="underline">${photographer}</a> em <a href="https://unsplash.com/?utm_source=dpedrosolucoes&utm_medium=referral" target="_blank" rel="noopener noreferrer" class="underline">Unsplash</a></p>`;
+  },
+
   formatProductPrice(product) {
     const range = this.getProductPriceRangeAoa(product);
     if (!range) return 'Preço sob consulta';
@@ -2439,6 +2448,7 @@ const app = {
                 <div>
                   <div class="relative mb-3">
                     <img src="${this.getProductImage(p)}" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${p.id}')" />
+                    ${this.getProductImageCredit(p)}
                     <span class="${p.cotacaoObrigatoria ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${p.status}</span>
                   </div>
                   <h3 onclick="app.selectProduct('${p.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${p.nome}</h3>
@@ -2586,6 +2596,7 @@ const app = {
                   <div>
                     <div class="relative mb-3">
                       ${product.imagem ? `<img src="${product.imagem}" alt="${product.nome}" loading="lazy" class="w-full h-36 object-cover rounded-lg cursor-pointer" onclick="app.selectProduct('${product.id}')" />` : `<div class="w-full h-36 rounded-lg bg-slate-100 flex items-center justify-center text-center px-4 text-xs text-slate-500">Imagem do fornecedor pendente</div>`}
+                      ${this.getProductImageCredit(product)}
                       <span class="${product.cotacaoObrigatoria || product.precoSobConsulta ? 'badge-orange' : 'badge-green'} absolute top-2 left-2">${product.status || 'Disponibilidade a confirmar'}</span>
                     </div>
                     <h3 onclick="app.selectProduct('${product.id}')" class="font-bold text-sm text-slate-900 hover:text-orange-600 cursor-pointer">${product.nome}</h3>
@@ -2637,6 +2648,7 @@ const app = {
             <div class="card-erp relative">
               <span class="absolute top-4 right-4 bg-slate-900/90 text-emerald-400 text-xs font-bold px-3 py-1 rounded-full">${prod.garantia}</span>
               ${prod.imagem ? `<img src="${prod.imagem}" alt="${prod.nome}" class="w-full h-80 object-cover rounded-xl" />` : `<div class="w-full h-80 rounded-xl bg-slate-100 flex items-center justify-center text-sm text-slate-500">Imagem do fornecedor pendente</div>`}
+              ${this.getProductImageCredit(prod)}
             </div>
           </div>
           <div class="lg:col-span-7 space-y-4">
@@ -3633,6 +3645,125 @@ document.addEventListener('DOMContentLoaded', () => {
     window.open('https://wa.me/244946299834?text='+encodeURIComponent(msg),'_blank','noopener');
   };
   // Admin CSS é injectado a partir do próprio APP.js para respeitar a restrição de ficheiro único.
+
+  // IMPORTAÇÃO QUÉNIA — primeira carga verificada do catálogo público B2 Electronics.
+  // Os valores de origem ficam em KES; preço de venda AOA permanece sob consulta até cotação de exportação, frete e impostos.
+  app.installKenyaCatalogue = function() {
+    const supplierName = 'Blessed Two Electricals (B2 Electronics)';
+    const partnerRows = [
+      { id:'KEN-B2E-001', nome:supplierName, tipo:'Fornecedor grossista — Quénia • catálogo público em importação', logo:'B2E', cor:'#0F766E', telefone:'+254 727 833 691 / +254 792 055 456', website:'https://www.blessedtwoelectricals.co.ke', pais:'Quénia', email:null, notas:'KK Building, 1st Floor, Shop 11, Duruma Road, Nyamakima, Nairobi. Exportação para Angola, MOQ, Incoterms, frete e stock devem ser confirmados por proforma.' },
+      { id:'KEN-NABICO-001', nome:'Nabico Enterprises Limited', tipo:'Importador e distribuidor — electricidade, energia solar, alarmes e automação • Quénia', logo:'NABICO', cor:'#1D4ED8', telefone:'+254 733 330 880 / +254 720 399 400', website:'https://nabico.co.ke', pais:'Quénia', email:'sales@nabico.co.ke', notas:'74 Enterprise Road, Industrial Area, Nairobi. Catálogo público indica mais de 4.000 produtos e 41 marcas; pedir catálogo exportável e condições para Angola.' },
+      { id:'KEN-LAMB-001', nome:'The Lambardo Electric Limited', tipo:'Grossista de iluminação, aparelhagem, CCTV e ferragens • Quénia', logo:'LAMB', cor:'#B45309', telefone:'+254 758 601000', website:'https://www.lambardoelectric.co.ke', pais:'Quénia', email:'info@lambardoelectric.co.ke', notas:'Room F12, 1st Floor, TB Plaza, Duruma Road, Nairobi. Catálogo público declara 463 linhas; preços mediante cotação.' }
+    ];
+    app.db.parceiros = Array.isArray(app.db.parceiros) ? app.db.parceiros : [];
+    partnerRows.forEach(row => {
+      if (!app.db.parceiros.some(existing => String(existing.id || '').toLowerCase() === row.id.toLowerCase() || String(existing.nome || '').toLowerCase() === row.nome.toLowerCase())) app.db.parceiros.push(row);
+    });
+    const rows = [["SOL-001","DP Light Solar Rechargeable Bulb 150W","Energia Solar & Kits","Lâmpadas solares","DP Light",700,"Preço publicado; preço grossista não indicado","solar-power"],["SOL-002","DP Light Solar Rechargeable Bulb 100W","Energia Solar & Kits","Lâmpadas solares","DP Light",450,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-003","DP Light Solar Rechargeable Pumpkin Bulb 150W","Energia Solar & Kits","Lâmpadas solares","DP Light",500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-004","DP Light Solar Rechargeable Pumpkin Bulb 100W","Energia Solar & Kits","Lâmpadas solares","DP Light",450,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-005","DP Light Solar Rechargeable LED Lamp F15-500","Energia Solar & Kits","Lâmpadas solares","DP Light",900,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-006","JS-638 Portable Solar Panel Phone Charger 6V 3.8W","Energia Solar & Kits","Carregadores solares","JS-638",500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-007","Solar Panel 450W","Energia Solar & Kits","Painéis solares","Não indicado",17000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-008","Solar Panel 350W","Energia Solar & Kits","Painéis solares","Não indicado",15000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-009","Solar Panel 300W","Energia Solar & Kits","Painéis solares","Não indicado",11900,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-010","Solar Panel 250W","Energia Solar & Kits","Painéis solares","Não indicado",9000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-011","Solar Panel 200W","Energia Solar & Kits","Painéis solares","Não indicado",8000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-012","Solar Panel 150W","Energia Solar & Kits","Painéis solares","Não indicado",7000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-013","Solar Panel 120W","Energia Solar & Kits","Painéis solares","Não indicado",6500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-014","Solar Panel 100W","Energia Solar & Kits","Painéis solares","Não indicado",3700,"Preço publicado; preço grossista não indicado","solar-power"],["SOL-015","Solar Panel 80W","Energia Solar & Kits","Painéis solares","Não indicado",3500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-016","Solar Panel 60W","Energia Solar & Kits","Painéis solares","Não indicado",3000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-017","Starmax Battery 200Ah","Energia Solar & Kits","Baterias","Starmax",21000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-018","Starmax Battery 150Ah","Energia Solar & Kits","Baterias","Starmax",14000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-019","Starmax Battery 120Ah","Energia Solar & Kits","Baterias","Starmax",12500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-020","Starmax Battery 100Ah","Energia Solar & Kits","Baterias","Starmax",9500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-021","Starmax Battery 80Ah","Energia Solar & Kits","Baterias","Starmax",7500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-022","Inverter 2000W","Energia Solar & Kits","Inversores","Não indicado",13000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-023","Inverter 1500W","Energia Solar & Kits","Inversores","Não indicado",7500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-024","Inverter 1000W","Energia Solar & Kits","Inversores","Não indicado",5000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-025","Inverter 600W","Energia Solar & Kits","Inversores","Não indicado",2500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-026","Inverter 500W","Energia Solar & Kits","Inversores","Não indicado",1800,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-027","Inverter 300W","Energia Solar & Kits","Inversores","Não indicado",1500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-028","Inverter 150W","Energia Solar & Kits","Inversores","Não indicado",900,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-029","Charge Controller 60A","Energia Solar & Kits","Controladores de carga","Não indicado",6000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-030","Charge Controller 50A","Energia Solar & Kits","Controladores de carga","Não indicado",4800,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-031","Charge Controller 40A","Energia Solar & Kits","Controladores de carga","Não indicado",3000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-032","Charge Controller 30A","Energia Solar & Kits","Controladores de carga","Não indicado",950,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-033","Charge Controller 20A","Energia Solar & Kits","Controladores de carga","Não indicado",850,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-034","Charge Controller 10A","Energia Solar & Kits","Controladores de carga","Não indicado",650,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-035","DP Rechargeable Floodlight Big","Energia Solar & Kits","Projectores solares","DP Light",1450,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-036","DP Rechargeable Floodlight Small","Energia Solar & Kits","Projectores solares","DP Light",1000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-037","DP Light DC Floodlight 30W","Energia Solar & Kits","Projectores solares","DP Light",600,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-038","DP Light DC Floodlight 20W","Energia Solar & Kits","Projectores solares","DP Light",450,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-039","DP Light DC Floodlight 10W","Energia Solar & Kits","Projectores solares","DP Light",350,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-040","TH-5155 Solar Rechargeable LED Torch","Energia Solar & Kits","Lanternas e lanternas recarregáveis","TH-5155",220,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-041","D-Lightbar Solar Lamp D-356 / D-372","Energia Solar & Kits","Lâmpadas solares","D-Lightbar",300,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-042","d.light A2 Solar Lamp","Energia Solar & Kits","Lâmpadas solares","d.light",450,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-043","FL-1727 Solar Motion Sensor Wall Light 120 LED 3 Heads","Energia Solar & Kits","Iluminação exterior solar","FL-1727",1000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-044","JSOT JS-LT1000 Super Bright Solar Outdoor Light","Energia Solar & Kits","Iluminação exterior solar","JSOT",1400,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-045","JSOT JS-LT500 Super Bright Solar Outdoor Light","Energia Solar & Kits","Iluminação exterior solar","JSOT",1100,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-046","JSOT Solar LED Floodlight TM-300W with Remote","Energia Solar & Kits","Projectores solares","JSOT",4800,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-047","JSOT Solar LED Floodlight TM-200W with Remote","Energia Solar & Kits","Projectores solares","JSOT",3500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-048","JSOT Solar LED Floodlight TM-100W with Remote","Energia Solar & Kits","Projectores solares","JSOT",2300,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-049","JSOT Solar LED Floodlight JS-500W with Remote","Energia Solar & Kits","Projectores solares","JSOT",7000,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-050","JSOT Solar LED Floodlight JS-300W with Remote","Energia Solar & Kits","Projectores solares","JSOT",4800,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-051","JSOT Solar LED Floodlight JS-200W with Remote","Energia Solar & Kits","Projectores solares","JSOT",3500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-052","JSOT Solar LED Floodlight JS-100W with Remote","Energia Solar & Kits","Projectores solares","JSOT",2500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-053","Neelux Solar LED Floodlight 200W IP66 59-2000","Energia Solar & Kits","Projectores solares","Neelux",4500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-054","Neelux Solar LED Floodlight 100W IP66 59-1000","Energia Solar & Kits","Projectores solares","Neelux",2500,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-055","JSOT Solar LED Garden Post Light with Remote","Energia Solar & Kits","Iluminação exterior solar","JSOT",1600,"Grossista (mínimo 2 unidades)","solar-power"],["SOL-056","JSOT Rechargeable Solar LED Lantern Vintage","Energia Solar & Kits","Lanternas e lanternas recarregáveis","JSOT",1000,"Grossista (mínimo 2 unidades)","solar-power"],["SEC-001","JSOT JS-877A Solar Security Light 180W Camera Style","Segurança Electrónica","Iluminação de segurança","JSOT",650,"Grossista (mínimo 2 unidades)","security"],["SEC-002","Camera Black Box","Segurança Electrónica","Câmaras e videovigilância","Não indicado",1800,"Grossista (mínimo 2 unidades)","security"],["SEC-003","Bag Locks 313 Card of 12","Segurança Electrónica","Fechaduras e cadeados","Não indicado",400,"Grossista (mínimo 2 dúzias)","security"],["SEC-004","Solix Star Small Padlocks Card of 12","Segurança Electrónica","Fechaduras e cadeados","Solix",900,"Grossista (mínimo 2 dúzias)","security"],["SEC-005","Kai Hong Padlocks Card of 12 32/38/50mm","Segurança Electrónica","Fechaduras e cadeados","Kai Hong",930,"Grossista (mínimo 2 dúzias)","security"],["SEC-006","Auto Padlocks Card of 12 32/38/50mm","Segurança Electrónica","Fechaduras e cadeados","Auto",930,"Grossista (mínimo 2 dúzias)","security"],["SEC-007","Happy Tiger Padlocks Card of 12 32/38/50mm","Segurança Electrónica","Fechaduras e cadeados","Happy Tiger",950,"Grossista (mínimo 2 dúzias)","security"],["SEC-008","Solix Heavy Duty Padlocks Card of 12 30/40/50mm","Segurança Electrónica","Fechaduras e cadeados","Solix",1050,"Grossista (mínimo 2 dúzias)","security"],["SEC-009","SG Padlocks Card of 12 30/40/50mm","Segurança Electrónica","Fechaduras e cadeados","SG",1200,"Grossista (mínimo 2 dúzias)","security"],["SEC-010","Kinbar Alarm Padlock 70mm KS06","Segurança Electrónica","Fechaduras e cadeados","Kinbar",1000,"Grossista (mínimo 2 unidades)","security"],["SEC-011","Cica Industrial Padlock 70mm","Segurança Electrónica","Fechaduras e cadeados","Cica",430,"Grossista (mínimo 2 unidades)","security"],["SEC-012","Cica Industrial Padlock 60mm","Segurança Electrónica","Fechaduras e cadeados","Cica",360,"Grossista (mínimo 2 unidades)","security"],["SEC-013","Cica Industrial Padlock 50mm","Segurança Electrónica","Fechaduras e cadeados","Cica",340,"Grossista (mínimo 2 unidades)","security"],["SEC-014","Cica Industrial Padlock 40mm","Segurança Electrónica","Fechaduras e cadeados","Cica",290,"Grossista (mínimo 2 unidades)","security"],["SEC-015","Auddy Padlock 70mm","Segurança Electrónica","Fechaduras e cadeados","Auddy",330,"Grossista (mínimo 2 unidades)","security"],["SEC-016","Auddy Padlock 60mm","Segurança Electrónica","Fechaduras e cadeados","Auddy",280,"Grossista (mínimo 2 unidades)","security"],["SEC-017","Auddy Padlock 50mm","Segurança Electrónica","Fechaduras e cadeados","Auddy",230,"Grossista (mínimo 2 unidades)","security"],["SEC-018","Auddy Padlock 40mm","Segurança Electrónica","Fechaduras e cadeados","Auddy",200,"Grossista (mínimo 2 unidades)","security"],["SEC-019","Rolinson Padlock 70mm","Segurança Electrónica","Fechaduras e cadeados","Rolinson",260,"Grossista (mínimo 2 unidades)","security"],["SEC-020","Rolinson Padlock 60mm","Segurança Electrónica","Fechaduras e cadeados","Rolinson",240,"Grossista (mínimo 2 unidades)","security"],["SEC-021","Rolinson Padlock 50mm","Segurança Electrónica","Fechaduras e cadeados","Rolinson",220,"Grossista (mínimo 2 unidades)","security"],["SEC-022","Rolinson Padlock 40mm","Segurança Electrónica","Fechaduras e cadeados","Rolinson",170,"Grossista (mínimo 2 unidades)","security"],["SEC-023","Starkey Padlock 366 Cross-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",130,"Preço publicado; grossista não indicado","security"],["SEC-024","Starkey Padlock 365 Cross-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",85,"Preço publicado; grossista não indicado","security"],["SEC-025","Starkey Padlock 364 Cross-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",50,"Preço publicado; grossista não indicado","security"],["SEC-026","Starkey Padlock 363 Cross-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",45,"Preço publicado; grossista não indicado","security"],["SEC-027","Starkey Padlock 266 Hard-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",130,"Preço publicado; grossista não indicado","security"],["SEC-028","Starkey Padlock 265 Hard-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",85,"Preço publicado; grossista não indicado","security"],["SEC-029","Starkey Padlock 264 Hard-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",50,"Preço publicado; grossista não indicado","security"],["SEC-030","Starkey Padlock 263 Hard-Circle","Segurança Electrónica","Fechaduras e cadeados","Starkey",45,"Preço publicado; grossista não indicado","security"],["SEC-031","Stellar Padlock 80mm","Segurança Electrónica","Fechaduras e cadeados","Stellar",450,"Grossista (mínimo 2 unidades)","security"],["SEC-032","Stellar Padlock 70mm","Segurança Electrónica","Fechaduras e cadeados","Stellar",400,"Grossista (mínimo 2 unidades)","security"],["SEC-033","Stellar Padlock 60mm","Segurança Electrónica","Fechaduras e cadeados","Stellar",330,"Grossista (mínimo 2 unidades)","security"],["SEC-034","Stellar Padlock 50mm","Segurança Electrónica","Fechaduras e cadeados","Stellar",270,"Grossista (mínimo 2 unidades)","security"],["SEC-035","Stellar Padlock 40mm","Segurança Electrónica","Fechaduras e cadeados","Stellar",230,"Grossista (mínimo 2 unidades)","security"],["SEC-036","Mindy Padlock 70mm","Segurança Electrónica","Fechaduras e cadeados","Mindy",640,"Grossista (mínimo 2 unidades)","security"],["SEC-037","Mindy Padlock 60mm","Segurança Electrónica","Fechaduras e cadeados","Mindy",540,"Grossista (mínimo 2 unidades)","security"],["SEC-038","Mindy Padlock 50mm","Segurança Electrónica","Fechaduras e cadeados","Mindy",520,"Grossista (mínimo 2 unidades)","security"],["SEC-039","Mindy Padlock 40mm","Segurança Electrónica","Fechaduras e cadeados","Mindy",420,"Grossista (mínimo 2 unidades)","security"],["SEC-040","Yongli Padlock 366","Segurança Electrónica","Fechaduras e cadeados","Yongli",150,"Grossista (mínimo 2 unidades)","security"],["SEC-041","Yongli Padlock 365","Segurança Electrónica","Fechaduras e cadeados","Yongli",120,"Grossista (mínimo 2 unidades)","security"],["SEC-042","Yongli Padlock 364","Segurança Electrónica","Fechaduras e cadeados","Yongli",75,"Grossista (mínimo 2 unidades)","security"],["SEC-043","Yongli Padlock 363","Segurança Electrónica","Fechaduras e cadeados","Yongli",70,"Grossista (mínimo 2 unidades)","security"],["SEC-044","Yongli Padlock 362","Segurança Electrónica","Fechaduras e cadeados","Yongli",50,"Grossista (mínimo 2 unidades)","security"],["SEC-045","Tricircle Padlock 266","Segurança Electrónica","Fechaduras e cadeados","Tricircle",850,"Grossista (mínimo 2 unidades)","security"],["SEC-046","Tricircle Padlock 265","Segurança Electrónica","Fechaduras e cadeados","Tricircle",550,"Grossista (mínimo 2 unidades)","security"],["SEC-047","Tricircle Padlock 264","Segurança Electrónica","Fechaduras e cadeados","Tricircle",320,"Grossista (mínimo 2 unidades)","security"],["SEC-048","Tricircle Padlock 263","Segurança Electrónica","Fechaduras e cadeados","Tricircle",260,"Grossista (mínimo 2 unidades)","security"],["SEC-049","Tricircle Padlock 262","Segurança Electrónica","Fechaduras e cadeados","Tricircle",180,"Grossista (mínimo 2 unidades)","security"],["SEC-050","Tricyclic Padlock 266","Segurança Electrónica","Fechaduras e cadeados","Tricyclic",170,"Grossista (mínimo 2 unidades)","security"],["SEC-051","Tricyclic Padlock 265","Segurança Electrónica","Fechaduras e cadeados","Tricyclic",115,"Grossista (mínimo 2 unidades)","security"],["SEC-052","Tricyclic Padlock 264","Segurança Electrónica","Fechaduras e cadeados","Tricyclic",80,"Grossista (mínimo 2 unidades)","security"],["SEC-053","Tricyclic Padlock 263","Segurança Electrónica","Fechaduras e cadeados","Tricyclic",75,"Grossista (mínimo 2 unidades)","security"],["SEC-054","Tricyclic Padlock 262","Segurança Electrónica","Fechaduras e cadeados","Tricyclic",55,"Grossista (mínimo 2 unidades)","security"],["SEC-055","Motor Siren Big","Segurança Electrónica","Sirenes e alarmes","Não indicado",3500,"Grossista (mínimo 2 unidades)","security"],["SEC-056","Motor Siren Small","Segurança Electrónica","Sirenes e alarmes","Não indicado",1500,"Grossista (mínimo 2 unidades)","security"],["SEC-057","Doorbell Chime","Segurança Electrónica","Campainhas e intercomunicadores","Não indicado",350,"Grossista (mínimo 2 unidades)","security"],["SEC-058","HGMEMORIUS Infrared Motion Sensor","Segurança Electrónica","Sensores de movimento","HGMEMORIUS",600,"Grossista (mínimo 2 unidades)","security"],["SEC-059","Calus Smart Camera E27 Pro Bulb Wi-Fi PTZ","Segurança Electrónica","Câmaras IP e Wi-Fi","CALUS",2700,"Grossista (mínimo 2 unidades)","security"],["SEC-060","V380 Smart Net Bulb Wi-Fi PTZ Camera","Segurança Electrónica","Câmaras IP e Wi-Fi","V380",2450,"Grossista (mínimo 2 unidades)","security"],["SEC-061","B2E Secure AI Solar Wi-Fi Security Camera 3-in-1 with PIR","Segurança Electrónica","Câmaras IP solares","B2E Secure",4300,"Grossista (mínimo 2 unidades)","security"],["SEC-062","Wireless Intercom Doorbell with Two-Way Talk","Segurança Electrónica","Campainhas e intercomunicadores","Não indicado",1000,"Preço publicado; grossista não indicado","security"]];
+    const existing = new Set((app.db.produtos || []).map(product => String(product.id)));
+    let added = 0;
+    rows.forEach(row => {
+      const [code,name,category,subcategory,brand,priceKES,priceType,sourceCategory] = row;
+      const id = 'KEN-B2E-' + code;
+      if (existing.has(id)) return;
+      const sourceUrl = 'https://www.blessedtwoelectricals.co.ke/category/' + sourceCategory;
+      app.db.produtos.push({
+        id, sku:id, nome:name, categoria:category, subcategoria:subcategory,
+        precoBase:0, precoCusto:0, precoMinVenda:0, moeda:'AOA',
+        precoFornecedorKES:priceKES, moedaFornecedor:'KES', tipoPrecoFornecedor:priceType,
+        unidade:'UN', stock:0, stockMin:0, status:'Quénia • cotação de exportação e disponibilidade a confirmar',
+        fornecedor:supplierName, fabricante:brand, origem:'Quénia', paisOrigem:'Quénia',
+        origemProduto:sourceUrl, fonteCatalogo:sourceUrl,
+        descricaoCurta:'Referência identificada no catálogo público do fornecedor no Quénia. Preço de origem em KES; confirmar stock, especificações, MOQ, exportação, Incoterms, frete, seguro e custos de importação para Angola.',
+        imagem:'', imagemCredito:null, imagemTipo:null,
+        precoSobConsulta:true, cotacaoObrigatoria:true, isActive:true, isFeatured:false,
+        importadoDe:'Quénia', fornecedorValidado:false, exportacaoParaAngolaConfirmada:false
+      });
+      existing.add(id); added++;
+    });
+    app.kenyaImportAudit = {
+      fornecedorPrincipal:supplierName,
+      catalogoFonte:'https://www.blessedtwoelectricals.co.ke',
+      linhasPublicasNasCategoriasSolarESeguranca:118,
+      produtosImportadosNestaCarga:rows.length,
+      produtosNovosAdicionados:added,
+      produtosDuplicadosIgnorados:rows.length-added,
+      moedaOrigem:'KES',
+      estado:'Importação inicial; confirmar exportação, stock, especificações, MOQ e preço final posto em Luanda.',
+      outrasFontesQuenianas:2,
+      data:'2026-12-21'
+    };
+    return app.kenyaImportAudit;
+  };
+
+  app.enrichMissingProductImages = async function(limit = 10) {
+    const endpoint = 'https://dpedrosolucoes-erp.dpedrosolucoes-oficial.workers.dev';
+    const storageKey = 'dps_unsplash_hourly_usage_v1';
+    let usage = { start:Date.now(), requests:0 };
+    try { usage = JSON.parse(localStorage.getItem(storageKey) || 'null') || usage; } catch {}
+    if (Date.now() - usage.start >= 3600000) usage = { start:Date.now(), requests:0 };
+    const missing = (this.db.produtos || []).filter(product => product && product.id && !product.imagem && !product.imagemCredito);
+    const maxImages = Math.min(10, Math.max(1, Number(limit) || 10));
+    let updated = 0;
+    for (const product of missing.slice(0, maxImages)) {
+      if (usage.requests + 3 > 40) {
+        notify('Limite de segurança atingido: foram reservadas até 40 chamadas Unsplash por hora no modo actual. Tente novamente mais tarde.', 'warning');
+        break;
+      }
+      const query = [product.nome, product.subcategoria || product.categoria || 'product'].filter(Boolean).join(' ');
+      try {
+        usage.requests += 1; localStorage.setItem(storageKey, JSON.stringify(usage));
+        const response = await fetch(endpoint + '/api/unsplash/search?q=' + encodeURIComponent(query) + '&per_page=5');
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          if (response.status === 503) notify('A rota está pronta. Falta configurar o segredo UNSPLASH_ACCESS_KEY no Cloudflare; não cole a chave no APP.js.', 'warning');
+          else notify(error.error || 'A pesquisa de imagem falhou.', 'error');
+          break;
+        }
+        const data = await response.json();
+        const photo = (data.results || []).find(item => item.urls && (item.urls.regular || item.urls.small) && item.user && item.user.links && item.user.links.html);
+        if (!photo) continue;
+        usage.requests += 2; localStorage.setItem(storageKey, JSON.stringify(usage));
+        const tracked = await fetch(endpoint + '/api/unsplash/download', {
+          method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({photo_id:photo.id})
+        });
+        if (!tracked.ok) {
+          const error = await tracked.json().catch(() => ({}));
+          notify(error.error || 'Não foi possível registar a utilização da fotografia no Unsplash.', 'error');
+          break;
+        }
+        product.imagem = photo.urls.regular || photo.urls.small;
+        product.imagemTipo = 'ilustrativa';
+        product.imagemCredito = {
+          fotoId:photo.id,
+          fotografo:photo.user.name || 'Fotógrafo Unsplash',
+          perfil:(photo.user.links.html || 'https://unsplash.com/') + '?utm_source=dpedrosolucoes&utm_medium=referral',
+          fotoUrl:(photo.links && photo.links.html ? photo.links.html : 'https://unsplash.com/') + '?utm_source=dpedrosolucoes&utm_medium=referral',
+          fonte:'Unsplash'
+        };
+        updated++;
+      } catch (error) {
+        notify('Falha ao obter imagens: ' + (error && error.message ? error.message : 'erro desconhecido'), 'error');
+        break;
+      }
+    }
+    try { localStorage.setItem(storageKey, JSON.stringify(usage)); } catch {}
+    if (updated && typeof this.adminPersist === 'function') this.adminPersist();
+    if (updated) this.render();
+    notify(updated + ' imagem(ns) ilustrativa(s) adicionada(s). As fotografias não substituem a confirmação do modelo exacto pelo fornecedor.', updated ? 'success' : 'info');
+    return { updated, remaining:Math.max(0,missing.length-updated), requestsThisHour:usage.requests };
+  };
+
+  const originalCatalogRenderer = app.renderCatalog.bind(app);
+  app.renderCatalog = function() {
+    let html = originalCatalogRenderer();
+    if (B.user) {
+      html = html.replace('<button onclick="app.navigate(\'quote\')" class="btn-orange text-xs">Pedir Cotação B2B</button>',
+        '<div class="flex flex-wrap gap-2"><button onclick="app.navigate(\'quote\')" class="btn-orange text-xs">Pedir Cotação B2B</button><button onclick="app.enrichMissingProductImages(10)" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg">Adicionar imagens ilustrativas (até 10)</button></div>');
+    }
+    return html;
+  };
+
   const style=document.createElement('style');style.textContent=`
   .admin-shell{min-height:100vh;background:#f1f5f9;display:grid;grid-template-columns:245px minmax(0,1fr);color:#0f172a;font-family:inherit}
   .admin-sidebar{background:#0f172a;color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:7px}
@@ -3841,5 +3972,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const style=document.createElement('style');
   style.textContent='.dps-admin-login{min-height:80vh;display:grid;place-items:center;padding:24px;background:#f1f5f9}.dps-login-card{width:min(440px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:28px;box-shadow:0 20px 60px #0f172a18}.dps-login-mark{font-weight:900;color:#c2410c;letter-spacing:.08em;font-size:13px}.dps-login-card h1{font-size:25px;font-weight:900;margin:14px 0 8px}.dps-login-card p,.dps-login-card small{font-size:13px;color:#64748b;line-height:1.6}.dps-login-card form{display:grid;gap:14px;margin:20px 0}.dps-login-card label{display:grid;gap:6px;font-size:12px;font-weight:800}.dps-login-card input{border:1px solid #cbd5e1;border-radius:9px;padding:12px;width:100%}.dps-login-card button.primary{background:#c2410c;color:white;border:0;border-radius:9px;padding:13px;font-weight:800}.dps-login-back{margin:0 0 14px;color:#c2410c;font-weight:800}.admin-logout{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12px}.admin-notice{display:none!important}';
   document.head.appendChild(style);
-  B.ready.then(()=>B.publicLoad()).catch(e=>console.warn(e));
+  app.installKenyaCatalogue();
+  B.ready.then(async()=>{await B.publicLoad();app.installKenyaCatalogue();app.render();}).catch(e=>console.warn(e));
 })();
