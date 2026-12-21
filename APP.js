@@ -3388,6 +3388,32 @@ app.toggleMobileMenu=function(force){dpsMobile(force);const m=document.getElemen
 document.addEventListener('click',e=>{if(!e.target.closest('.mega-parent'))app.closeMegaMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){app.closeMegaMenus();app.toggleMobileMenu(false);}});
 
+// ATIVAÇÃO GERAL DO CATÁLOGO — 21/12/2026
+// Todos os produtos ficam visíveis no catálogo. Itens importados do Gmail
+// permanecem activos para consulta, mas só podem avançar por orçamento até
+// confirmação de preço, stock, prazo e condições pelo fornecedor.
+const catalogProducts = Array.isArray(app.db && app.db.produtos) ? app.db.produtos : [];
+catalogProducts.forEach(product => {
+  if (!product || !product.id) return;
+  product.isActive = true;
+  const isGmailImport = product.origemGmail === true || /^GMAIL-/i.test(String(product.id));
+  if (isGmailImport) {
+    product.cotacaoObrigatoria = true;
+    if (!(Number(product.precoBase) > 0) && !(Number(product.precoMinVenda) > 0)) {
+      product.precoSobConsulta = true;
+    }
+    product.status = 'Ativo no catálogo • cotação e disponibilidade a confirmar';
+  } else if (/^inativo/i.test(String(product.status || '').trim())) {
+    product.status = 'Ativo no catálogo • validação comercial pendente';
+  }
+});
+app.catalogActivationAudit = {
+  total: catalogProducts.filter(product => product && product.id).length,
+  ativos: catalogProducts.filter(product => product && product.id && product.isActive === true).length,
+  importadosGmailEmOrcamento: catalogProducts.filter(product => product && product.id && (product.origemGmail === true || /^GMAIL-/i.test(String(product.id))) && product.cotacaoObrigatoria === true).length,
+  executadoEm: '2026-12-21'
+};
+
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
   app.updateHeaderCartBadge();
