@@ -3800,7 +3800,8 @@ document.addEventListener('DOMContentLoaded', () => {
     employees:'colaboradores',
     marketing_media:'servicos',
     stock_movements:'movimentosStock',
-    quotation_requests:'cotacoesERP'
+    quotation_requests:'cotacoesERP',
+    crm_messages:'mensagensCRM'
   };
   const B={db:null,SQL:null,user:null,profile:null,ready:null,initialized:false};
   const uuid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():'DPS-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
@@ -4006,7 +4007,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const oldAdminRender=app.renderAdminERP.bind(app);
   app.renderAdminERP=function(){
     if(!B.user||!B.profile)return '<section class="dps-admin-login"><div class="dps-login-card"><div class="dps-login-mark">D.PEDRO SOLUÇÕES</div><h1>Acesso administrativo local</h1><p>Os dados desta instalação ficam neste navegador. Na primeira utilização, crie uma palavra-passe local com pelo menos 12 caracteres. Esta palavra-passe não é uma conta central da empresa.</p><form onsubmit="event.preventDefault();app.dpsAdminLogin()"><label>Email do administrador<input id="dps-admin-email" type="email" autocomplete="username" required value="dpedrosolucoes.oficial@gmail.com"></label><label>Palavra-passe local<input id="dps-admin-password" type="password" autocomplete="new-password" minlength="12" required></label><button class="primary" type="submit">Entrar no painel local</button></form><button class="dps-login-back" onclick="app.navigate(\'home\')">Voltar ao website</button><small>Faça cópias de segurança regularmente. Limpar os dados do navegador pode apagar esta base de dados.</small></div></section>';
-    return oldAdminRender().replace('ARMAZENAMENTO LOCAL','SQLITE • NAVEGADOR').replace('</header>','<span class="admin-local-tag">SQLite local</span><button class="admin-logout" onclick="app.dpsAdminLogout()">Terminar sessão</button></header>');
+    return oldAdminRender().replace('ARMAZENAMENTO LOCAL','SQLITE • NAVEGADOR').replace('</header>','<span class="admin-local-tag">SQLite local</span><button class="admin-logout" onclick="app.exportSQLiteBackup().catch(e=>app.showToast(e.message,\'error\'))">Exportar backup</button><button class="admin-logout" onclick="app.dpsAdminLogout()">Terminar sessão</button></header>');
   };
   const wrap=(name,after)=>{const old=app[name];if(typeof old!=='function')return;app[name]=function(){const args=arguments;const result=old.apply(this,args);Promise.resolve().then(()=>after.apply(this,args)).catch(e=>notify('Não foi possível guardar no SQLite: '+e.message,'error'));return result;};};
   wrap('adminSaveProduct',async function(){
