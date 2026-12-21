@@ -3783,169 +3783,262 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 /* ==========================================================================
- * DPS_SUPABASE_BRIDGE_V1 — catálogo público, pedidos e painel autenticado.
- * Chave publishable no browser; nenhuma chave service_role é exposta.
+ * DPS_SQLITE_BROWSER_V1 — SQLite local no navegador com persistência IndexedDB.
+ * Sem Supabase, sem API remota de dados e sem sincronização automática entre dispositivos.
  * ========================================================================== */
 (function(){
   'use strict';
-  const CFG={url:'https://kxazeesoxiffmmvdgxke.supabase.co',key:'sb_publishable_ZT5PtrhLXjwilgZAGMvF9w_V6hrUQ5A',company:'8fc10325-339d-4369-a048-f13599fc001a'};
-  const B={client:null,user:null,profile:null,ready:null};
-  const uuid=()=>crypto.randomUUID();
-  const isUUID=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v||''));
+  const DB_NAME='DPS_SOLUCOES_SQLITE';
+  const DB_STORE='sqlite_files';
+  const DB_KEY='main';
+  const AUTH_KEY='dps_sqlite_local_admin_v1';
+  const COLLECTIONS={
+    products:'produtos',
+    services:'catalogoServicos',
+    suppliers:'parceiros',
+    customers:'clientes',
+    employees:'colaboradores',
+    marketing_media:'servicos',
+    stock_movements:'movimentosStock',
+    quotation_requests:'cotacoesERP'
+  };
+  const B={db:null,SQL:null,user:null,profile:null,ready:null,initialized:false};
+  const uuid=()=>window.crypto&&crypto.randomUUID?crypto.randomUUID():'DPS-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);
   const val=id=>(document.getElementById(id)?.value||'').trim();
   const notify=(m,t)=>{if(window.app&&app.showToast)app.showToast(m,t||'info');};
+  const requestPromise=request=>new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Erro no armazenamento local.'));});
+  B.openFileStore=async function(){
+    const request=indexedDB.open(DB_NAME,1);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE);};
+    const idb=await requestPromise(request);
+    return {
+      get:async key=>{const tx=idb.transaction(DB_STORE,'readonly');return requestPromise(tx.objectStore(DB_STORE).get(key));},
+      put:async(key,value)=>{const tx=idb.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(value,key);await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});},
+      close:()=>idb.close()
+    };
+  };
+  B.saveBinary=async function(){
+    if(!B.db||!B.fileStore)return;
+    const bytes=B.db.export();
+    await B.fileStore.put(DB_KEY,bytes);
+    B.lastSavedAt=new Date().toISOString();
+  };
+  B.rows=function(collection){
+    if(!B.db)return [];
+    const result=B.db.exec('SELECT payload FROM dps_records WHERE collection = ? ORDER BY rowid',[collection]);
+    return result.length?result[0].values.map(row=>{try{return JSON.parse(row[0]);}catch{return null;}}).filter(Boolean):[];
+  };
+  B.writeCollection=function(collection,rows){
+    if(!B.db)return;
+    B.db.run('DELETE FROM dps_records WHERE collection = ?', [collection]);
+    const statement=B.db.prepare('INSERT OR REPLACE INTO dps_records(collection,record_id,payload,updated_at) VALUES(?,?,?,?)');
+    try{
+      (Array.isArray(rows)?rows:[]).forEach((row,index)=>{
+        if(!row||typeof row!=='object')return;
+        const id=String(row.id??row.sku??(collection+'-'+index));
+        statement.run([collection,id,JSON.stringify(row),new Date().toISOString()]);
+      });
+    }finally{statement.free();}
+  };
+  B.persistAll=async function(){
+    await B.ready;
+    if(!B.db)return false;
+    B.db.run('BEGIN TRANSACTION');
+    try{
+      Object.values(COLLECTIONS).forEach(collection=>B.writeCollection(collection,app.db[collection]||[]));
+      B.db.run('COMMIT');
+    }catch(error){try{B.db.run('ROLLBACK');}catch{}throw error;}
+    await B.saveBinary();
+    return true;
+  };
+  B.loadCollections=function(){
+    Object.values(COLLECTIONS).forEach(collection=>{
+      const rows=B.rows(collection);
+      if(rows.length||!Array.isArray(app.db[collection]))app.db[collection]=rows;
+    });
+  };
+  B.mergeInitialData=function(){
+    Object.values(COLLECTIONS).forEach(collection=>{
+      const stored=B.rows(collection);
+      const local=Array.isArray(app.db[collection])?app.db[collection]:[];
+      const merged=new Map();
+      stored.forEach((row,index)=>merged.set(String(row.id??row.sku??collection+'-'+index),row));
+      local.forEach((row,index)=>merged.set(String(row.id??row.sku??collection+'-'+index),row));
+      app.db[collection]=[...merged.values()];
+    });
+  };
   B.ready=(async()=>{
-    if(!window.supabase||!window.supabase.createClient){
-      await new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/dist/umd/supabase.js';x.onload=resolve;x.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca Supabase.'));document.head.appendChild(x);});
+    if(!window.indexedDB)throw new Error('Este navegador não disponibiliza IndexedDB; abra a plataforma num navegador moderno.');
+    if(!window.initSqlJs){
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');
+        script.src='https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-wasm.js';
+        script.onload=resolve;
+        script.onerror=()=>reject(new Error('Não foi possível carregar o motor SQLite para o navegador.'));
+        document.head.appendChild(script);
+      });
     }
-    B.client=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    const session=await B.client.auth.getSession();
-    B.user=session.data.session?.user||null;
-    if(B.user)await B.loadProfile();
-    return B.client;
-  })().catch(e=>{console.error('[DPS Supabase]',e);return null;});
-  B.loadProfile=async function(){
-    if(!B.user)return null;
-    const r=await B.client.from('profiles').select('user_id,company_id,full_name,role,is_active').eq('user_id',B.user.id).maybeSingle();
-    if(r.error)throw r.error;
-    B.profile=r.data&&r.data.company_id===CFG.company&&r.data.is_active&&['owner','admin','manager'].includes(r.data.role)?r.data:null;
-    return B.profile;
+    B.SQL=await window.initSqlJs({locateFile:file=>'https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/'+file});
+    B.fileStore=await B.openFileStore();
+    const saved=await B.fileStore.get(DB_KEY);
+    B.db=saved?new B.SQL.Database(new Uint8Array(saved)):new B.SQL.Database();
+    B.db.run('CREATE TABLE IF NOT EXISTS dps_records(collection TEXT NOT NULL,record_id TEXT NOT NULL,payload TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(collection,record_id))');
+    B.db.run('CREATE INDEX IF NOT EXISTS idx_dps_records_collection ON dps_records(collection)');
+    B.db.run('CREATE TABLE IF NOT EXISTS dps_metadata(meta_key TEXT PRIMARY KEY,meta_value TEXT NOT NULL)');
+    B.mergeInitialData();
+    await B.persistAll();
+    B.initialized=true;
+    console.info('[DPS SQLite] Base de dados local pronta.',B.db.exec('SELECT COUNT(*) FROM dps_records')[0]?.values?.[0]?.[0]||0,'registos.');
+    return B.db;
+  })().catch(error=>{console.error('[DPS SQLite]',error);notify('SQLite não iniciou: '+error.message,'error');return null;});
+  const oldLocalPersist=typeof app.adminPersist==='function'?app.adminPersist.bind(app):null;
+  app.adminPersist=function(){
+    let ok=true;
+    if(oldLocalPersist)ok=oldLocalPersist()!==false;
+    if(B.db)B.persistAll().catch(error=>notify('Falha ao guardar no SQLite: '+error.message,'error'));
+    return ok;
   };
   B.adminLoad=async function(){
-    const profile=await B.requireAdmin();
-    const tables=['products','services','suppliers','customers','employees','marketing_media','stock_movements','quotation_requests'];
-    const results=await Promise.all(tables.map(t=>B.client.from(t).select('*').eq('company_id',CFG.company).limit(1000)));
-    const data={};tables.forEach((t,i)=>{if(results[i].error)throw results[i].error;data[t]=results[i].data||[];});
-    const balances={};data.stock_movements.forEach(m=>{const sign=m.movement_type==='in'?1:m.movement_type==='out'?-1:0;balances[m.product_id]=(balances[m.product_id]||0)+sign*Number(m.quantity||0);});
-    app.db.produtos=data.products.map(p=>({id:p.id,dbId:p.id,sku:p.sku||p.id,nome:p.name,categoria:p.category||'Geral',subcategoria:'',fornecedor:p.manufacturer||'',descricaoCurta:p.description||'',precoBase:Number(p.sale_price_aoa||p.sale_price)||0,precoCusto:Number(p.cost_price)||0,stock:Math.max(0,balances[p.id]||0),stockMin:0,imagem:p.image_url||'',video:p.video_url||'',unidade:p.unit||'UN',cotacaoObrigatoria:p.price_is_estimate||!(Number(p.sale_price_aoa||p.sale_price)>0),destaque:!!p.is_featured,status:(balances[p.id]||0)>0?'Em Stock':'Sob Encomenda'}));
-    app.db.catalogoServicos=data.services.map(x=>({id:x.id,dbId:x.id,nome:x.name,descricao:x.description||'',categoria:x.category,preco:Number(x.sale_price_aoa||x.sale_price)||0,duracao:'A definir',ativo:x.is_active!==false}));
-    app.db.parceiros=data.suppliers.map(x=>({id:x.id,nome:x.name,tipo:'Fornecedor',contacto:x.phone||'',email:x.email||'',telefone:x.phone||'',notas:x.notes||''}));
-    app.db.clientes=data.customers.map(x=>({id:x.id,nome:x.name,empresa:'',telefone:x.phone||'',email:x.email||'',notas:x.notes||''}));
-    app.db.colaboradores=data.employees.map(x=>({id:x.id,nome:x.full_name,cargo:x.job_title||'',area:x.department||'',telefone:x.phone||'',email:x.email||'',notas:x.notes||''}));
-    app.db.servicos=data.marketing_media.map(x=>({id:x.id,dbId:x.id,titulo:x.title,cliente:x.client_display_name||'Cliente não divulgado',categoria:x.service_category||'Projecto',ano:x.work_date?String(x.work_date).slice(0,4):'',resumo:x.description||'',resultados:'',imagem:x.media_type==='image'?x.media_url:(x.poster_url||''),video:x.media_type==='video'?x.media_url:'',publicado:!!x.is_published,autorizacao:!!x.consent_confirmed}));
-    app.db.movimentosStock=data.stock_movements.map(x=>({id:x.id,produto:app.db.produtos.find(p=>p.id===x.product_id)?.nome||x.product_id,variacao:x.movement_type==='in'?Number(x.quantity):x.movement_type==='out'?-Number(x.quantity):0,depois:balances[x.product_id]||0,data:x.created_at}));
-    app.db.cotacoesERP=data.quotation_requests;
-    app.adminPersist();
-    return profile;
+    await B.ready;
+    if(!B.db)throw new Error('A base de dados SQLite local não está disponível.');
+    B.loadCollections();
+    if(app.render)app.render();
+    return B.profile;
   };
   B.publicLoad=async function(){
-    await B.ready;if(!B.client)return;
-    const [pr,sr,mr]=await Promise.all([
-      B.client.from('products').select('id,sku,name,description,category,unit,sale_price_aoa,sale_price,currency,price_is_estimate,image_url,video_url,manufacturer,product_origin,is_active').eq('is_active',true).order('name'),
-      B.client.from('services').select('id,service_code,name,category,description,unit,sale_price_aoa,sale_price,is_active,image_url,video_url').eq('is_active',true).order('name'),
-      B.client.from('marketing_media').select('id,title,description,provider,media_url,poster_url,media_type,client_display_name,work_date,service_category,is_published,is_featured,created_at').eq('is_published',true).eq('consent_confirmed',true).order('is_featured',{ascending:false}).order('created_at',{ascending:false})
-    ]);
-    if(!pr.error&&Array.isArray(pr.data)){
-      const local=app.db.produtos||[];
-      const remote=pr.data.map(p=>({id:p.id,sku:p.sku||p.id,nome:p.name,categoria:p.category||'Geral',descricaoCurta:p.description||'',unidade:p.unit||'UN',precoBase:Number(p.sale_price_aoa||((p.currency||'AOA')==='AOA'?p.sale_price:0))||0,imagem:p.image_url||'',video:p.video_url||'',fornecedor:p.manufacturer||'',origem:p.product_origin||'',stock:0,cotacaoObrigatoria:p.price_is_estimate||!(Number(p.sale_price_aoa||p.sale_price)>0),destaque:false,dbId:p.id}));
-      const ids=new Set(remote.map(x=>String(x.id)));
-      app.db.produtos=[...remote,...local.filter(x=>!ids.has(String(x.id))&&!remote.some(y=>y.sku&&y.sku===x.sku))];
-    }else if(pr.error)console.warn('Catálogo remoto indisponível:',pr.error.message);
-    if(!sr.error&&Array.isArray(sr.data)){
-      const local=app.db.catalogoServicos||[];
-      const remote=sr.data.map(x=>({id:x.id,nome:x.name,descricao:x.description||'',categoria:x.category,preco:Number(x.sale_price_aoa||x.sale_price)||0,duracao:'A confirmar',ativo:true,dbId:x.id}));
-      const ids=new Set(remote.map(x=>String(x.id)));
-      app.db.catalogoServicos=[...remote,...local.filter(x=>!ids.has(String(x.id)))];
-    }else if(sr.error)console.warn('Serviços remotos indisponíveis:',sr.error.message);
-    if(!mr.error&&Array.isArray(mr.data)){
-      const local=(app.db.servicos||[]).filter(x=>x.publicado===true&&String(x.id).startsWith('TRAB-'));
-      app.db.servicos=[...mr.data.map(x=>({id:x.id,titulo:x.title,cliente:x.client_display_name||'Cliente não divulgado',categoria:x.service_category||'Projecto',ano:x.work_date?String(x.work_date).slice(0,4):'',resumo:x.description||'',resultados:'',imagem:x.media_type==='image'?x.media_url:(x.poster_url||''),video:x.media_type==='video'?x.media_url:'',publicado:true,autorizacao:true,dbId:x.id})),...local];
-    }else if(mr.error)console.warn('Portefólio remoto indisponível:',mr.error.message);
+    await B.ready;
+    if(!B.db)return;
+    B.loadCollections();
     if(app.render)app.render();
   };
   B.requireAdmin=async function(){
     await B.ready;
-    if(!B.client)throw new Error('Ligação à base de dados indisponível.');
-    if(!B.user)throw new Error('Inicie sessão de administrador.');
-    await B.loadProfile();
-    if(!B.profile)throw new Error('Esta conta ainda não tem perfil administrativo activo na empresa. Peça a associação segura do utilizador ao perfil da D.PEDRO SOLUÇÕES.');
+    if(!B.db)throw new Error('A base de dados SQLite local não está disponível.');
+    if(!B.user||!B.profile)throw new Error('Inicie sessão local de administrador.');
     return B.profile;
   };
+  const derivePassword=async(password,salt)=>{
+    if(!crypto.subtle)throw new Error('O navegador precisa de HTTPS para proteger a palavra-passe local.');
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:180000,hash:'SHA-256'},material,256);
+    return Array.from(new Uint8Array(bits)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  };
   B.login=async function(){
-    await B.ready;if(!B.client)throw new Error('Supabase indisponível.');
+    await B.ready;
+    if(!B.db)throw new Error('SQLite não está disponível.');
     const email=val('dps-admin-email'),password=document.getElementById('dps-admin-password')?.value||'';
     if(!email||!password)throw new Error('Introduza o email e a palavra-passe.');
-    const r=await B.client.auth.signInWithPassword({email,password});
-    if(r.error)throw r.error;
-    B.user=r.data.user;await B.loadProfile();
-    if(!B.profile){await B.client.auth.signOut();B.user=null;throw new Error('Conta autenticada, mas sem perfil de administrador activo. A conta deve ser associada à empresa no Supabase antes do acesso.');}
-    await B.adminLoad();notify('Sessão administrativa iniciada.','success');app.render();
+    if(password.length<12)throw new Error('Use uma palavra-passe local com pelo menos 12 caracteres.');
+    let auth=null;
+    try{auth=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');}catch{}
+    if(!auth){
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const hash=await derivePassword(password,salt);
+      auth={email,salt:Array.from(salt),hash,createdAt:new Date().toISOString()};
+      localStorage.setItem(AUTH_KEY,JSON.stringify(auth));
+      notify('Palavra-passe local de administrador criada neste navegador. Guarde-a em segurança.','success');
+    }else{
+      if(email.toLowerCase()!==String(auth.email||'').toLowerCase())throw new Error('Email diferente do administrador local configurado neste navegador.');
+      const hash=await derivePassword(password,new Uint8Array(auth.salt));
+      if(hash!==auth.hash)throw new Error('Palavra-passe local incorrecta.');
+    }
+    B.user={id:'local-admin',email};
+    B.profile={user_id:'local-admin',full_name:'Administrador local',role:'owner',is_active:true,storage:'SQLite no navegador'};
+    await B.adminLoad();
+    notify('Sessão local iniciada.','success');
+    app.render();
   };
-  B.logout=async function(){if(B.client)await B.client.auth.signOut();B.user=null;B.profile=null;app.render();};
+  B.logout=async function(){B.user=null;B.profile=null;app.render();};
   B.upsert=async function(table,row){
     await B.requireAdmin();
-    const r=await B.client.from(table).upsert(row).select().single();
-    if(r.error)throw r.error;return r.data;
+    const collection=COLLECTIONS[table];
+    if(!collection)throw new Error('Tabela local não reconhecida: '+table);
+    const rows=app.db[collection]||(app.db[collection]=[]);
+    const id=String(row.id||uuid());
+    let item;
+    if(table==='products')item={...(rows.find(x=>String(x.id)===id)||{}),id,sku:row.sku||id,nome:row.name,categoria:row.category||'Geral',descricaoCurta:row.description||'',unidade:row.unit||'UN',precoCusto:Number(row.cost_price)||0,precoBase:Number(row.sale_price_aoa||row.sale_price)||0,moeda:'AOA',imagem:row.image_url||'',video:row.video_url||'',fornecedor:row.manufacturer||'',origem:row.product_origin||'',isActive:row.is_active!==false,ativo:row.is_active!==false,destaque:!!row.is_featured,cotacaoObrigatoria:!!row.price_is_estimate};
+    else if(table==='services')item={id,nome:row.name,descricao:row.description||'',categoria:row.category||'Serviços técnicos',preco:Number(row.sale_price_aoa||row.sale_price)||0,ativo:row.is_active!==false,imagem:row.image_url||'',video:row.video_url||''};
+    else if(table==='suppliers')item={id,nome:row.name,tipo:'Fornecedor',email:row.email||'',telefone:row.phone||'',notas:row.address||row.notes||'',website:row.website||'',pais:row.country||''};
+    else if(table==='customers')item={id,nome:row.name,empresa:row.address||'',email:row.email||'',telefone:row.phone||'',notas:row.notes||''};
+    else if(table==='employees')item={id,nome:row.full_name,cargo:row.job_title||'',area:row.department||'',email:row.email||'',telefone:row.phone||'',notas:row.notes||''};
+    else if(table==='marketing_media')item={id,titulo:row.title,cliente:row.client_display_name||'',categoria:row.service_category||'Projecto',ano:String(row.work_date||'').slice(0,4),resumo:row.description||'',imagem:row.media_type==='image'?row.media_url:(row.poster_url||''),video:row.media_type==='video'?row.media_url:'',publicado:row.is_published===true,autorizacao:row.consent_confirmed===true};
+    else if(table==='stock_movements')item={id,produto:app.db.produtos.find(p=>String(p.id)===String(row.product_id))?.nome||row.product_id,produtoId:row.product_id,variacao:row.movement_type==='in'?Number(row.quantity):row.movement_type==='out'?-Number(row.quantity):0,depois:0,data:new Date().toISOString(),referencia:row.reference||'',notas:row.notes||''};
+    else item={...row,id};
+    const index=rows.findIndex(x=>String(x.id)===id);
+    if(index>=0)rows[index]=item;else rows.push(item);
+    await B.persistAll();
+    return item;
+  };
+  B.insert=async function(table,row){
+    await B.requireAdmin();
+    const collection=COLLECTIONS[table];
+    if(!collection)throw new Error('Tabela local não reconhecida: '+table);
+    const item=await B.upsert(table,{...row,id:row.id||uuid()});
+    return item;
   };
   B.delete=async function(table,id){
-    await B.requireAdmin();if(!isUUID(id))return;
-    const r=await B.client.from(table).delete().eq('id',id);
-    if(r.error)throw r.error;
+    await B.requireAdmin();
+    const collection=COLLECTIONS[table];
+    if(!collection)return;
+    app.db[collection]=(app.db[collection]||[]).filter(x=>String(x.id)!==String(id));
+    await B.persistAll();
   };
   B.upload=async function(file,targetId){
     await B.requireAdmin();
     if(!file)return;
     const ok=/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(file.type);
     if(!ok)throw new Error('Formato não suportado. Use JPG, PNG, WEBP, GIF, MP4 ou WEBM.');
-    if(file.size>50*1024*1024)throw new Error('O ficheiro excede o limite de 50 MB.');
-    const path=CFG.company+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    const up=await B.client.storage.from('portfolio-media').upload(path,file,{upsert:false,contentType:file.type});
-    if(up.error)throw up.error;
-    const pub=B.client.storage.from('portfolio-media').getPublicUrl(up.data.path).data.publicUrl;
-    const field=document.getElementById(targetId);if(field)field.value=pub;
-    notify('Ficheiro enviado para o armazenamento seguro. Guarde o trabalho para publicar.','success');
+    if(file.size>10*1024*1024)throw new Error('No SQLite do navegador, cada ficheiro deve ter no máximo 10 MB.');
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error||new Error('Falha ao ler o ficheiro.'));reader.readAsDataURL(file);});
+    const field=document.getElementById(targetId);if(field)field.value=dataUrl;
+    notify('Ficheiro preparado para ser guardado no SQLite local. Guarde o registo para persistir a alteração.','success');
   };
   app.dpsAdminLogin=async function(){try{await B.login();}catch(e){notify(e.message,'error');}};
   app.dpsAdminLogout=()=>B.logout();
   const oldAdminRender=app.renderAdminERP.bind(app);
   app.renderAdminERP=function(){
-    if(!B.user||!B.profile)return '<section class="dps-admin-login"><div class="dps-login-card"><div class="dps-login-mark">D.PEDRO SOLUÇÕES</div><h1>Acesso administrativo</h1><p>Entre com a conta autorizada da empresa. O acesso depende do perfil e das permissões registadas na base de dados.</p><form onsubmit="event.preventDefault();app.dpsAdminLogin()"><label>Email empresarial<input id="dps-admin-email" type="email" autocomplete="username" required value="dpedrosolucoes.oficial@gmail.com"></label><label>Palavra-passe<input id="dps-admin-password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar no painel</button></form><button class="dps-login-back" onclick="app.navigate(\'home\')">Voltar ao website</button><small>Se ainda não tem uma conta autorizada, esta deve ser criada no Supabase Auth e associada ao perfil de administrador da empresa.</small></div></section>';
-    return oldAdminRender().replace('ARMAZENAMENTO LOCAL','BASE DE DADOS • SUPABASE').replace('<header class="admin-header">','<header class="admin-header">').replace('</header>','<button class="admin-logout" onclick="app.dpsAdminLogout()">Terminar sessão</button></header>');
+    if(!B.user||!B.profile)return '<section class="dps-admin-login"><div class="dps-login-card"><div class="dps-login-mark">D.PEDRO SOLUÇÕES</div><h1>Acesso administrativo local</h1><p>Os dados desta instalação ficam neste navegador. Na primeira utilização, crie uma palavra-passe local com pelo menos 12 caracteres. Esta palavra-passe não é uma conta central da empresa.</p><form onsubmit="event.preventDefault();app.dpsAdminLogin()"><label>Email do administrador<input id="dps-admin-email" type="email" autocomplete="username" required value="dpedrosolucoes.oficial@gmail.com"></label><label>Palavra-passe local<input id="dps-admin-password" type="password" autocomplete="new-password" minlength="12" required></label><button class="primary" type="submit">Entrar no painel local</button></form><button class="dps-login-back" onclick="app.navigate(\\'home\\')">Voltar ao website</button><small>Faça cópias de segurança regularmente. Limpar os dados do navegador pode apagar esta base de dados.</small></div></section>';
+    return oldAdminRender().replace('ARMAZENAMENTO LOCAL','SQLITE • NAVEGADOR').replace('</header>','<span class="admin-local-tag">SQLite local</span><button class="admin-logout" onclick="app.dpsAdminLogout()">Terminar sessão</button></header>');
   };
-  const wrap=(name,after)=>{const old=app[name];if(typeof old!=='function')return;app[name]=function(){const args=arguments;const result=old.apply(this,args);Promise.resolve().then(()=>after.apply(this,args)).catch(e=>notify('Não foi possível sincronizar com o servidor: '+e.message,'error'));return result;};};
+  const wrap=(name,after)=>{const old=app[name];if(typeof old!=='function')return;app[name]=function(){const args=arguments;const result=old.apply(this,args);Promise.resolve().then(()=>after.apply(this,args)).catch(e=>notify('Não foi possível guardar no SQLite: '+e.message,'error'));return result;};};
   wrap('adminSaveProduct',async function(){
     const p=this.db.produtos.find(x=>String(x.id)===String(this.adminLastSavedProductId));if(!p)return;
-    if(!isUUID(p.id)){p.id=uuid();p.dbId=p.id;}
-    const cost=Number(p.precoCusto)||0,sale=Number(p.precoBase)||0;
-    await B.upsert('products',{id:p.id,company_id:CFG.company,sku:p.sku||p.id,name:p.nome,description:p.descricaoCurta||'',category:p.categoria||'Geral',unit:p.unidade||'un',cost_price:cost,sale_price:sale,sale_price_aoa:sale||null,currency:'AOA',markup_percent:25,is_active:true,is_featured:!!p.destaque,price_is_estimate:!sale,image_url:p.imagem||null,video_url:p.video||null,manufacturer:p.fornecedor||null,product_origin:p.origem||null});
-    notify('Produto sincronizado com a base de dados.','success');
+    await B.upsert('products',{id:p.id,sku:p.sku||p.id,name:p.nome,description:p.descricaoCurta||'',category:p.categoria||'Geral',unit:p.unidade||'un',cost_price:Number(p.precoCusto)||0,sale_price:Number(p.precoBase)||0,sale_price_aoa:Number(p.precoBase)||null,currency:'AOA',markup_percent:25,is_active:true,is_featured:!!p.destaque,price_is_estimate:!Number(p.precoBase),image_url:p.imagem||null,video_url:p.video||null,manufacturer:p.fornecedor||null,product_origin:p.origem||null});
+    notify('Produto guardado no SQLite local.','success');
   });
   wrap('adminDeleteProduct',async function(id){await B.delete('products',id);});
   wrap('adminSaveService',async function(){
     const x=this.db.catalogoServicos.find(v=>String(v.id)===String(this.adminLastSavedServiceId));if(!x)return;
-    if(!isUUID(x.id))x.id=uuid();
-    await B.upsert('services',{id:x.id,company_id:CFG.company,service_code:x.id,name:x.nome,category:x.categoria||'Serviços técnicos',description:x.descricao||'',unit:'serviço',cost_price:null,currency:'AOA',markup_percent:25,sale_price:x.preco||null,sale_price_aoa:x.preco||null,is_active:x.ativo!==false,image_url:x.imagem||null,video_url:x.video||null});
-    notify('Serviço sincronizado com a base de dados.','success');
+    await B.upsert('services',{id:x.id,name:x.nome,category:x.categoria||'Serviços técnicos',description:x.descricao||'',sale_price:x.preco||null,sale_price_aoa:x.preco||null,is_active:x.ativo!==false,image_url:x.imagem||null,video_url:x.video||null});
+    notify('Serviço guardado no SQLite local.','success');
   });
   wrap('adminSaveSupplier',async function(){
-    const x=this.db.parceiros.find(v=>String(v.id)===String(this.adminLastSavedSupplierId));if(!x)return;if(!isUUID(x.id))x.id=uuid();
-    await B.upsert('suppliers',{id:x.id,company_id:CFG.company,name:x.nome,email:x.email||null,phone:x.telefone||null,address:x.notas||null,country:'AO',website:null,product_categories:[],partnership_status:'prospect'});
-    notify('Fornecedor sincronizado.','success');
+    const x=this.db.parceiros.find(v=>String(v.id)===String(this.adminLastSavedSupplierId));if(!x)return;
+    await B.upsert('suppliers',{id:x.id,name:x.nome,email:x.email||null,phone:x.telefone||null,address:x.notas||null,country:x.pais||'AO'});
+    notify('Fornecedor guardado no SQLite local.','success');
   });
   wrap('adminSavePerson',async function(type){
     const client=type==='client',x=(client?this.db.clientes:this.db.colaboradores).find(v=>String(v.id)===String(this.adminLastSavedPersonId));if(!x)return;
-    if(client){if(!isUUID(x.id))x.id=uuid();await B.upsert('customers',{id:x.id,company_id:CFG.company,name:x.nome,email:x.email||null,phone:x.telefone||null,address:x.empresa||null,notes:x.notas||null});}
-    else{if(!isUUID(x.id))x.id=uuid();await B.upsert('employees',{id:x.id,company_id:CFG.company,employee_number:x.id,full_name:x.nome,email:x.email||null,phone:x.telefone||null,job_title:x.cargo||null,department:x.area||null,employment_status:'active',base_salary:0,currency:'AOA',notes:x.notas||null});}
-    notify(client?'Cliente sincronizado.':'Colaborador sincronizado.','success');
+    if(client)await B.upsert('customers',{id:x.id,name:x.nome,email:x.email||null,phone:x.telefone||null,address:x.empresa||null,notes:x.notas||null});
+    else await B.upsert('employees',{id:x.id,full_name:x.nome,email:x.email||null,phone:x.telefone||null,job_title:x.cargo||null,department:x.area||null,notes:x.notas||null});
+    notify(client?'Cliente guardado no SQLite local.':'Colaborador guardado no SQLite local.','success');
   });
   wrap('adminDeleteSupplier',async function(id){await B.delete('suppliers',id);});
   wrap('adminDeletePerson',async function(type,id){await B.delete(type==='client'?'customers':'employees',id);});
   wrap('adminSaveProject',async function(){
     const x=this.db.servicos.find(v=>String(v.id)===String(this.adminLastSavedProjectId));if(!x)return;
-    if(!isUUID(x.id))x.id=uuid();
     const media=x.video||x.imagem;if(!media)throw new Error('Adicione pelo menos uma imagem ou vídeo antes de publicar o trabalho.');
-    await B.upsert('marketing_media',{id:x.id,company_id:CFG.company,title:x.titulo,description:x.resumo||'',provider:'D.PEDRO SOLUÇÕES',media_url:media,poster_url:x.imagem||null,media_type:x.video?'video':'image',client_display_name:x.cliente||null,work_date:(x.ano||new Date().getFullYear())+'-01-01',service_category:x.categoria||'Projecto',is_published:x.publicado===true,consent_confirmed:x.autorizacao===true,is_featured:false});
-    notify('Trabalho sincronizado com o portefólio remoto.','success');
+    await B.upsert('marketing_media',{id:x.id,title:x.titulo,description:x.resumo||'',provider:'D.PEDRO SOLUÇÕES',media_url:media,poster_url:x.imagem||null,media_type:x.video?'video':'image',client_display_name:x.cliente||null,work_date:(x.ano||new Date().getFullYear())+'-01-01',service_category:x.categoria||'Projecto',is_published:x.publicado===true,consent_confirmed:x.autorizacao===true});
+    notify('Trabalho guardado no SQLite local.','success');
   });
   wrap('adminDeleteProject',async function(id){await B.delete('marketing_media',id);});
   const oldStock=app.adminAdjustStock.bind(app);
   app.adminAdjustStock=function(id){
-    const before=this.db.produtos.find(x=>String(x.id)===String(id))?.stock||0;
     const result=oldStock(id);
     const p=this.db.produtos.find(x=>String(x.id)===String(id));
     const m=this.db.movimentosStock?.[0];
-    if(p&&m&&isUUID(p.id)&&Number(m.variacao)!==0){
-      B.requireAdmin().then(()=>B.client.from('stock_movements').insert({company_id:CFG.company,product_id:p.id,movement_type:Number(m.variacao)>0?'in':'out',quantity:Math.abs(Number(m.variacao)),reference:m.id,notes:'Ajuste pelo painel web',created_by:B.user?.id||null})).then(r=>{if(r.error)throw r.error;notify('Movimento de stock sincronizado.','success');}).catch(e=>notify('Stock local alterado, mas não sincronizado: '+e.message,'error'));
+    if(p&&m&&Number(m.variacao)!==0){
+      B.requireAdmin().then(()=>B.insert('stock_movements',{id:m.id,product_id:p.id,movement_type:Number(m.variacao)>0?'in':'out',quantity:Math.abs(Number(m.variacao)),reference:m.id,notes:'Ajuste pelo painel web'})).then(()=>notify('Movimento de stock guardado no SQLite.','success')).catch(e=>notify('Stock alterado, mas não guardado: '+e.message,'error'));
     }
     return result;
   };
@@ -3956,57 +4049,60 @@ document.addEventListener('DOMContentLoaded', () => {
     const label=item?.nome||'Pedido de produto/serviço',amount=(Number(item?.precoBase||item?.preco)||0)*qty;
     const details=val('rq-details'),location=val('rq-location'),channel=val('rq-channel');
     const message=['PEDIDO COMERCIAL — D.PEDRO SOLUÇÕES','Nome: '+name,'Empresa: '+(company||'Particular'),'Telefone: '+phone,'Email: '+(email||'Não indicado'),'Produto/serviço: '+label,'Quantidade: '+qty,'Data: '+date,'Hora: '+(time||'A combinar'),'Local: '+(location||'A confirmar'),'Detalhes: '+(details||'Não indicados'),'Valor indicativo: '+(amount?amount+' Kz':'Sob consulta')].join('\n');
-    await B.ready;if(!B.client){notify('Não foi possível ligar à base de dados. Tente novamente.','error');return;}
+    await B.ready;if(!B.db){notify('SQLite não está disponível. Tente novamente.','error');return;}
     const reference='DPS-'+Date.now();
-    const ins=await B.client.from('quotation_requests').insert({reference,contact_name:name,company_name:company||'Particular',email:email||null,phone,notes:message,status:'pending',source:'public_catalog',company_id:CFG.company,request_type:service?'service':'quote',fulfillment_mode:'online',requested_service:label,requested_date:date,preferred_time:time||null,quantity:qty,estimated_amount:amount||null,consent_contact:true});
-    if(ins.error){notify('O pedido não foi registado. '+ins.error.message,'error');return;}
+    await B.insert('quotation_requests',{reference,contact_name:name,company_name:company||'Particular',email:email||null,phone,notes:message,status:'pending',source:'public_catalog',request_type:service?'service':'quote',fulfillment_mode:'online',requested_service:label,requested_date:date,preferred_time:time||null,quantity:qty,estimated_amount:amount||null,consent_contact:true});
     if(channel==='Email')window.location.href='mailto:dpedrosolucoes.oficial@gmail.com?subject='+encodeURIComponent('Pedido '+reference+' — '+label)+'&body='+encodeURIComponent(message);
     else window.open('https://wa.me/244946299834?text='+encodeURIComponent(message+'\nReferência: '+reference),'_blank','noopener');
-    notify('Pedido registado na empresa: '+reference+'. Confirme o envio no WhatsApp ou email.','success');
+    notify('Pedido guardado neste navegador: '+reference+'. Confirme o envio no WhatsApp ou email.','success');
   };
-  const oldReadMedia=app.adminReadMedia;
-  app.adminReadMedia=function(file,targetId){
-    if(!file)return;
-    B.upload(file,targetId).catch(e=>notify(e.message,'error'));
-  };
+  app.adminReadMedia=function(file,targetId){if(!file)return;B.upload(file,targetId).catch(e=>notify(e.message,'error'));};
   const style=document.createElement('style');
   style.textContent='.dps-admin-login{min-height:80vh;display:grid;place-items:center;padding:24px;background:#f1f5f9}.dps-login-card{width:min(440px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:28px;box-shadow:0 20px 60px #0f172a18}.dps-login-mark{font-weight:900;color:#c2410c;letter-spacing:.08em;font-size:13px}.dps-login-card h1{font-size:25px;font-weight:900;margin:14px 0 8px}.dps-login-card p,.dps-login-card small{font-size:13px;color:#64748b;line-height:1.6}.dps-login-card form{display:grid;gap:14px;margin:20px 0}.dps-login-card label{display:grid;gap:6px;font-size:12px;font-weight:800}.dps-login-card input{border:1px solid #cbd5e1;border-radius:9px;padding:12px;width:100%}.dps-login-card button.primary{background:#c2410c;color:white;border:0;border-radius:9px;padding:13px;font-weight:800}.dps-login-back{margin:0 0 14px;color:#c2410c;font-weight:800}.admin-logout{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12px}.admin-notice{display:none!important}';
   document.head.appendChild(style);
 
-  // ACTIVAÇÃO E AUDITORIA GLOBAL DO CATÁLOGO — preserva todos os registos e IDs existentes.
-  // A activação no navegador é persistida no armazenamento local; a sincronização remota
-  // depende de IDs UUID válidos e das permissões administrativas do Supabase.
-  app.activateAllCatalogProducts = function() {
-    if (!this.db || !Array.isArray(this.db.produtos)) this.db.produtos = [];
-    let activated = 0;
-    this.db.produtos.forEach(product => {
-      if (!product || typeof product !== 'object') return;
-      const changed = product.isActive !== true || product.ativo !== true || product.active !== true || product.is_active !== true;
-      product.isActive = true;
-      product.ativo = true;
-      product.active = true;
-      product.is_active = true;
-      if (changed) activated++;
+  app.activateAllCatalogProducts = function(){
+    if(!this.db||!Array.isArray(this.db.produtos))this.db.produtos=[];
+    let activated=0;
+    this.db.produtos.forEach(product=>{
+      if(!product||typeof product!=='object')return;
+      const changed=product.isActive!==true||product.ativo!==true||product.active!==true||product.is_active!==true;
+      product.isActive=true;product.ativo=true;product.active=true;product.is_active=true;
+      if(changed)activated++;
     });
-    this.productActivationAudit = {
-      totalProdutos: this.db.produtos.length,
-      produtosActivadosOuNormalizados: activated,
-      produtosActivos: this.db.produtos.filter(p => p && p.isActive === true && p.ativo === true && p.active === true && p.is_active === true).length,
-      preservouRegistos: true,
-      preservouIdentificadores: true,
-      persistencia: 'armazenamento local do navegador; sincronização Supabase requer sessão administrativa',
-      actualizadoEm: new Date().toISOString()
+    this.productActivationAudit={
+      totalProdutos:this.db.produtos.length,
+      produtosActivadosOuNormalizados:activated,
+      produtosActivos:this.db.produtos.filter(p=>p&&p.isActive===true&&p.ativo===true&&p.active===true&&p.is_active===true).length,
+      preservouRegistos:true,preservouIdentificadores:true,
+      persistencia:'SQLite local no navegador com cópia binária em IndexedDB',
+      actualizadoEm:new Date().toISOString()
     };
-    if (typeof this.adminPersist === 'function') this.adminPersist();
+    if(typeof this.adminPersist==='function')this.adminPersist();
     return this.productActivationAudit;
   };
-
+  app.sqliteStatus=async function(){
+    await B.ready;
+    return {ready:!!B.db,records:B.db?(B.db.exec('SELECT COUNT(*) FROM dps_records')[0]?.values?.[0]?.[0]||0):0,lastSavedAt:B.lastSavedAt||null,storage:'IndexedDB + SQLite WASM'};
+  };
+  app.exportSQLiteBackup=async function(){
+    await B.ready;
+    if(!B.db)throw new Error('SQLite não está disponível.');
+    await B.saveBinary();
+    const blob=new Blob([B.db.export()],{type:'application/vnd.sqlite3'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');link.href=url;link.download='dpedro-solucoes-backup.sqlite';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    return true;
+  };
   app.installKenyaCatalogue();
   app.activateAllCatalogProducts();
   B.ready.then(async()=>{
+    if(!B.db)return;
     await B.publicLoad();
     app.installKenyaCatalogue();
     app.activateAllCatalogProducts();
+    await B.persistAll();
     app.render();
-  }).catch(e=>console.warn(e));
-})();
+  }).catch(error=>console.error('[DPS SQLite startup]',error));
+})();;
