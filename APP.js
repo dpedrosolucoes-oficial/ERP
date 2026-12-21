@@ -3725,7 +3725,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!photo) continue;
         usage.requests += 2; localStorage.setItem(storageKey, JSON.stringify(usage));
         const tracked = await fetch(endpoint + '/api/unsplash/download', {
-          method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({photo_id:photo.id})
+          method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({photo_id:photo.id,download_location:photo.links && photo.links.download_location ? photo.links.download_location : null})
         });
         if (!tracked.ok) {
           const error = await tracked.json().catch(() => ({}));
@@ -3972,6 +3972,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const style=document.createElement('style');
   style.textContent='.dps-admin-login{min-height:80vh;display:grid;place-items:center;padding:24px;background:#f1f5f9}.dps-login-card{width:min(440px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:28px;box-shadow:0 20px 60px #0f172a18}.dps-login-mark{font-weight:900;color:#c2410c;letter-spacing:.08em;font-size:13px}.dps-login-card h1{font-size:25px;font-weight:900;margin:14px 0 8px}.dps-login-card p,.dps-login-card small{font-size:13px;color:#64748b;line-height:1.6}.dps-login-card form{display:grid;gap:14px;margin:20px 0}.dps-login-card label{display:grid;gap:6px;font-size:12px;font-weight:800}.dps-login-card input{border:1px solid #cbd5e1;border-radius:9px;padding:12px;width:100%}.dps-login-card button.primary{background:#c2410c;color:white;border:0;border-radius:9px;padding:13px;font-weight:800}.dps-login-back{margin:0 0 14px;color:#c2410c;font-weight:800}.admin-logout{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12px}.admin-notice{display:none!important}';
   document.head.appendChild(style);
+
+  // ACTIVAÇÃO E AUDITORIA GLOBAL DO CATÁLOGO — preserva todos os registos e IDs existentes.
+  // A activação no navegador é persistida no armazenamento local; a sincronização remota
+  // depende de IDs UUID válidos e das permissões administrativas do Supabase.
+  app.activateAllCatalogProducts = function() {
+    if (!this.db || !Array.isArray(this.db.produtos)) this.db.produtos = [];
+    let activated = 0;
+    this.db.produtos.forEach(product => {
+      if (!product || typeof product !== 'object') return;
+      const changed = product.isActive !== true || product.ativo !== true || product.active !== true || product.is_active !== true;
+      product.isActive = true;
+      product.ativo = true;
+      product.active = true;
+      product.is_active = true;
+      if (changed) activated++;
+    });
+    this.productActivationAudit = {
+      totalProdutos: this.db.produtos.length,
+      produtosActivadosOuNormalizados: activated,
+      produtosActivos: this.db.produtos.filter(p => p && p.isActive === true && p.ativo === true && p.active === true && p.is_active === true).length,
+      preservouRegistos: true,
+      preservouIdentificadores: true,
+      persistencia: 'armazenamento local do navegador; sincronização Supabase requer sessão administrativa',
+      actualizadoEm: new Date().toISOString()
+    };
+    if (typeof this.adminPersist === 'function') this.adminPersist();
+    return this.productActivationAudit;
+  };
+
   app.installKenyaCatalogue();
-  B.ready.then(async()=>{await B.publicLoad();app.installKenyaCatalogue();app.render();}).catch(e=>console.warn(e));
+  app.activateAllCatalogProducts();
+  B.ready.then(async()=>{
+    await B.publicLoad();
+    app.installKenyaCatalogue();
+    app.activateAllCatalogProducts();
+    app.render();
+  }).catch(e=>console.warn(e));
 })();
